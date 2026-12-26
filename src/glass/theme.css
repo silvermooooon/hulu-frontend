@@ -1,0 +1,117 @@
+@import "./inspector.css";
+@import "./workspace.css";
+@import "./conversation.css";
+
+/* The switch is available in both appearances. */
+.rail .appearance-switch {
+  position: absolute;
+  bottom: 66px;
+  align-content: center;
+  gap: 1px;
+  font-size: 10px;
+  font-weight: 500;
+}
+.appearance-options { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; }
+.appearance-options strong { font-weight: 550; font-size: 15px; }
+.appearance-options div { display: flex; padding: 3px; border-radius: 19px; background: #54607214; }
+.appearance-options button { padding: 6px 14px; border-radius: 16px; font-size: 13px; }
+.appearance-options [aria-pressed=true] { background: white; box-shadow: 0 1px 4px #0002; font-weight: 550; }
+
+@media (min-width:541px) and (max-height:590px) {
+  .app .rail { gap: 3px; padding-top: 0; justify-content: center; }
+  .app .rail button { height: min(42px,10dvh); }
+  .rail :is(.appearance-switch,.nav-settings) { position: relative; bottom: auto; }
+  .appearance-switch span { display: none; }
+}
+@media (max-width:540px) {
+  .rail .appearance-switch { position: relative; bottom: auto; }
+  .appearance-switch span { display: none; }
+}
+
+@media screen {
+  :root[data-theme=glass] {
+    --accent: #0071e3;
+    --ink: #131a25;
+    --line: #21395821;
+    --muted: #506074;
+    --paper: #f2f7fc;
+    --surface: #ffffffdf;
+    --soft-fill: #52657c14;
+    --bubble: #ffffffed;
+    --rim: inset 0 1px 1px #fff, inset 0 -1px 1px #ffffffdb, inset 1px 0 1px #ffffff70,
+      inset -1px 0 1px #ffffff63, 0 0 0 .7px #0f315126, 0 2px 4px #17324a0c, 0 6px 18px #28466611;
+    --glass-fill: linear-gradient(165deg,#ffffff9c, #fcfeff66 50%, #f9fcff85);
+    --glass-blur: blur(10px) saturate(152%);
+    --wallpaper: #e3f2ff url('./tide.svg') center / 100% 100% no-repeat;
+    --blue-fill: linear-gradient(176deg,#0073e5,#0068db);
+  }
+  [data-theme=glass] {
+    .app, .hulu-login { background: var(--wallpaper); }
+    button:focus-visible, summary:focus-visible { outline: 3px solid #0071e392; outline-offset: 1px; }
+    .lens-map { position: absolute; pointer-events: none; width: 0; height: 0; }
+    :is(.agent-trigger,.list-trigger,.composer,.latest,.thread-search,.message-actions,
+      .ap-options,.ap-close,.ap-edit,.file-formats,.file-actions,.popover,dialog) {
+      background: var(--glass-fill);
+      box-shadow: var(--rim);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur) var(--lens, );
+    }
+    :is(.thread-search,.agent-trigger,.composer,.file-formats,.file-actions):hover {
+      background: radial-gradient(115px 46px at var(--light-at,25% 0%), #ffffff96, transparent),var(--glass-fill);
+    }
+    :is(.rail button,.agent-trigger,.list-trigger,.round,.thread-search,.file-toolbar button,.wp-add) {
+      transition: scale .32s cubic-bezier(.2,1.6,.5,1), background-color .16s, color .16s;
+    }
+    :is(.rail button,.agent-trigger,.list-trigger,.round,.thread-search,.file-toolbar button,.wp-add):active {
+      scale: .94;
+      transition-duration: .09s;
+    }
+    .primary:not(.destructive), .appearance-options [aria-pressed=true] {
+      color: white; background: var(--blue-fill);
+      box-shadow: inset 0 1px 1px #ffffff55, 0 2px 6px #0059bd2b;
+    }
+    .primary:not(.destructive):hover { background: #0063cf; }
+    .round:not(.primary):hover { background-color: var(--soft-fill); }
+    .popover, .ap-options, dialog {
+      background-color: #f6faff9c;
+      box-shadow: var(--rim), 0 15px 48px #172c4a26;
+      backdrop-filter: blur(26px) saturate(160%);
+    }
+    .popover { border-radius: 20px; padding: 6px; }
+    .popover button { border-radius: 14px; }
+    .popover button:hover, .results button:hover { background: #0071e314; }
+    dialog { border-radius: 28px; }
+    dialog::backdrop { background: #0b234524; }
+    .query input { background: transparent; caret-color: var(--accent); }
+    .query { color: var(--ink); }
+    .toast { color: white; background: #1d2b42e8; backdrop-filter: var(--glass-blur); }
+
+    .rail, .thread-list {
+      background: #f4f9ff91;
+      backdrop-filter: blur(26px) saturate(130%);
+      border-color: #314c661a;
+    }
+    .rail { background-color: #ffffff73; gap: clamp(4px,1vh,12px); }
+    .rail button:hover { color: var(--ink); background: #fff7; }
+    .rail button[aria-current] {
+      color: var(--accent); background: var(--glass-fill); box-shadow: var(--rim);
+    }
+    .rail button[aria-current].nav-chat svg { fill: currentColor; }
+    .rail button svg { stroke-width: 1.8; width: 22px; }
+    .rail .appearance-switch { color: var(--accent); }
+    .rail hr { border-color: #3554762e; }
+    .thread-list { padding-block: 16px; }
+    .app[data-drawer=true] .thread-list { background-color: #f5faffbf; }
+    .thread-head { gap: 7px; margin-bottom: 16px; }
+    .thread-search { color: var(--muted); border: 0; height: 34px; gap: 7px; }
+    .thread { margin-bottom: 3px; }
+    .thread:hover { background: var(--soft-fill); }
+    .thread[data-selected=true] {
+      background: var(--blue-fill); color: white; font-weight: 600;
+      box-shadow: 0 2px 5px #0071e326, inset 0 1px 1px #ffffff3b;
+    }
+    .thread-heading { font-size: 13px; font-weight: 600; margin-top: 9px; }
+    .thread-heading .round { color: var(--accent); }
+    .thread-title:focus-visible { outline-offset: -2px; border-radius: inherit; }
+  }
+}

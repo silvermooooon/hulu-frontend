@@ -1,0 +1,59 @@
+@media screen {
+  [data-theme=glass] {
+    .workspace-page { background: linear-gradient(160deg, transparent, var(--surface) 90%); }
+    .wp-content { padding-top: clamp(40px, 8vh, 84px); }
+    .wp-content h1, .hulu-login h1 {
+      font-size: clamp(26px, 3vw, 32px);
+      font-weight: 650;
+      letter-spacing: -.025em;
+    }
+    .wp-feed header { flex-wrap: wrap; }
+    .wp-feed summary, .wp-return, .wp-file svg:first-child,
+    .wp-docs summary:hover, .wp-docs summary svg:first-child { color: var(--accent); }
+    .wp-file, .wp-filters, .wp-form, .wp-spaces button, .preferences .pref-account button {
+      background: var(--glass-fill);
+      box-shadow: var(--rim);
+      backdrop-filter: var(--glass-blur);
+    }
+    .wp-file:hover, .wp-spaces button:hover {
+      background: var(--surface);
+      box-shadow: var(--rim), 0 6px 18px #173b6012;
+    }
+    .wp-filters button { font-weight: 500; }
+    .wp-filters button[aria-pressed=true], .wp-form button[type=submit],
+    .wp-goals [aria-pressed=true] .wp-mark, .wp-add, .hulu-login button {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      box-shadow: inset 0 1px 1px #ffffff54, 0 2px 5px #0062bb30;
+    }
+    .wp-add:hover, .hulu-login button:hover { background: color-mix(in srgb, var(--accent), black 9%); }
+    .wp-form:focus-within { outline: 3px solid #0071e329; }
+    .wp-form input { caret-color: var(--accent); }
+    .wp-ideas, .wp-goals {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .wp-entry { padding: 17px 20px; font-size: 15px; }
+    .wp-entry:focus-visible { outline-offset: -3px; }
+    .wp-entry:hover, .preferences .pref-keys label:hover { background: var(--soft-fill); }
+    .wp-entry:hover .wp-mark, .preferences .pref-account button { color: var(--accent); }
+    .wp-goals .wp-mark { border-radius: 50%; }
+    .wp-ideas [aria-pressed=true] .wp-mark svg { color: #f4a719; fill: currentColor; }
+    .preferences .pref-portrait { background: #dcedff; color: #155897; box-shadow: var(--rim); }
+    .preferences .pref-account button:hover { color: #c92730; }
+    .preferences .pref-keys input { accent-color: var(--accent); }
+    .preferences .pref-keys label:has(:checked) { background: #0071e312; }
+    .hulu-login button { font-weight: 600; }
+
+    @media (max-width: 540px) {
+      .wp-content { padding-top: 26px; }
+      .wp-content h1 { margin-bottom: 20px; }
+      .wp-entry { padding: 16px 14px; gap: 10px; }
+      .wp-form input { font-size: 16px; }
+      .preferences .pref-account { flex-wrap: wrap; }
+    }
+  }
+}

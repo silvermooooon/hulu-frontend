@@ -1,0 +1,36 @@
+@media (prefers-reduced-motion:reduce) {
+  [data-theme=glass] *, [data-theme=glass] *::after {
+    transition: none !important; animation: none !important; scale: 1 !important;
+  }
+  [data-theme=glass] .agent-trigger:hover .avatar { transform: none; }
+}
+
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+  :root[data-theme=glass] {
+    --wallpaper: #eff4f9;
+    --surface: white;
+    --rim: 0 0 0 1px #687785;
+    --line: #748294;
+    --muted: #394855;
+    --blue-fill: #005cbc;
+    --accent: #005cbc;
+    --bubble: white;
+  }
+  [data-theme=glass] :is(.rail,.thread-list,.agent-panel,.composer,.popover,.ap-options,.top-fade,dialog) {
+    background: white !important;
+  }
+  [data-theme=glass] *, [data-theme=glass] *::before {
+    --glass-fill: white !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-theme=glass] .agent-trigger, [data-theme=glass] .agent-trigger:hover { background: white; }
+}
+@media (forced-colors:active) {
+  [data-theme=glass] :is(.composer,.bubble,.agent-trigger,.thread-search,.message-actions, .file-toolbar button) {
+    outline: 1px solid CanvasText;
+  }
+  [data-theme=glass] :is([aria-pressed=true],[aria-current=page],.thread[data-selected=true]) {
+    outline: 2px solid Highlight;
+  }
+}

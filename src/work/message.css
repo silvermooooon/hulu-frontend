@@ -1,0 +1,36 @@
+.rail .pending-count {
+  position:absolute;
+  top:0;
+  right:0;
+  min-width:17px;
+  padding-inline:4px;
+  color:white;
+  background:#dc3349;
+  font:600 11px/17px -apple-system,sans-serif;
+  border-radius:10px;
+  box-shadow:0 0 0 1.5px var(--paper);
+  pointer-events:none;
+}
+.item-link {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:5px;
+  max-width:100%;
+  border-radius:14px;
+  padding:5px 8px 5px 9px;
+  background:var(--surface,#fff);
+  color:var(--room-accent);
+  box-shadow:0 0 0 1px var(--line);
+  font-size:12px;
+  font-weight:550;
+}
+.item-link span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.item-link[data-done=true] { color:#216747; }
+.item-link[data-done=true][data-rejected=true] { color:#ad343b; }
+.item-link:hover { background:#e9f3ff; }
+.row[data-reacted=true] .message:has(.item-link) .reaction-badge { bottom:15px; }
+.row[data-reacted=true]:has(.item-link) { padding-bottom:0; }
+.message:has(.item-link) .message-actions { margin-top:-12px; }
+.room-chat .row.agent:not([data-joined=true]) .message:has(.item-link) .message-actions { margin-top:-4px; }
+.room-chat .new-thread { overflow-wrap:anywhere; }

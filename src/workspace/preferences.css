@@ -1,0 +1,72 @@
+dialog.preferences { width: min(410px, 100% - 32px); }
+.preferences small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.pref-account, .pref-account button, .pref-keys label {
+  display: flex;
+  align-items: center;
+}
+.pref-account {
+  gap: 12px;
+  padding: 14px 0 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+}
+.pref-portrait {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #eee4da;
+  color: #614f3d;
+  font-size: 16px;
+}
+.pref-account button {
+  margin-left: auto;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--muted);
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.pref-keys { border: 0; margin: 20px 0 0; padding: 0; }
+.pref-keys legend { padding: 0 0 6px; font-size: 15px; font-weight: 550; }
+.pref-keys label {
+  cursor: pointer;
+  gap: 12px;
+  padding: 10px;
+  margin-inline: -10px;
+  border-radius: 14px;
+}
+.pref-keys input { margin: 0; width: 16px; height: 16px; accent-color: var(--ink); cursor: pointer; }
+.pref-account button:hover, .pref-keys label:hover { color: var(--ink); background: #f4f4f4; }
+.hulu-login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 30px 16px 10vh;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+.hulu-login h1 { margin: 18px 0 36px; font-size: 26px; font-weight: 600; }
+.hulu-login button {
+  width: min(100%, 248px);
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 28px;
+  color: white;
+  background: var(--ink);
+}
+.hulu-login button:hover { background: #333538; }

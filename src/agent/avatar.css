@@ -1,0 +1,28 @@
+.avatar {
+  display: block;
+  color: #96e5ff;
+  border-radius: 50%;
+  flex: none;
+}
+.bot-face { filter: drop-shadow(0 0 4px #279dffac); }
+.bot-face, .bot-head, .bot-bar { transform-box: fill-box; transform-origin: center; }
+.avatar-idle .bot-face { animation: blink 5.6s infinite; }
+.avatar-thinking .bot-head { transform: rotate(-7deg); }
+.avatar-thinking .bot-face { transform: translate(6px,-6px); animation: glance 2s ease-in-out infinite alternate; }
+.avatar-done { color: #95f6ce; }
+.avatar-done .bot-face { filter: drop-shadow(0 0 4px #10e09891); }
+.avatar-offline { color: #9dabb5; filter: grayscale(1); }
+.avatar-offline .bot-face { filter: none; }
+.bot-bar { animation: pulse-bar .82s ease-in-out infinite alternate; }
+.bot-bar:nth-child(2) { animation-delay: -.45s; }
+.bot-bar:nth-child(3) { animation-delay: -.78s; }
+.bot-bar:nth-child(4) { animation-delay: -.2s; }
+@keyframes blink {
+  0%, 46%, 50%, 100% { transform: scaleY(1); }
+  48% { transform: scaleY(.1); }
+}
+@keyframes glance { to { transform: translate(-5px,-3px); } }
+@keyframes pulse-bar { from { transform: scaleY(.38); } to { transform: scaleY(1.65); } }
+@media (prefers-reduced-motion: reduce) {
+  .avatar * { animation: none !important; }
+}

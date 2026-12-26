@@ -1,0 +1,281 @@
+.agent-panel {
+  --ap-fill: #f2f3f4;
+  height: 100%;
+  position: relative;
+  padding-top: 56px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.agent-panel summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.agent-panel summary::-webkit-details-marker { display: none; }
+.agent-panel button { cursor: pointer; }
+.ap-close {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.ap-close:hover, .ap-options button:hover,
+.ap-all:hover, .ap-back:hover, .ap-change:hover { background: var(--ap-fill); }
+.ap-scroll {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 0 16px 24px;
+}
+.ap-profile {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 12px 0 36px;
+}
+.ap-picker, .ap-presence {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+}
+.ap-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ap-edit {
+  display: grid;
+  place-items: center;
+  background: var(--ap-fill);
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+}
+.ap-presence:hover .ap-edit, .ap-presence[aria-expanded=true] .ap-edit { background: var(--line); }
+.ap-options {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 170px;
+  padding: 6px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 5px 24px #0002, 0 0 0 1px #00000008;
+}
+.ap-options > div {
+  color: var(--muted);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.ap-options button {
+  padding: 7px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border-radius: 10px;
+}
+.ap-options [aria-pressed=false] svg { visibility: hidden; }
+.ap-name {
+  margin: 8px 0 2px;
+  font-weight: 550;
+  font-size: 22px;
+  line-height: 28px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ap-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 22px;
+}
+.ap-switch {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding: 8px 0;
+}
+.ap-tabs {
+  display: flex;
+  padding: 4px;
+  height: 36px;
+  background: var(--ap-fill);
+  border-radius: 20px;
+}
+.ap-tabs button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 14px;
+  color: var(--muted);
+}
+.ap-tabs button:hover { color: var(--ink); }
+.ap-tabs button[aria-pressed=true] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 2px 12px #0002;
+}
+.ap-tabs [aria-pressed=false] + [aria-pressed=false]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 16px;
+  width: 1px;
+  background: #00000019;
+}
+
+.ap-group + .ap-group { margin-top: 24px; }
+.ap-group:has(.ap-all) + .ap-group { margin-top: 13px; }
+.ap-group > summary, .ap-back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 500;
+  height: 38px;
+  padding-right: 2px;
+}
+.ap-group:not([open]) > summary svg,
+.ap-approval:not([open]) > summary > svg { transform: rotate(-90deg); }
+.ap-group > summary:hover, .ap-task:hover strong, .ap-approval summary:hover strong {
+  color: var(--muted);
+}
+.ap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  text-align: left;
+}
+.ap-row + .ap-row, .ap-approval + .ap-approval { margin-top: 16px; }
+.ap-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink);
+  margin: 2px 0 1px;
+}
+.ap-row time { font-size: 12px; display: block; }
+.ap-mark {
+  flex: 0 0 40px;
+  height: 40px;
+  background: var(--ap-fill);
+  color: var(--ink);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+.ap-task { width: 100%; align-items: center; }
+.ap-task strong { margin-top: 0; }
+.ap-clock {
+  flex: 0 0 34px;
+  height: 34px;
+  margin: 3px;
+  border: 1px solid #0000000c;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ebecee 62%, transparent 64%),
+    repeating-conic-gradient(#bdbec1 0deg 2deg, transparent 2deg 30deg), #ebecee;
+  box-shadow: inset 0 0 0 1px #ebecee;
+  position: relative;
+}
+.ap-clock::after {
+  content: '';
+  position: absolute;
+  bottom: calc(50% - 1px);
+  right: calc(50% - 1px);
+  width: 9px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  border-radius: 1px;
+}
+.ap-all {
+  width: 100%;
+  height: 40px;
+  font-weight: 500;
+  margin-top: 7px;
+  border-radius: 12px;
+}
+.ap-back { justify-content: flex-start; gap: 8px; border-radius: 12px; padding-inline: 8px; }
+.ap-approval summary > svg { margin: 12px 2px 0 auto; flex-shrink: 0; }
+.ap-schedule, .ap-approval p {
+  margin: 8px 0 0 48px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ap-change {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 6px 14px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+}
+.ap-empty {
+  color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 90px;
+}
+.ap-empty svg { color: #a6a7aa; stroke-width: 1.25; }
+.ap-identity { padding-top: 9px; }
+.ap-identity label {
+  display: block;
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.ap-identity input, .ap-identity textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  outline-color: #999;
+}
+.ap-identity > div { display: flex; justify-content: flex-end; gap: 8px; }
+.ap-identity button {
+  padding: 7px 18px;
+  border-radius: 18px;
+  background: var(--ap-fill);
+  font-weight: 500;
+}
+.ap-identity button[type=submit] { background: var(--ink); color: white; }
+.ap-identity button:disabled { opacity: 0.35; cursor: default; }
+.ap-identity button:enabled:hover { filter: brightness(.95); }

@@ -1,0 +1,79 @@
+@media screen {
+  [data-theme=glass] {
+    .agent-wrap, .file-view { border-left-color: #ffffffb3; }
+    .agent-panel {
+      --ap-fill: var(--soft-fill);
+      background: linear-gradient(165deg, #f8fcffab, var(--surface) 58%);
+    }
+    .ap-close { top: 12px; right: 14px; color: var(--ink); }
+    .ap-avatar { box-shadow: 0 0 0 1px #fff, 0 5px 18px #2449761a; }
+    .ap-edit { border: 0; width: 34px; height: 34px; color: var(--accent); }
+    .ap-options { border-radius: 20px; width: 184px; }
+    .ap-options button { border-radius: 14px; }
+    .ap-name { font-weight: 600; margin-top: 12px; }
+    .ap-status { font-size: 14px; gap: 5px; }
+    .ap-switch { background: transparent; }
+    .ap-tabs {
+      height: 40px;
+      background: var(--glass-fill);
+      box-shadow: var(--rim);
+      backdrop-filter: var(--glass-blur);
+    }
+    .ap-tabs button { border-radius: 18px; }
+    .ap-tabs button[aria-pressed=true], .ap-identity button[type=submit] {
+      color: white;
+      background: var(--accent);
+      box-shadow: inset 0 1px 1px #ffffff54, 0 2px 5px #0062bb30;
+    }
+    .ap-options button[aria-pressed=true], .file-toolbar button[aria-expanded=true] {
+      color: var(--accent);
+      background: #0071e314;
+    }
+    .ap-group > summary, .ap-identity label { font-size: 15px; font-weight: 600; }
+    .ap-group > summary svg { color: var(--muted); }
+    .ap-row { gap: 10px; }
+    .ap-mark { border-radius: 13px; color: var(--accent); background: #0071e311; }
+    .ap-all, .ap-change, .ap-back { border-radius: 20px; color: var(--accent); }
+    .ap-identity :is(input, textarea) {
+      border-radius: 14px;
+      background: var(--surface);
+      outline-color: var(--accent);
+    }
+
+    .file-view { background: #f3f7fcb8; }
+    .file-toolbar {
+      padding: 10px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+    }
+    .file-heading { gap: 8px; }
+    .file-heading span { font-weight: 600; font-size: 15px; }
+    .file-formats, .file-actions { padding: 3px; border-radius: 24px; gap: 2px; }
+    .file-toolbar button { border-radius: 20px; }
+    .file-toolbar button:hover { background: var(--soft-fill); }
+    .file-toolbar button[aria-pressed=true], .file-unsupported button {
+      color: white;
+      background: var(--accent);
+    }
+    .file-scroll {
+      margin: 0 10px 10px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 1px 5px #17304b10, 0 0 0 1px #17304b09;
+    }
+    .file-scroll .file-page { caret-color: var(--accent); }
+    .file-scroll blockquote { border-color: #0071e34d; }
+    .resize:is(:hover, :active)::after { background: var(--accent); }
+
+    @container file (max-width: 680px) {
+      .file-toolbar { padding: 8px 10px 10px; gap: 8px; }
+      .file-formats button { width: min(34px, 11cqw); }
+      .file-scroll { margin: 0 5px 5px; border-radius: 14px; }
+    }
+    @media (max-width: 730px) {
+      .agent-wrap, .file-wrap { background: #e7f0fb; }
+      .ap-identity :is(input, textarea) { font-size: 16px; }
+    }
+  }
+}

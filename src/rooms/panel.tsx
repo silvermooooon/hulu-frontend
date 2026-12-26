@@ -1,0 +1,113 @@
+import { useState } from 'react'
+import type { Conversations } from '../chat/conversations'
+import { Dialog, Icon } from '../ui'
+import { RoomDialog, RoomFields } from './form'
+import { Face, RoomStack } from './identity'
+import { counts, participants, people, speaker } from './model'
+
+type PanelProps = {
+  conversations:Conversations
+  agentName:string
+  close:()=>void
+  openFile:(id:string)=>void
+  locate:(id:string)=>void
+  archive:()=>void
+}
+
+const tabs = ['概览','成员','文件'] as const
+
+export function RoomPanel({conversations,agentName,close,openFile,locate,archive}:PanelProps) {
+  const {current,setMembers,update} = conversations
+  const {members,owner,goal} = current.room!
+  const mine = owner==='me'
+  const [tab,setTab] = useState<typeof tabs[number]>('概览')
+  const [modal,setModal] = useState<'members'|'archive'>()
+  const files = current.messages.filter(m=>m.file).reverse()
+  return <section className="room-panel" aria-label="Room 详情">
+    <header><h2>Room 详情</h2>
+      <button className="round" aria-label="关闭 Room 详情" onClick={close}><Icon name="close" size={18}/></button>
+    </header>
+    <div className="room-tabs" role="group" aria-label="Room 分页">
+      {tabs.map(label=><button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}
+    </div>
+    <div className="room-body" key={tab}>
+      {tab==='概览' && <div className="room-info">
+        <div className="room-summary">
+          <RoomStack members={members}/><h3>{current.title}</h3><p>{counts(members)}</p>
+        </div>
+        <dl className="room-facts">
+          <div><dt>目标</dt><dd>{goal || '暂未设置'}</dd></div>
+          <div><dt>房主</dt><dd>{people[owner].name}</dd></div>
+        </dl>
+        {mine ? <>
+          <RoomEditor title={current.title} goal={goal}
+            save={(title,goal)=>update(current.id,t=>({...t,title,room:{...t.room!,goal}}))}/>
+          <button className="room-action danger" onClick={()=>setModal('archive')}>
+            <Icon name="archive" size={17}/>归档 Room
+          </button>
+        </> : <p className="room-note">仅房主可以编辑资料和管理成员。</p>}
+      </div>}
+      {tab==='成员' && <>
+        <div className="room-label">{counts(members)}
+          {mine && <button onClick={()=>setModal('members')}>管理成员</button>}
+        </div>
+        <div className="room-roster">
+          {participants(members,agentName).map(person=>
+            <div className="room-member" key={person.id}>
+              <Face person={person}/><span>{person.name}</span>
+              {person.ai && <span className="room-ai">AI</span>}
+              <small>{person.id===owner?'房主':person.ai?'@'+person.mention:person.detail}</small>
+            </div>
+          )}
+        </div>
+        <p className="room-note">只有加入本房的 Agent 才能被 @，回复仅参考本房讨论。</p>
+      </>}
+      {tab==='文件' && <>
+        <div className="room-label">本房文件 · {files.length}</div>
+        <div className="room-files">
+          {files.map(m=><div key={m.id} className="room-file">
+            <button onClick={()=>openFile(m.id)} title={m.file!.name}>
+              <Icon name="file" size={21}/>
+              <span>{m.file!.name}<small>{speaker(m.senderId!,agentName).name} · {m.day??'今天'} {m.time}</small></span>
+            </button>
+            <button className="round" title="定位消息" aria-label={'定位消息 '+m.file!.name} onClick={()=>locate(m.id)}>
+              <Icon name="locate" size={17}/>
+            </button>
+          </div>)}
+        </div>
+        {!files.length && <p className="empty-note">在本房发送的附件会显示在这里。</p>}
+      </>}
+    </div>
+    {modal==='members' && <RoomDialog {...{members,agentName}} close={()=>setModal(undefined)}
+      save={selected=>{setMembers(selected);setModal(undefined)}}/>}
+    {modal==='archive' && <Dialog title="归档 Room？" close={()=>setModal(undefined)}>
+      <p>「{current.title}」将从聊天列表和搜索中隐藏。正在生成的回复会停止，消息和文件可在「已归档」中恢复。</p>
+      <footer>
+        <button onClick={()=>setModal(undefined)}>取消</button>
+        <button className="primary destructive" onClick={archive}>确认归档</button>
+      </footer>
+    </Dialog>}
+  </section>
+}
+
+function RoomEditor(props:{title:string; goal:string; save:(title:string,goal:string)=>void}) {
+  const [editing,setEditing] = useState(false)
+  const [title,setTitle] = useState(props.title)
+  const [goal,setGoal] = useState(props.goal)
+  if (!editing) return <button className="room-action" onClick={()=>{
+    setTitle(props.title)
+    setGoal(props.goal)
+    setEditing(true)
+  }}><Icon name="edit" size={17}/>编辑 Room</button>
+  return <form className="room-form" onSubmit={e=>{
+    e.preventDefault()
+    props.save(title.trim(),goal.trim())
+    setEditing(false)
+  }}>
+    <RoomFields {...{title,setTitle,goal,setGoal}}/>
+    <footer>
+      <button type="button" onClick={()=>setEditing(false)}>取消</button>
+      <button className="primary" disabled={!title.trim()}>保存</button>
+    </footer>
+  </form>
+}

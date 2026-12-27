@@ -26,9 +26,9 @@
   font-weight:550;
 }
 .item-link span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.item-link[data-done=true] { color:#216747; }
-.item-link[data-done=true][data-rejected=true] { color:#ad343b; }
-.item-link:hover { background:#e9f3ff; }
+.item-link[data-done=true] { color:var(--success,#216747); }
+.item-link[data-done=true][data-rejected=true] { color:light-dark(#ad343b,var(--danger)); }
+.item-link:hover { background:var(--accent-soft,#e9f3ff); }
 .row[data-reacted=true] .message:has(.item-link) .reaction-badge { bottom:15px; }
 .row[data-reacted=true]:has(.item-link) { padding-bottom:0; }
 .message:has(.item-link) .message-actions { margin-top:-12px; }

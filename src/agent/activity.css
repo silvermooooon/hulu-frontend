@@ -1,0 +1,160 @@
+.at-row { width:100%; overflow-wrap:anywhere; }
+.at-row:hover strong { color:var(--accent,var(--muted)); }
+.at-row:hover .ap-mark { background:var(--line); }
+dialog:is(.at-dialog,.sc-list,.sc-detail) {
+  border-radius:32px;
+  box-shadow:var(--rim,0 7px 32px #0002);
+  color:var(--ink);
+  max-height:calc(100dvh - 32px);
+}
+dialog:is(.at-dialog,.sc-list,.sc-detail)::backdrop { background:light-dark(#17191d1c,#0006); }
+:is(.at-dialog,.sc-list,.sc-detail) header .round {
+  position:absolute;
+  right:16px;
+  top:16px;
+  width:28px;
+  height:28px;
+  background:var(--surface,white);
+  box-shadow:var(--shadow);
+}
+:is(.at-dialog,.sc-list,.sc-detail) header .round:hover { background:var(--line); }
+:is(.at-dialog,.sc-list,.sc-detail) header .round svg { width:15px; }
+dialog.at-dialog {
+  width:min(1440px,100% - 64px);
+  height:calc(100dvh - 64px);
+  overflow:hidden;
+}
+.at-dialog .dialog-body { height:100%; display:flex; flex-direction:column; padding:0; }
+.at-dialog header {
+  min-height:88px;
+  margin:0;
+  border-bottom:1px solid var(--line);
+  padding:43px 54px 16px 24px;
+}
+.at-dialog header h2 { font-size:18px; line-height:24px; }
+.at-status,.sc-status {
+  position:absolute;
+  top:16px;
+  left:24px;
+  border-radius:5px;
+  font-size:12px;
+  line-height:20px;
+  font-weight:550;
+  padding-inline:10px;
+  background:light-dark(#e9f8e4,#21433b);
+  color:var(--success,#28552a);
+}
+.at-status[data-waiting=true] { background:var(--accent-soft,#e1edff); color:light-dark(#1659ac,#acd5ff); }
+.at-content { display:grid; grid-template-columns:min(320px,34%) 1fr; flex:1; min-height:0; }
+.at-steps,.at-content article { overflow:auto; overscroll-behavior:contain; }
+.at-steps { background:var(--soft-fill,#f3f4f5); padding:12px; }
+.at-steps > div + div { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+.at-steps h3 { margin:0 8px 4px; font-size:12px; letter-spacing:.08em; font-weight:550; }
+.at-steps button {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px;
+  position:relative;
+  width:100%;
+  border-radius:12px;
+  text-align:left;
+  font:inherit;
+  font-size:13px;
+  line-height:19px;
+}
+.at-steps button:hover { background:var(--hover,#00000009); }
+.at-steps button[aria-pressed=true] { background:light-dark(#00000012,#ffffff23); }
+.at-steps button:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  left:17px;
+  top:30px;
+  bottom:-7px;
+  width:1px;
+  background:var(--line);
+}
+.at-steps span {
+  flex:none;
+  width:14px;
+  height:14px;
+  margin-top:2px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+}
+.at-start { background:radial-gradient(circle,#929598 28%,transparent 31%); }
+.at-dot { border:1px solid currentColor; color:var(--muted); }
+.at-done { background:var(--ink); color:var(--on-ink); }
+.at-content article { min-width:0; padding:18px 40px; }
+.at-content article h3 { margin:0 0 12px; font-size:18px; font-weight:600; }
+.at-content .markdown { font-size:14px; line-height:1.65; }
+.at-origin {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:24px;
+  padding:8px 12px;
+  border-radius:22px;
+  color:var(--muted);
+  background:var(--soft-fill,#f3f4f5);
+}
+.at-origin:hover { color:var(--ink); }
+dialog.sc-list { width:min(512px,100% - 32px); }
+.sc-list h3 { color:var(--muted); font-size:14px; font-weight:500; margin:20px 0 8px; }
+.sc-list .ap-task { padding:6px; background:var(--soft-fill,#f5f5f6); border-radius:12px; }
+.sc-list p button { margin-left:16px; color:var(--accent,#265fc4); }
+dialog.sc-detail { width:min(420px,100% - 32px); }
+.sc-detail header { margin:40px 0 4px; }
+.sc-detail header h2 { font-size:16px; }
+.sc-status { background:var(--ink); color:var(--on-ink); line-height:26px; padding-inline:12px; }
+.sc-detail p,.sc-controls small,.sc-history {
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+}
+.sc-controls { margin:16px 0 20px; border-radius:14px; overflow:hidden; background:var(--soft-fill,#f3f4f5); }
+.sc-controls button {
+  width:100%;
+  padding:11px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  text-align:left;
+  gap:12px;
+}
+.sc-controls button:focus-visible { outline-offset:-3px; }
+.sc-controls small { display:block; margin-top:1px; }
+.sc-controls button + button { border-top:1px solid var(--line); }
+.sc-controls i { flex:none; width:36px; height:22px; padding:2px; border-radius:14px; background:light-dark(#dedfe1,#6d7280); }
+.sc-controls i::before {
+  content:"";
+  display:block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 2px #0001;
+}
+.sc-controls [aria-checked=true] i { background:var(--accent-fill,#265fc4); }
+.sc-controls [aria-checked=true] i::before { margin-left:auto; }
+.sc-history summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; }
+.sc-history summary::-webkit-details-marker { display:none; }
+.sc-history:not([open]) svg { transform:rotate(-90deg); }
+.sc-history p { margin:14px 0 0; }
+.sc-edit,.sc-delete { width:100%; font-weight:500; font-size:16px; border-radius:24px; }
+.sc-edit { background:var(--blue-fill,#285fc7); color:white; height:44px; margin-top:30px; }
+.sc-delete { margin-top:10px; height:38px; color:light-dark(#c13338,var(--danger)); }
+.sc-list .ap-task:hover,.sc-controls button:hover,.sc-edit:hover,.sc-delete:hover { filter:brightness(.94); }
+[data-theme=glass] .at-steps button[aria-pressed=true] { color:light-dark(#0057b9,var(--accent)); background:var(--accent-soft,#0071e318); }
+[data-theme=glass] .at-origin { color:var(--accent); }
+[data-theme=glass] .at-content article { background:light-dark(#ffffff7d,#0c152577); }
+@media (max-width:680px) {
+  dialog.at-dialog { width:calc(100% - 20px); height:calc(100dvh - 32px); border-radius:24px; }
+  .at-dialog header { padding-inline:18px 46px; }
+  .at-status { left:18px; }
+  .at-content { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .at-steps { max-height:34dvh; padding:8px; }
+  .at-steps > div + div { margin-top:8px; padding-top:10px; }
+  .at-content article { padding:16px 18px 26px; }
+}

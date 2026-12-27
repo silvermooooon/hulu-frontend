@@ -1,6 +1,6 @@
 import './booking.css'
 
-export type Booking = {query:string; date:string; slot:string; room:string}
+import type { Booking } from './local'
 
 const dates = ['今天', '明天', '后天']
 const slots = ['10:00–11:00', '14:00–15:00', '15:00–16:00', '16:00–17:00']
@@ -15,8 +15,6 @@ const occupied = [
   ['云杉', '青松', '银杏', '白桦'],
   ['白桦', '银杏', '青松', '云杉'],
 ]
-
-export const defaultBooking:Booking = {query:'', date:'明天', slot:slots[1], room:'白桦'}
 
 function available({date,slot,query}:Booking) {
   const busy = occupied[dates.indexOf(date)][slots.indexOf(slot)]

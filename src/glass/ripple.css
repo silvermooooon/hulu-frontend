@@ -1,0 +1,65 @@
+:root[data-ripple] {
+  overflow: clip;
+  contain: paint;
+  height: 100dvh;
+  background: var(--paper);
+}
+.lake-surface { display: none; }
+:root[data-ripple] .lake-surface {
+  display: block;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  contain: strict;
+  isolation: isolate;
+  will-change: transform;
+  view-transition-name: lake;
+}
+:root[data-ripple]::view-transition {
+  pointer-events: none;
+}
+:root[data-ripple]::view-transition-group(root),
+:root[data-ripple]::view-transition-group(lake),
+:root[data-ripple]::view-transition-old(root),
+:root[data-ripple]::view-transition-new(root),
+:root[data-ripple]::view-transition-new(lake) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-ripple]::view-transition-new(root) {
+  mask-image: url(#theme-wash);
+}
+:root[data-ripple]::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+:root[data-ripple]::view-transition-old(lake) {
+  display: none;
+}
+/* One transparent plane refracts the blended page, including any top-layer dialog. */
+:root[data-ripple]::view-transition-group(lake) {
+  z-index: 1;
+  pointer-events: none;
+  backdrop-filter: url(#theme-ripple);
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :where([data-transition-trigger]) { position: relative; }
+  [data-transition-trigger]:active::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    left: var(--press-x,50%);
+    top: var(--press-y,50%);
+    width: 48px;
+    height: 48px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle,#183b6414 12%,#052c5133 37%,#e4f9ff66 48%,#4c98e71f 56%,transparent 70%);
+    animation: lake-press .12s ease-out both;
+  }
+  @keyframes lake-press {
+    from { scale: .45; opacity: .35; }
+    to { scale: 1; opacity: 1; }
+  }
+}

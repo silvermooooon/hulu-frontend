@@ -1,0 +1,76 @@
+.approval-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  width:min(768px,100% - 32px);
+  max-height:56dvh;
+  padding:16px;
+  margin:0 auto 12px;
+  pointer-events:auto;
+  overflow-wrap:anywhere;
+  border-radius:24px;
+  background:var(--surface,#fff);
+  box-shadow:var(--rim,var(--shadow));
+}
+.approval-card header {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:500;
+  line-height:20px;
+}
+.approval-card header svg {
+  flex:none;
+  border-radius:7px;
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+.approval-description {
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:var(--muted);
+  background:var(--soft-fill,#f2f3f5);
+  border-radius:12px;
+  font-size:13px;
+  line-height:18px;
+}
+.approval-description button {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  padding:12px;
+  border-radius:12px;
+}
+.approval-description button:focus-visible { outline-offset:-3px; }
+.approval-description button:hover { color:var(--ink); }
+.approval-description svg { margin-top:2px; }
+.approval-description [aria-expanded=true] svg { transform:rotate(180deg); }
+.approval-description dl { padding:0 12px 12px; margin:0; }
+.approval-description dt { font-weight:500; }
+.approval-description dd { margin:2px 0 0; }
+.approval-description dd + dt { margin-top:12px; }
+.approval-card footer { display:flex; gap:8px; }
+.approval-card footer button {
+  width:100px;
+  height:32px;
+  border-radius:18px;
+  padding:0;
+  background:var(--soft-fill,#f0f0f0);
+  font-weight:500;
+}
+.approval-card footer .primary { background:#2b61c7; color:white; }
+.approval-card footer button:hover { filter:brightness(.94); }
+[data-theme=glass] .approval-card {
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+}
+[data-theme=glass] .approval-card footer button:not(.primary) { background:var(--soft-fill); }
+@container chat (max-width:490px) {
+  [data-theme=glass] .approval-card { width:calc(100% - 22px); }
+  .approval-card { padding:12px; gap:10px; }
+  .approval-card footer button { height:38px; }
+}

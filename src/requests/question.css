@@ -1,0 +1,41 @@
+.bubble.ask-card {
+  padding:12px 15px 17px;
+  font-size:15.85px;
+  line-height:22px;
+  overflow-wrap:anywhere;
+}
+.ask-card > div { margin-bottom:12px; }
+.ask-card button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-height:42px;
+  padding:9px 13px 9px 10px;
+  border-radius:10px;
+  border:1px dashed #9b9fa3;
+  text-align:left;
+}
+.ask-card button + button { margin-top:10px; }
+.ask-card button:enabled:hover { background:var(--hover,#ffffff80); border-color:currentColor; }
+.ask-card button:disabled { opacity:.32; }
+.ask-card button[aria-pressed=true] {
+  opacity:1;
+  border:1px solid currentColor;
+  box-shadow:0 0 0 1px currentColor;
+  font-weight:550;
+}
+.ask-card i {
+  border-radius:50%;
+  width:14px;
+  height:14px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  background:var(--ink);
+  color:var(--on-ink);
+}
+[data-theme=glass] .ask-card button:enabled:hover { border-color:var(--accent); background:var(--accent-soft,#eaf3ff); }
+[data-theme=glass] .ask-card button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft,#eaf3ff); }
+[data-theme=glass] .ask-card i { background:var(--accent); }

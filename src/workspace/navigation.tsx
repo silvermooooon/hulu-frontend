@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { Dialog, Icon, Popover } from '../ui'
-import type { Conversations, Thread } from '../chat/conversations'
-import type { Page } from './pages'
+import type { Thread } from '../chat/model'
+import type { Page, Visit } from './model'
+import { useSession } from '../data/session'
 import './navigation.css'
-import { AppearanceSwitch } from '../glass/appearance'
+import { AppearanceSwitch } from '../glass/controls'
 import { Lens } from '../glass/lens'
 import { RoomDialog } from '../rooms/form'
 import type { RoomInput } from '../rooms/model'
 
-const routes = {chat:'聊天', search:'搜索', feed:'动态', ideas:'点子', goals:'我的事项', spaces:'空间', settings:'设置'}
+const routes = {chat:'聊天', search:'搜索', feed:'动态', ideas:'点子', goals:'我的事项', spaces:'资源库', settings:'设置'}
 export type Destination = keyof typeof routes
-export type Visit = (id:string, message?:string) => void
 
 export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; navigate:(key:Destination)=>void; pendingCount?:number}) {
   function item(key:Destination) {
@@ -30,15 +30,16 @@ export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; n
 }
 
 type ThreadsProps = {
-  conversations: Conversations
+  current: Thread
+  main: Thread
+  threads: Thread[]
   visit: Visit
   search: ()=>void
-  create: (room?:RoomInput)=>void
   agentName: string
 }
 
-export function ThreadList({conversations, visit, search, create, agentName}:ThreadsProps) {
-  const {current,threads,update} = conversations
+export function ThreadList({current,main,threads, visit, search, agentName}:ThreadsProps) {
+  const {chat,run} = useSession()
   const [collapsed, setCollapsed] = useState(false)
   const [roomsCollapsed, setRoomsCollapsed] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -46,14 +47,25 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
   const [editing, edit] = useState<Thread>()
   const [archived, showArchived] = useState(false)
   const chosen = menu?.thread
-  const active = threads.slice(1).filter(t=> !t.archived && !t.room)
+  const active = threads.filter(t=>t!==main && !t.archived && !t.room)
   const rooms = threads.filter(t=>t.room && !t.archived)
   const archive = threads.filter(t => t.archived)
 
+  function create(room?:RoomInput) {
+    run(chat.create(room),id=>{
+      if (room) {
+        setCreating(false)
+        setRoomsCollapsed(false)
+      } else setCollapsed(false)
+      visit(id)
+    })
+  }
+
   function setArchive(thread:Thread, archived:boolean) {
-    update(thread.id,t=>({...t, archived}))
-    if (archived && thread.id===current.id) visit('main')
-    setMenu(undefined)
+    run(chat.archive(thread.id,archived),()=>{
+      if (archived && thread.id===current.id) visit(main.id)
+      setMenu(undefined)
+    })
   }
 
   function row(thread:Thread) {
@@ -65,7 +77,7 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
     </div>
     return <div className="thread" key={thread.id} data-selected={thread.id===current.id}>
       <button className="thread-title" title={thread.title} onClick={()=>visit(thread.id)}>{thread.title}</button>
-      {thread.id!=='main' && <button aria-label={thread.title+'的选项'} className="round thread-actions"
+      {thread!==main && <button aria-label={thread.title+'的选项'} className="round thread-actions"
         onClick={e=>setMenu(menu ? undefined : {anchor:e.currentTarget,thread})}><Icon name="more" size={16}/></button>}
     </div>
   }
@@ -75,11 +87,11 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
       <button className="thread-search" onClick={search}><Icon name="search" size={18}/>搜索<Lens/></button>
       <button className="round" aria-label="聊天选项" title="聊天选项与已归档" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>
     </div>
-    {row(threads[0])}
+    {row(main)}
     <div className="thread-heading">
       <button aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>旁聊
         <Icon name={collapsed?'chevronRight':'chevronDown'} size={14}/></button>
-      <button className="round" title="新旁聊" aria-label="新旁聊" onClick={()=>{setCollapsed(false);create()}}><Icon name="plus" size={16}/></button>
+      <button className="round" title="新旁聊" aria-label="新旁聊" onClick={()=>create()}><Icon name="plus" size={16}/></button>
     </div>
     {!collapsed && <div className="thread-items">{active.map(row)}</div>}
     <div className="thread-heading room-heading">
@@ -88,11 +100,7 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
       <button className="round" title="新建 Room" aria-label="新建 Room" onClick={()=>setCreating(true)}><Icon name="plus" size={16}/></button>
     </div>
     {!roomsCollapsed && <div className="thread-items room-items">{rooms.map(row)}</div>}
-    {creating && <RoomDialog agentName={agentName} close={()=>setCreating(false)} create={input=>{
-      setCreating(false)
-      setRoomsCollapsed(false)
-      create(input)
-    }}/>}
+    {creating && <RoomDialog agentName={agentName} close={()=>setCreating(false)} create={create}/>}
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)}>
       {chosen ? <>
         <button onClick={()=>{edit(chosen);setMenu(undefined)}}><Icon name="edit" size={17}/>重命名</button>
@@ -106,8 +114,7 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
       <form onSubmit={e=>{
         e.preventDefault()
         if (editing.title.trim()) {
-          update(editing.id, t=>({...t,title:editing.title.trim()}))
-          edit(undefined)
+          run(chat.rename(editing.id,editing.title.trim()),()=>edit(undefined))
         }
       }}>
         <input className="field" aria-label="旁聊名称" value={editing.title} autoFocus
@@ -126,31 +133,4 @@ export function ThreadList({conversations, visit, search, create, agentName}:Thr
       </div>)}
     </Dialog>}
   </aside>
-}
-
-export function Search({threads,visit,close}:{threads:Thread[];visit:Visit;close:()=>void}) {
-  const [query,setQuery] = useState('')
-  const key = query.trim().toLowerCase()
-  const results = threads.filter(t=>!t.archived).flatMap(t=>{
-    const room = !!t.room
-    const items = t.messages.filter(m=>key||m.file).map(m=>({
-      id:t.id, message:m.id, title:m.text || m.file!.name, file:!!m.file, thread:t.title, room,
-    }))
-    return [{id:t.id, message:undefined as string|undefined, title:t.title, file:false, thread:room?'Room':'', room}, ...items]
-  }).filter(r=>r.title.toLowerCase().includes(key))
-  return <Dialog title="搜索 Hulu" className="search-dialog" close={close}>
-    <label className="query"><Icon name="search" size={21}/>
-      <input autoFocus aria-label="搜索" placeholder="搜索" value={query} onChange={e=>setQuery(e.target.value)}
-        onKeyDown={e=>{
-          if (e.key==='Enter' && !e.nativeEvent.isComposing && results[0]) visit(results[0].id, results[0].message)
-        }}/>
-    </label>
-    <div className="results">
-      <div className="results-heading">{key?'搜索结果':'最近访问'}</div>
-      {results.map(r=><button key={r.id+(r.message||'')} onClick={()=>visit(r.id,r.message)}>
-        <Icon name={r.file?'file':r.room?'room':'chat'} size={19}/><span>{r.title}</span><small>{r.thread}</small>
-      </button>)}
-      {!results.length && <p className="empty-note">未找到匹配的聊天或文件</p>}
-    </div>
-  </Dialog>
 }

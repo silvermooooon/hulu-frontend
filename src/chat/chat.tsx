@@ -1,19 +1,27 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Avatar, statusLabels, type Agent } from '../agent/avatar'
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Avatar } from '../agent/avatar'
+import { statusLabels, type Agent } from '../agent/model'
+import { useSession } from '../data/session'
+import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow } from './messages'
-import type { Conversations, Draft } from './conversations'
+import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
 import { Lens } from '../glass/lens'
 import { counts, speaker } from '../rooms/model'
 import { Face, RoomStack } from '../rooms/identity'
-import type { useWork } from '../work/work'
+import type { Work } from '../work/useWork'
+import { ApprovalCard } from '../requests/approval'
+import { QuestionCard } from '../requests/question'
 
 type ChatProps = {
   agent: Agent
-  work: ReturnType<typeof useWork>
-  conversations: Conversations
+  work: Pick<Work,'items'|'open'|'resolve'>
+  current: Thread
+  drafts: Drafts
+  isMain: boolean
+  input: RefObject<HTMLTextAreaElement|null>
   enterToSend: boolean
   panelVisible: boolean
   split: boolean
@@ -25,18 +33,20 @@ type ChatProps = {
   remove: (id:string)=>void
 }
 
-export function Chat({agent,conversations,enterToSend,panelVisible,split,backToMain,showPanel,showThreads,toast,openDetail,remove,work}:ChatProps) {
-  const {current, update, patchMessage, send, stop} = conversations
-  const {messages, draft, phase, room} = current
+export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,showPanel,showThreads,toast,openDetail,remove,work}:ChatProps) {
+  const {chat,directory,work:tasks,run} = useSession()
+  const {messages, phase, room} = current
   const busy = phase==='thinking' || phase==='working'
+  const links = useMemo(()=>new Map(work.items
+    .filter(item=>item.threadId===current.id && item.messageId)
+    .map(item=>[item.messageId,item])),[work.items,current.id])
+  const approval = Array.from(links.values())
+    .filter(item=>item.fromCard && item.kind==='approval').find(item=>!item.result)
+  const hasRequests = messages.some(m=>m.card)
   const list = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
-  const input = useRef<HTMLTextAreaElement>(null)
   const [away,setAway] = useState(false)
 
-  function change(patch:Partial<Draft>) {
-    update(current.id,t=>({...t,draft:{...t.draft,...patch}}))
-  }
   function toBottom() {
     const el = list.current!
     el.scrollTop = el.scrollHeight
@@ -67,48 +77,56 @@ export function Chat({agent,conversations,enterToSend,panelVisible,split,backToM
       <strong>{current.title}</strong><small>{counts(room.members)}</small>
       <Icon name="chevronDown" size={15}/><Lens/>
     </button> : !panelVisible && <button className="agent-trigger" onClick={showPanel} aria-label={'打开 '+agent.name+' 的 Agent 面板'}
-      title={agent.name+' · '+statusLabels[agent.status]}>
+      title={agent.name+' · '+(approval?'需要批准':statusLabels[agent.status])}>
       <Avatar status={agent.status} size={54}/>
-      <span>{agent.name}</span>
+      <span>{agent.name}{approval && <small className="approval-label">
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="6" cy="6" r="6" fill="currentColor"/>
+          <path d="M6 5.5v3.4M6 3.1v.1" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        </svg>
+        需要批准
+      </small>}</span>
       <Lens/>
     </button>}
     <div className="messages" ref={list} onScroll={e=>{
       const el=e.currentTarget
       if(el.clientHeight) setAway(el.scrollHeight-el.scrollTop-el.clientHeight>40)
     }}>
-      <div className="stream" role="log" aria-label="聊天消息">
+      <div className="stream" role="log" aria-label="聊天消息" data-requests={hasRequests}>
         {!messages.length && (room ? <div className="new-thread">
           <RoomStack members={room.members}/><h2>{current.title}</h2>
           <p>{room.goal || '和成员一起开始讨论吧'}</p>
-        </div> : <div className="new-thread"><Icon name="chat" size={28}/><h2>新旁聊</h2><p>和 {agent.name} 开始一段单独的对话</p></div>)}
+        </div> : <div className="new-thread"><Icon name="chat" size={28}/><h2>{current.title}</h2><p>和 {agent.name} 开始一段单独的对话</p></div>)}
         {messages.map((m,i)=>{
-          const sender = m.senderId && speaker(m.senderId,agent.name)
+          const sender = m.senderId ? speaker(directory,m.senderId,agent.name) : undefined
           const prev = messages[i-1], next = messages[i+1]
-          const item = work.items.find(it=>it.threadId===current.id && it.messageId===m.id)
+          const item = links.get(m.id)
           return <MessageRow key={m.id} message={m} sender={sender}
+            question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
+              paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             item={item} onWork={()=>{
-              if (item) return work.open(item.id)
-              work.addTask(current.id,m.id,m.text || m.file!.name,sender?.name)
-              toast('已加入我的待办')
+              if (item) return work.open(item.key)
+              run(tasks.add({threadId:current.id,messageId:m.id,title:messageTitle(m),author:sender?.name}),
+                ()=>toast('已加入我的待办'))
             }}
             author={sender?.name ?? (m.role==='user'?'你':agent.name)}
             joinedTop={!m.divider && m.role===prev?.role && m.senderId===prev.senderId && !prev.reaction}
             joinedBottom={!next?.divider && m.role===next?.role && m.senderId===next.senderId && !m.reaction}
-            reply={quote=>{change({quote});input.current?.focus()}}
-            react={reaction=>patchMessage(m.id,{reaction})}
+            reply={quote=>{drafts.change(current.id,{quote});input.current?.focus()}}
+            react={reaction=>run(chat.react(current.id,m.id,reaction))}
             remove={()=>remove(m.id)}
             openDetail={()=>openDetail(m.id)}
             toast={toast}/>
         })}
         {room?.pending.map(p=>{
-          const author = speaker(p.senderId,agent.name)
+          const author = speaker(directory,p.senderId,agent.name)
           const repeated = room.pending.some(other=>other!==p && other.senderId===p.senderId)
           const question = repeated && messages.find(m=>m.id===p.requestId)?.text
-          return <div className="room-pending" role="status" key={p.timer}>
+          return <div className="room-pending" role="status" key={p.id}>
             <Face person={author} thinking/><span>{author.name}</span><span className="room-ai">AI</span>
             <div className="typing" aria-label="正在生成"><i/><i/><i/></div>
             <button className="round" aria-label={'停止 '+author.name+' 生成'} title={'停止 '+author.name+' 生成'}
-              onClick={()=>conversations.stopReplies(reply=>reply.timer===p.timer)}><Icon name="stop" size={15}/></button>
+              onClick={()=>run(chat.stop(current.id,p.id))}><Icon name="stop" size={15}/></button>
             {question && <small title={question}>{question}</small>}
           </div>
         })}
@@ -117,7 +135,15 @@ export function Chat({agent,conversations,enterToSend,panelVisible,split,backToM
     </div>
     <div className="chat-dock" ref={dock}>
       {away && <button className="round latest" aria-label="回到最新消息" onClick={toBottom}><Icon name="down" size={18}/></button>}
-      <Composer {...{draft,change,send,stop,busy,input,enterToSend,toast}}
+      {approval && <>
+        <div id="approval-hint" role="status">需要批准。你可以继续输入，但发送功能会暂停，直到你允许或拒绝上方的请求。</div>
+        <ApprovalCard key={approval.id} agentName={agent.name}
+          approval={approval.approval} source={isMain?'主聊天':'旁聊“'+current.title+'”'}
+          resolve={kind=>work.resolve(approval,{kind})}/>
+      </>}
+      <Composer threadId={current.id} {...{drafts,busy,input,enterToSend,toast}}
+        send={draft=>run(chat.send(current.id,draft),()=>drafts.sent(current.id,draft))} stop={()=>run(chat.stop(current.id))}
+        paused={!!approval} placeholder={!isMain && hasRequests?'Message in '+current.title:undefined}
         room={room && {title:current.title,members:room.members,agentName:agent.name}}/>
     </div>
   </main>

@@ -1,52 +1,192 @@
-dialog.preferences { width: min(410px, 100% - 32px); }
-.preferences small {
-  display: block;
-  margin-top: 3px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--muted);
+dialog.preferences {
+  width:min(800px, 100% - 32px);
+  height:min(600px, 100dvh - 48px);
+  max-height:none;
+  max-width:none;
+  border-radius:32px;
+  background:var(--paper);
+  overflow:hidden;
+  --pref-fill:var(--surface,#efefef);
+  --pref-hover:var(--hover,#0000000a);
+  --pref-divider:light-dark(#00000012,var(--line));
 }
-.pref-account, .pref-account button, .pref-keys label {
-  display: flex;
-  align-items: center;
+dialog.preferences::backdrop { background:light-dark(#0003,#0006); }
+[data-theme=glass] dialog.preferences {
+  background:linear-gradient(145deg,light-dark(#ffffffd9,#1e2a3ce8),light-dark(#f3f8ffd9,#111d2cef));
+  --pref-fill:light-dark(#ffffffa6,#b2d1ff11);
+  --pref-hover:var(--accent-soft,#0071e311);
+  --pref-divider:var(--line);
 }
-.pref-account {
-  gap: 12px;
-  padding: 14px 0 22px;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-  font-weight: 500;
+.preferences .dialog-body { padding:0; height:100%; position:relative; }
+.preferences .dialog-body > header { display:contents; }
+.preferences header h2 { position:absolute; top:0; left:24px; line-height:60px; }
+.preferences header .round, .pref-heading .round {
+  background:var(--surface,white);
+  box-shadow:var(--rim,var(--shadow));
+  width:28px;
+  height:28px;
 }
+.preferences header .round { position:absolute; top:16px; right:16px; z-index:1; }
+.preferences .round:hover { background:var(--pref-fill); }
+.pref-layout {
+  display:grid;
+  grid-template-columns:224px minmax(0,1fr);
+  height:100%;
+  font-size:14px;
+}
+.pref-layout nav, .pref-layout section { display:flex; flex-direction:column; min-height:0; }
+.pref-layout nav { padding:60px 12px 12px; border-right:1px solid var(--line); }
+.pref-layout nav > div { flex:1; overflow:auto; scrollbar-width:thin; }
+.pref-layout nav button {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  gap:12px;
+  width:100%;
+  min-height:34px;
+  padding:8px 12px;
+  border-radius:12px;
+  margin-bottom:2px;
+}
+.pref-layout nav > button { margin-top:8px; }
+.pref-layout nav button:hover { background:var(--pref-hover); }
+.pref-layout nav button[aria-current] { background:var(--pref-fill); font-weight:550; }
+[data-theme=glass] .pref-layout nav button[aria-current] {
+  background:var(--glass-fill);
+  box-shadow:var(--rim);
+  color:var(--accent);
+}
+.pref-layout button:focus-visible { outline-offset:-3px; }
+.pref-heading {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 58px 14px 24px;
+  min-height:60px;
+  flex-shrink:0;
+}
+.pref-heading h3 { margin:0; font-size:18px; font-weight:600; line-height:23px; }
+.pref-heading .round[data-nested=false] { display:none; }
+.pref-body {
+  flex:1;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:0 24px 24px;
+}
+.pref-body > * + * { margin-top:24px; }
+.pref-body h4,.pref-note,.pref-row small {
+  color:var(--muted);
+  font-size:13px;
+  line-height:18px;
+  font-weight:400;
+}
+.pref-body h4 { font-weight:500; margin:0 0 8px; }
+.pref-note { margin:12px 0 0; }
+.pref-body small { display:block; margin-top:2px; }
+.pref-group {
+  border-radius:18px;
+  background:var(--pref-fill);
+  overflow:hidden;
+}
+[data-theme=glass] .pref-group { box-shadow:0 0 0 .6px var(--line),inset 0 1px 1px light-dark(#fff,#ddf1ff16); }
+.pref-row,.preferences .appearance-options {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:54px;
+  padding:14px 18px;
+  text-align:left;
+  line-height:20px;
+  margin:0;
+  position:relative;
+}
+.preferences .appearance-options strong { font-size:14px; font-weight:400; }
+.pref-row + .pref-row::before, .appearance-options + :is(.pref-row,.appearance-options)::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:18px;
+  right:18px;
+  height:1px;
+  background:var(--pref-divider);
+}
+.pref-row > span:not(.pref-portrait) { flex:1; }
+.pref-row em { font-style:normal; max-width:55%; color:var(--muted); text-align:right; }
+button.pref-row > svg:last-child { color:var(--muted); }
 .pref-portrait {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #eee4da;
-  color: #614f3d;
-  font-size: 16px;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:light-dark(#e7ddd4,#5c483b);
+  color:light-dark(#614f3d,#ffe7d3);
+  font-size:15px;
 }
-.pref-account button {
-  margin-left: auto;
-  gap: 6px;
-  padding: 8px 10px;
-  color: var(--muted);
-  border-radius: 18px;
-  font-size: 13px;
-  font-weight: 400;
+label.pref-row { cursor:pointer; }
+button.pref-row:hover, label.pref-row:hover { background:var(--pref-hover); }
+.pref-row input {
+  margin:0;
+  flex:none;
+  appearance:none;
+  width:23px;
+  height:23px;
+  border-radius:50%;
+  border:2px solid light-dark(#0002,#ffffff56);
+  cursor:pointer;
 }
-.pref-keys { border: 0; margin: 20px 0 0; padding: 0; }
-.pref-keys legend { padding: 0 0 6px; font-size: 15px; font-weight: 550; }
-.pref-keys label {
-  cursor: pointer;
-  gap: 12px;
-  padding: 10px;
-  margin-inline: -10px;
-  border-radius: 14px;
+.pref-row input:checked { border:7px solid var(--accent-fill,var(--ink)); background:white; }
+.pref-row[role=switch] i { width:36px; padding:2px; border-radius:14px; background:light-dark(#0002,#ffffff38); }
+.pref-row[role=switch] i::before {
+  content:"";
+  display:block;
+  width:18px;
+  height:18px;
+  background:white;
+  border-radius:50%;
+  box-shadow:0 1px 4px #0001;
 }
-.pref-keys input { margin: 0; width: 16px; height: 16px; accent-color: var(--ink); cursor: pointer; }
-.pref-account button:hover, .pref-keys label:hover { color: var(--ink); background: #f4f4f4; }
+.pref-row[aria-checked=true] i { background:var(--accent-fill,var(--ink)); }
+.pref-row[aria-checked=true] i::before { transform:translateX(14px); }
+.pref-avatar { display:grid; justify-items:center; gap:10px; }
+.pref-poses { display:flex; flex-wrap:wrap; padding:8px; gap:4px; }
+.pref-poses button { min-width:66px; flex:1; display:grid; justify-items:center; gap:6px; padding:10px 4px; border-radius:12px; font-size:13px; }
+.pref-poses button:hover { background:var(--pref-hover); }
+.pref-poses button[aria-pressed=true] { background:var(--raised); box-shadow:var(--rim,var(--shadow)); }
+.pref-colors { flex-wrap:wrap; }
+.pref-colors > span { min-width:max-content; }
+.pref-colors > div { display:flex; flex:1 1 230px; max-width:262px; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.pref-colors button {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--pref-tint,linear-gradient(120deg,#2d6dd9,#ab9c8c));
+  color:white;
+}
+.pref-colors button[aria-pressed=true] { box-shadow:0 0 0 2px var(--pref-fill),0 0 0 3.5px var(--ink); }
+.pref-colors button:hover { filter:brightness(.9); }
+.pref-colors [data-pref-color=默认] { --pref-tint:initial; }
+@media (max-width:670px) {
+  dialog.preferences { width:calc(100% - 20px); height:min(670px,100dvh - 24px); border-radius:24px; }
+  .pref-layout { display:flex; }
+  .pref-layout nav,.pref-layout section { width:100%; min-width:0; }
+  .pref-layout nav { border:0; }
+  .pref-layout nav button { min-height:42px; font-size:15px; }
+  .preferences:has(.pref-layout[data-page=true]) header h2,
+  .pref-layout[data-page=true] nav,.pref-layout[data-page=false] section { display:none; }
+  .pref-heading .round[data-nested=false] { display:grid; }
+  .pref-heading { padding-left:16px; }
+  .pref-body { padding:0 14px 20px; }
+  .pref-row,.preferences .appearance-options { padding:13px 14px; gap:9px; }
+  .preferences .appearance-options button { padding-inline:10px; }
+  .pref-poses button { min-width:56px; padding-inline:1px; }
+}
+@media (forced-colors:active) { .pref-row input { appearance:auto; } }
+
 .hulu-login {
   display: flex;
   flex-direction: column;
@@ -66,7 +206,7 @@ dialog.preferences { width: min(410px, 100% - 32px); }
   font-size: 15px;
   font-weight: 500;
   border-radius: 28px;
-  color: white;
+  color: var(--on-ink);
   background: var(--ink);
 }
-.hulu-login button:hover { background: #333538; }
+.hulu-login button:hover { background: light-dark(#333538,#d4d6da); }

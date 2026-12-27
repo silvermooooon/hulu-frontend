@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef } from 'react'
-import { useGlass } from './appearance'
+import { useAppearance } from './appearance'
 
 // R and G describe the sampling offset along the rounded rim. Flat areas stay neutral.
 function displacement(width:number, height:number, radius:number) {
@@ -32,7 +32,7 @@ function displacement(width:number, height:number, radius:number) {
 const liveBackdrop = CSS.supports('backdrop-filter','url(#lens)') && CSS.supports('-webkit-app-region','drag')
 
 export function Lens() {
-  const glass = useGlass()
+  const glass = useAppearance().theme === 'glass'
   const id = useId()
   const image = useRef<SVGFEImageElement>(null)
   useLayoutEffect(()=>{

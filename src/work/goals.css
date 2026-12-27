@@ -1,0 +1,107 @@
+.work-page .wp-content:has(> div:not([hidden]) > .goals-view) {
+  display:flex;
+  flex-direction:column;
+  width:min(768px, 100% - 44px);
+  min-height:100%;
+  padding-bottom:24px;
+}
+.work-page .wp-content > div:has(> .goals-view), .goals-view {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.goals-view { position:relative; align-items:stretch; overflow-wrap:anywhere; }
+.goals-view .round.goals-options { position:absolute; right:0; top:-4px; }
+.goal-section { margin:0 0 24px; }
+.goal-section h2, .goal-detail h3 {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:550;
+  margin:0 0 6px;
+  min-height:24px;
+}
+.goal-dot { width:8px; height:8px; border-radius:50%; background:#28b75b; }
+.goal-section p { color:var(--muted); margin:16px 0 16px 30px; }
+.goal-row {
+  display:flex;
+  align-items:flex-start;
+  margin-inline:-10px;
+  padding:0 7px 0 0;
+  border-radius:14px;
+}
+.goal-row:hover, .goal-row:focus-within, .goal-row:has([aria-expanded=true]) { background:var(--work-hover); }
+.goal-mark { display:grid; place-items:center; width:40px; height:44px; flex:none; }
+.goal-mark span {
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border:1.5px solid #a4a8ad;
+  border-radius:5px;
+}
+.goal-mark:hover span { border-color:var(--work-accent); }
+.goal-mark[aria-checked=true] span { color:white; background:var(--accent-fill,#6f767c); border-color:transparent; }
+.goal-title { flex:1; min-width:0; text-align:left; padding:11px 0; font-size:16px; line-height:22px; }
+.goal-title strong { font-weight:500; }
+.goal-title small { margin-top:3px; font-size:14px; line-height:19px; }
+.goal-row[data-done=true] strong { text-decoration:line-through; color:var(--muted); }
+.goal-row .goal-more { margin:6px 0 0 6px; color:var(--muted); }
+@media (hover:hover) and (pointer:fine) {
+  .goal-row:not(:hover,:focus-within) .goal-more[aria-expanded=false] { opacity:0; }
+}
+.goals-finished, .goals-back, .goal-new-child, .goal-actions button, .goal-category {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  min-height:34px;
+}
+.goals-finished { align-self:flex-start; margin:0 0 28px; font-size:13px; }
+.goals-finished:hover, .goals-back:hover, .goal-new-child:hover { color:var(--ink); }
+.goals-toolbar, .goal-actions, .goal-create {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.goals-toolbar { justify-content:space-between; margin:-5px 0 18px; }
+.goal-detail h2 { font-size:22px; font-weight:600; margin:0 0 6px; }
+.goal-detail p { color:var(--muted); margin:0; }
+.goal-actions { margin:18px 0 30px; }
+.goal-actions button, .goal-category {
+  background:var(--soft-fill,#f1f2f3);
+  color:var(--ink);
+  border-radius:19px;
+  padding:0 14px;
+  font-weight:500;
+}
+.goal-actions button:hover, .goal-category:hover { background:var(--line); }
+.goal-detail h3 span { font-size:13px; margin-left:auto; font-weight:400; }
+.goal-new-child { margin-top:6px; gap:12px; }
+.goal-create {
+  position:sticky;
+  bottom:20px;
+  margin-top:auto;
+  background:var(--glass-fill,white);
+  box-shadow:var(--rim,var(--shadow));
+  backdrop-filter:var(--glass-blur,none);
+  padding:11px 13px;
+  border-radius:32px;
+}
+.goal-category { padding-inline:12px; }
+.goal-create:focus-within { outline:2px solid #548fca42; }
+.goal-create input { flex:1; min-width:0; font-size:16px; border:0; background:none; outline:0; padding-inline:5px; }
+.goal-create .primary { padding:0; }
+.goal-create .primary:disabled { opacity:.28; }
+.goal-menu { min-width:202px; }
+.goal-menu hr { margin:4px 6px; border:0; border-top:1px solid var(--line); }
+.goal-menu button > svg:last-child { margin-left:auto; }
+.goal-edit p { overflow-wrap:anywhere; }
+@media (max-width:540px) {
+  .work-page .wp-content:has(> div:not([hidden]) > .goals-view) { width:calc(100% - 32px); padding-bottom:14px; }
+  .goal-create { bottom:12px; padding:8px; gap:5px; }
+  .goal-category { font-size:13px; padding-inline:10px; }
+  .goal-edit input { font-size:16px; }
+}

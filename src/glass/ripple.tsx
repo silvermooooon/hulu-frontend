@@ -1,0 +1,102 @@
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { TransitionContext, type PlayTransition } from './transitionButton'
+import { prepareWater } from './waterCanvas'
+import './ripple.css'
+
+const duration = 1200
+const settleAt = .84
+
+export function RippleLayer({children}:{children:ReactNode}) {
+  const active = useRef<ViewTransition | null>(null)
+  const map = useRef<SVGFEImageElement>(null)
+  const surface = useRef<HTMLCanvasElement>(null)
+  const mask = useRef<SVGImageElement>(null)
+  const lens = useRef<SVGFEDisplacementMapElement>(null)
+
+  useLayoutEffect(()=>()=>active.current?.skipTransition(),[])
+
+  const play:PlayTransition = (origin,commit)=>{
+    active.current?.skipTransition()
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) {
+      commit()
+      return
+    }
+
+    const paint = prepareWater(origin,{
+      surface:surface.current!, map:map.current!, mask:mask.current!, lens:lens.current!,
+    })
+    const root = document.documentElement
+    paint(0)
+    root.dataset.ripple = 'preparing'
+    const transition = document.startViewTransition(()=>{
+      root.dataset.ripple = 'moving'
+      flushSync(commit)
+    })
+    active.current = transition
+    animateRipple(transition,paint)
+    transition.finished.then(()=>{
+      if (active.current!==transition) return
+      active.current = null
+      delete root.dataset.ripple
+    })
+  }
+
+  return <TransitionContext.Provider value={play}>
+    {children}
+    <canvas ref={surface} className="lake-surface" aria-hidden="true"/>
+    <svg width="0" height="0" aria-hidden="true" style={{position:'fixed',pointerEvents:'none'}}>
+      <defs>
+        <mask id="theme-wash" style={{maskType:'alpha'}}>
+          <image ref={mask} preserveAspectRatio="none"/>
+        </mask>
+        <filter id="theme-ripple" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feImage ref={map} preserveAspectRatio="none" result="field"/>
+          <feDisplacementMap ref={lens} in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+    </svg>
+  </TransitionContext.Provider>
+}
+
+function animateRipple(transition:ViewTransition,paint:(progress:number)=>void) {
+  const root = document.documentElement
+  let animation:Animation
+  let frame = 0
+  let previous = 0
+
+  transition.ready.then(()=>{
+    root.addEventListener('click',interrupt)
+    // The mask handles the reveal. Keep both snapshots opaque and use the browser's timeline.
+    animation = root.animate({opacity:[1,1]},{
+      duration,fill:'both',pseudoElement:'::view-transition-new(root)',
+    })
+    update()
+  }).catch(()=>transition.skipTransition())
+
+  transition.finished.then(()=>{
+    root.removeEventListener('click',interrupt)
+    cancelAnimationFrame(frame)
+    animation?.cancel()
+  })
+
+  function update() {
+    const progress = animation.effect!.getComputedTiming().progress ?? 1
+    if (progress!==previous) paint(progress)
+    if (previous<settleAt && progress>=settleAt) root.dataset.ripple = 'settling'
+    previous = progress
+    if (progress<1) frame = requestAnimationFrame(update)
+  }
+
+  // During a snapshot Chromium can target the root. Replay only an opted-in control under the pointer.
+  function interrupt(event:MouseEvent) {
+    if (event.target!==root || !event.detail) return
+    transition.skipTransition()
+    transition.finished.then(()=>{
+      const hit = document.elementFromPoint(event.clientX,event.clientY)
+      const control = hit?.closest<HTMLButtonElement>('button[data-transition-trigger]')
+      control?.focus({preventScroll:true})
+      control?.dispatchEvent(new MouseEvent('click',event))
+    })
+  }
+}

@@ -4,11 +4,7 @@ import { Lens } from '../glass/lens'
 import { Markdown } from './markdown'
 import './files.css'
 
-export interface ChatFile {
-  name: string
-  text?: string
-  blob?: File
-}
+import { downloadFile, type ChatFile } from './model'
 
 const isMarkdown = (file: ChatFile) => /\.(md|markdown)$/i.test(file.name)
 const fileTitle = (file: ChatFile) => file.name.replace(/\.(md|markdown)$/i, '')
@@ -85,12 +81,7 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
   }
 
   function download() {
-    const blob = !editable && file.blob ? file.blob : new Blob([draft], { type: 'text/plain;charset=utf-8' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = file.name
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    downloadFile(editable ? {name:file.name,text:draft} : file)
   }
 
   return <section className="file-view" aria-label="文件预览">

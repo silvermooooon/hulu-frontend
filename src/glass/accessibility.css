@@ -6,25 +6,27 @@
 }
 
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
-  :root[data-theme=glass] {
-    --wallpaper: #eff4f9;
-    --surface: white;
-    --rim: 0 0 0 1px #687785;
-    --line: #748294;
-    --muted: #394855;
+  :root[data-theme=glass][data-mode] {
+    --wallpaper: light-dark(#eff4f9,#0e1320);
+    --surface: light-dark(white,#151e2c);
+    --rim: 0 0 0 1px light-dark(#687785,#8b9fb8);
+    --line: light-dark(#748294,#8396ad);
+    --muted: light-dark(#394855,#d4e3f9);
     --blue-fill: #005cbc;
-    --accent: #005cbc;
-    --bubble: white;
+    --accent: light-dark(#005cbc,#aed6ff);
+    --accent-fill: #005cbc;
+    --bubble: var(--surface);
+    --glass-fill: var(--surface);
   }
   [data-theme=glass] :is(.rail,.thread-list,.agent-panel,.composer,.popover,.ap-options,.top-fade,dialog) {
-    background: white !important;
+    background: var(--surface) !important;
   }
   [data-theme=glass] *, [data-theme=glass] *::before {
-    --glass-fill: white !important;
+    --glass-fill: var(--surface) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  [data-theme=glass] .agent-trigger, [data-theme=glass] .agent-trigger:hover { background: white; }
+  [data-theme=glass] .agent-trigger, [data-theme=glass] .agent-trigger:hover { background: var(--surface); }
 }
 @media (forced-colors:active) {
   [data-theme=glass] :is(.composer,.bubble,.agent-trigger,.thread-search,.message-actions, .file-toolbar button) {

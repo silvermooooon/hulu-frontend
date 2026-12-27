@@ -1,18 +1,22 @@
 import { useState } from 'react'
 import { Icon, Popover, copyText } from '../ui'
-import { Globe } from './card'
+import { Globe } from './globe'
 import { DemoPage } from './pages'
-import { currentPage, newTab, pages, type PageKey, type BrowserSession, type BrowserTab } from './session'
+import { currentPage, newTab, pages, type PageKey, type BrowserWindow, type BrowserTab } from './local'
 
-type CanvasProps = {
-  session:BrowserSession
+export type CanvasControls = {
   enabled:boolean
-  change:(session:BrowserSession)=>void
   close:()=>void
   toast:(text:string)=>void
 }
 
-export function Canvas({session,enabled,change,close,toast}:CanvasProps) {
+type CanvasProps = CanvasControls & {
+  session:BrowserWindow
+  stopped:boolean
+  change:(session:BrowserWindow)=>void
+}
+
+export function Canvas({session,stopped,enabled,change,close,toast}:CanvasProps) {
   const {tabs,active} = session
   const tab = tabs[active]
   const {domain,url} = pages[currentPage(tab)]
@@ -86,7 +90,7 @@ export function Canvas({session,enabled,change,close,toast}:CanvasProps) {
         <DemoPage tab={tab} visit={visit} book={booking=>patchTab({booking})}/>
       </div>
     </div>
-    {!enabled && <button className="web-shield" aria-label="只读预览" onClick={()=>toast(session.phase==='stopped'?'任务已停止，仅供回看':'点击右上角「控制浏览器」后即可操作')}/>}
+    {!enabled && <button className="web-shield" aria-label="只读预览" onClick={()=>toast(stopped?'任务已停止，仅供回看':'点击右上角「控制浏览器」后即可操作')}/>}
     {enabled && menu && <Popover anchor={menu} close={()=>setMenu(undefined)}>
       <div className="menu-stamp">本地演示网页</div>
       <button onClick={()=>visit('example')}><Globe/>Example Domain</button>

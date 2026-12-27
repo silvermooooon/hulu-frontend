@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { type Message, type Quote } from './conversations'
+import { useState, type ReactNode } from 'react'
+import { messageTitle, type Message, type Quote } from './model'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
 import { BrowserCard } from '../browser/card'
 import { Markdown } from '../files/markdown'
 import { Face } from '../rooms/identity'
 import type { Speaker } from '../rooms/model'
-import type { WorkItem } from '../work/work'
+import { resultLabel, type WorkItem } from '../work/model'
 import '../work/message.css'
 
 type MessageActions = {
@@ -20,6 +20,7 @@ type MessageActions = {
 type MessageProps = MessageActions & {
   message: Message
   item?: WorkItem
+  question?: ReactNode
   onWork: ()=>void
   author: string
   sender?: Speaker
@@ -29,12 +30,12 @@ type MessageProps = MessageActions & {
 
 const itemLabels = {task:'我的待办',approval:'待我审批',decision:'待我决策'}
 
-export function MessageRow({message, author, sender, joinedTop, joinedBottom, reply, react, remove, openDetail, toast, item, onWork}:MessageProps) {
+export function MessageRow({message, author, sender, joinedTop, joinedBottom, reply, react, remove, openDetail, toast, item, onWork,question}:MessageProps) {
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
-  const {id,text,file,reaction,quote} = message
-  const excerpt = text || file!.name
+  const {id,file,reaction,quote} = message
+  const excerpt = messageTitle(message)
   function respond() {
     setMenu(undefined)
     reply({id,author,excerpt})
@@ -56,14 +57,14 @@ export function MessageRow({message, author, sender, joinedTop, joinedBottom, re
         {quote && <button className="quote-link" onClick={()=>reveal(quote.id,toast)}>
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
-        {message.browser ? <BrowserCard session={message.browser} open={openDetail}/> :
+        {question || (message.browser ? <BrowserCard session={message.browser} open={openDetail}/> :
         file ? <button className="file-bubble" aria-label={'打开 '+file.name} onClick={openDetail}>
           <FileCard file={file} preview={!mine && !sender}/>
-        </button> : <div className="bubble"><Markdown text={text!}/></div>}
-        {item && <button className="item-link" onClick={onWork} title={item.title}
-          data-done={!!item.result} data-rejected={item.result==='已驳回'}>
-          <Icon name={item.result==='已驳回'?'close':item.result?'check':item.kind==='task'?'goals':'clock'} size={14}/>
-          <span>{item.result || itemLabels[item.kind]}</span><Icon name="chevronRight" size={12}/>
+        </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
+        {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
+          data-done={!!item.result} data-rejected={item.result?.kind==='deny'}>
+          <Icon name={item.result?.kind==='deny'?'close':item.result?'check':item.kind==='task'?'goals':'clock'} size={14}/>
+          <span>{resultLabel(item) || itemLabels[item.kind]}</span><Icon name="chevronRight" size={12}/>
         </button>}
         {reaction && (mine
           ? <span className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>

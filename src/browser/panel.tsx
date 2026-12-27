@@ -1,27 +1,27 @@
 import { useEffect, useState } from 'react'
 import { Icon, copyText } from '../ui'
-import { Globe } from './card'
-import { Canvas } from './canvas'
-import { currentPage, pages, status, type BrowserSession } from './session'
+import { Globe } from './globe'
+import { useBrowserSurface } from './surface'
+import { status, type BrowserAction, type BrowserSession } from './session'
 import './panel.css'
 
 type PanelProps = {
   session:BrowserSession
-  change:(session:BrowserSession)=>void
+  control:(action:BrowserAction)=>void
   close:()=>void
   toast:(text:string)=>void
 }
 
-export function BrowserPanel({session,change,close,toast}:PanelProps) {
-  const {phase,title,active,tabs} = session
+export function BrowserPanel({session,control,close,toast}:PanelProps) {
+  const {phase,title} = session
   const manual = phase==='manual'
-  const page = pages[currentPage(tabs[active])]
+  const {page,render} = useBrowserSurface(session)
   const [pending,setPending] = useState<'opening'|'taking'|'returning'|'ready'>('opening')
   const loading = pending!=='ready'
   useEffect(()=>{
     if (!loading) return
     const timer = window.setTimeout(()=>{
-      if (pending!=='opening') change({...session,phase:pending==='taking'?'manual':'done'})
+      if (pending!=='opening') control(pending==='taking'?'take':'release')
       setPending('ready')
     },pending==='opening'?340:460)
     return ()=>clearTimeout(timer)
@@ -39,7 +39,7 @@ export function BrowserPanel({session,change,close,toast}:PanelProps) {
           </button>}
         </div>
       </div>
-      {phase==='working' && <button className="web-stop" disabled={loading} onClick={()=>change({...session,phase:'stopped'})}>
+      {phase==='working' && <button className="web-stop" disabled={loading} onClick={()=>control('stop')}>
         <Icon name="stop" size={16}/>停止任务
       </button>}
       {phase!=='stopped' && <button className="web-take" onClick={()=>setPending(manual?'returning':'taking')} disabled={loading}
@@ -60,6 +60,6 @@ export function BrowserPanel({session,change,close,toast}:PanelProps) {
       </div>
     </div>
     {pending==='opening' ? <div className="web-loading" role="status">正在准备浏览器预览</div> :
-      <Canvas session={session} change={change} close={close} enabled={manual&&!loading} toast={toast}/>}
+      render({close,enabled:manual&&!loading,toast})}
   </section>
 }

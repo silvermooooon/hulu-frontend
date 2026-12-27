@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import type { Conversations } from '../chat/conversations'
+import { useSession } from '../data/session'
+import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { RoomDialog, RoomFields } from './form'
 import { Face, RoomStack } from './identity'
-import { counts, participants, people, speaker } from './model'
+import { counts, participants, speaker } from './model'
 
 type PanelProps = {
-  conversations:Conversations
+  current:Thread
   agentName:string
   close:()=>void
   openFile:(id:string)=>void
@@ -16,10 +17,10 @@ type PanelProps = {
 
 const tabs = ['概览','成员','文件'] as const
 
-export function RoomPanel({conversations,agentName,close,openFile,locate,archive}:PanelProps) {
-  const {current,setMembers,update} = conversations
+export function RoomPanel({current,agentName,close,openFile,locate,archive}:PanelProps) {
+  const {directory,chat,run} = useSession()
   const {members,owner,goal} = current.room!
-  const mine = owner==='me'
+  const mine = owner===directory.selfId
   const [tab,setTab] = useState<typeof tabs[number]>('概览')
   const [modal,setModal] = useState<'members'|'archive'>()
   const files = current.messages.filter(m=>m.file).reverse()
@@ -37,11 +38,11 @@ export function RoomPanel({conversations,agentName,close,openFile,locate,archive
         </div>
         <dl className="room-facts">
           <div><dt>目标</dt><dd>{goal || '暂未设置'}</dd></div>
-          <div><dt>房主</dt><dd>{people[owner].name}</dd></div>
+          <div><dt>房主</dt><dd>{directory.people.find(p=>p.id===owner)!.name}</dd></div>
         </dl>
         {mine ? <>
           <RoomEditor title={current.title} goal={goal}
-            save={(title,goal)=>update(current.id,t=>({...t,title,room:{...t.room!,goal}}))}/>
+            save={(title,goal)=>chat.rename(current.id,title,goal)}/>
           <button className="room-action danger" onClick={()=>setModal('archive')}>
             <Icon name="archive" size={17}/>归档 Room
           </button>
@@ -52,7 +53,7 @@ export function RoomPanel({conversations,agentName,close,openFile,locate,archive
           {mine && <button onClick={()=>setModal('members')}>管理成员</button>}
         </div>
         <div className="room-roster">
-          {participants(members,agentName).map(person=>
+          {participants(directory,members,agentName).map(person=>
             <div className="room-member" key={person.id}>
               <Face person={person}/><span>{person.name}</span>
               {person.ai && <span className="room-ai">AI</span>}
@@ -68,7 +69,7 @@ export function RoomPanel({conversations,agentName,close,openFile,locate,archive
           {files.map(m=><div key={m.id} className="room-file">
             <button onClick={()=>openFile(m.id)} title={m.file!.name}>
               <Icon name="file" size={21}/>
-              <span>{m.file!.name}<small>{speaker(m.senderId!,agentName).name} · {m.day??'今天'} {m.time}</small></span>
+              <span>{m.file!.name}<small>{speaker(directory,m.senderId!,agentName).name} · {m.day??'今天'} {m.time}</small></span>
             </button>
             <button className="round" title="定位消息" aria-label={'定位消息 '+m.file!.name} onClick={()=>locate(m.id)}>
               <Icon name="locate" size={17}/>
@@ -79,7 +80,7 @@ export function RoomPanel({conversations,agentName,close,openFile,locate,archive
       </>}
     </div>
     {modal==='members' && <RoomDialog {...{members,agentName}} close={()=>setModal(undefined)}
-      save={selected=>{setMembers(selected);setModal(undefined)}}/>}
+      save={selected=>run(chat.members(current.id,selected),()=>setModal(undefined))}/>}
     {modal==='archive' && <Dialog title="归档 Room？" close={()=>setModal(undefined)}>
       <p>「{current.title}」将从聊天列表和搜索中隐藏。正在生成的回复会停止，消息和文件可在「已归档」中恢复。</p>
       <footer>
@@ -90,7 +91,8 @@ export function RoomPanel({conversations,agentName,close,openFile,locate,archive
   </section>
 }
 
-function RoomEditor(props:{title:string; goal:string; save:(title:string,goal:string)=>void}) {
+function RoomEditor(props:{title:string; goal:string; save:(title:string,goal:string)=>Promise<void>}) {
+  const {run} = useSession()
   const [editing,setEditing] = useState(false)
   const [title,setTitle] = useState(props.title)
   const [goal,setGoal] = useState(props.goal)
@@ -101,8 +103,7 @@ function RoomEditor(props:{title:string; goal:string; save:(title:string,goal:st
   }}><Icon name="edit" size={17}/>编辑 Room</button>
   return <form className="room-form" onSubmit={e=>{
     e.preventDefault()
-    props.save(title.trim(),goal.trim())
-    setEditing(false)
+    run(props.save(title.trim(),goal.trim()),()=>setEditing(false))
   }}>
     <RoomFields {...{title,setTitle,goal,setGoal}}/>
     <footer>

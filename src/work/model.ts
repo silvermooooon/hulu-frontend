@@ -1,0 +1,67 @@
+import type { Source } from '../data/source'
+import type { Thread } from '../chat/model'
+import { answerLabel, type Answer, type ChatRequest, type Choice } from '../requests/model'
+
+export type Resolution = Answer | {kind:'complete'}
+
+export type WorkEntry = {
+  id: string
+  kind: 'task' | 'approval' | 'decision'
+  title: string
+  author?: string
+  threadId?: string
+  messageId?: string
+  due?: string
+  request?: string
+  scope?: string
+  choices?: Choice[]
+  result?: Resolution
+  note?: string
+  resolvedAt?: string
+}
+export type TaskInput = {threadId:string; messageId:string; title:string; author?:string}
+// 工作项和对话卡来自不同的数据源，视图 key 不作为业务 ID 回传。
+export type WorkItem = {key:string; source:string} & (
+  | (WorkEntry & {fromCard:false})
+  | (ChatRequest & {fromCard:true; threadId:string; messageId:string; day:string; due?:never; scope?:never})
+)
+
+export type WorkService = Source<WorkEntry[]> & {
+  add: (task:TaskInput)=>Promise<void>
+  resolve: (id:string, result?:Resolution, note?:string)=>Promise<void>
+}
+
+export function workItems(threads:Thread[], entries:WorkEntry[]):WorkItem[] {
+  const cards:WorkItem[] = threads.flatMap(thread=>thread.messages.flatMap(message=>message.card ? [{
+    ...message.card,key:'card:'+message.card.id,fromCard:true as const,source:thread.title,
+    threadId:thread.id,messageId:message.id,day:message.day??'今天',
+  }] : []))
+  return cards.concat(entries.map(entry=>{
+    const origin = threads.find(t=>t.id===entry.threadId)
+    const source = origin ? [origin.title,entry.author].filter(Boolean).join(' · ') : '个人待办'
+    return {...entry,source,key:'work:'+entry.id,fromCard:false as const}
+  }))
+}
+
+export function resultLabel({result,choices,fromCard}:WorkItem) {
+  if (!result) return ''
+  if (result.kind==='complete') return '已完成'
+  if (fromCard || result.kind==='choice') return answerLabel(result,choices)
+  return result.kind==='allow'?'已通过':'已驳回'
+}
+
+export type Category = '追踪' | '目标'
+export type Goal = {
+  id: string
+  title: string
+  category: Category
+  note?: string
+  parent?: string
+  done?: boolean
+}
+
+export type GoalService = Source<Goal[]> & {
+  create: (input:Omit<Goal,'id'>)=>Promise<void>
+  update: (id:string, change:Partial<Pick<Goal,'title'|'done'>>)=>Promise<void>
+  remove: (id:string)=>Promise<void>
+}

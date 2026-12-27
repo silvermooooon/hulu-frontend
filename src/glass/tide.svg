@@ -1,28 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      stop { stop-color: var(--night); }
+      #wash stop { stop-opacity: .16; }
+      #gleam stop { stop-opacity: var(--shine, .03); }
+    }
+  </style>
   <defs>
     <linearGradient id="sky" x2=".92" y2="1">
-      <stop stop-color="#9cbef7"/><stop offset=".3" stop-color="#d9f2ff"/><stop offset=".53" stop-color="#f8fbff"/>
-      <stop offset=".8" stop-color="#c4eaf9"/><stop offset="1" stop-color="#8eb7fd"/>
+      <stop style="--night:#1b3f70" stop-color="#9cbef7"/><stop style="--night:#142642" offset=".3" stop-color="#d9f2ff"/><stop style="--night:#10192c" offset=".53" stop-color="#f8fbff"/>
+      <stop style="--night:#163256" offset=".8" stop-color="#c4eaf9"/><stop style="--night:#224977" offset="1" stop-color="#8eb7fd"/>
     </linearGradient>
     <linearGradient id="haze" x1=".5" y1="0" x2=".5" y2="1">
-      <stop stop-color="#fff" stop-opacity=".8"/><stop offset=".32" stop-color="#dcf7ff" stop-opacity=".32"/>
-      <stop offset="1" stop-color="#63a4e4" stop-opacity=".7"/>
+      <stop style="--night:#294e79" stop-color="#fff" stop-opacity=".8"/><stop style="--night:#203d62" offset=".32" stop-color="#dcf7ff" stop-opacity=".32"/>
+      <stop style="--night:#153761" offset="1" stop-color="#63a4e4" stop-opacity=".7"/>
     </linearGradient>
     <linearGradient id="crest" x1="0" y1=".5" x2="1" y2=".3">
-      <stop stop-color="#4583ee"/><stop offset=".23" stop-color="#8dccff"/><stop offset=".48" stop-color="#e6fcff"/>
-      <stop offset=".68" stop-color="#b1f2f5"/><stop offset=".9" stop-color="#72ccee"/><stop offset="1" stop-color="#5ca2f0"/>
+      <stop style="--night:#0e3267" stop-color="#4583ee"/><stop style="--night:#205296" offset=".23" stop-color="#8dccff"/><stop style="--night:#183765" offset=".48" stop-color="#e6fcff"/>
+      <stop style="--night:#114969" offset=".68" stop-color="#b1f2f5"/><stop style="--night:#2786ad" offset=".9" stop-color="#72ccee"/><stop style="--night:#204988" offset="1" stop-color="#5ca2f0"/>
     </linearGradient>
     <linearGradient id="blue" x1=".5" y1=".22" x2=".6" y2="1">
-      <stop stop-color="#adf5ff"/><stop offset=".28" stop-color="#559de5"/><stop offset=".58" stop-color="#2758ce"/>
-      <stop offset=".98" stop-color="#9eb3f6"/>
+      <stop style="--night:#4cbbda" stop-color="#adf5ff"/><stop style="--night:#227bb6" offset=".28" stop-color="#559de5"/><stop style="--night:#193c9d" offset=".58" stop-color="#2758ce"/>
+      <stop style="--night:#3e499d" offset=".98" stop-color="#9eb3f6"/>
     </linearGradient>
     <linearGradient id="gleam" x1=".08" x2=".8" y2=".68">
-      <stop stop-color="#fff" stop-opacity="0"/><stop offset=".53" stop-color="#fff" stop-opacity=".06"/>
-      <stop offset=".78" stop-color="#fff" stop-opacity=".88"/><stop offset="1" stop-color="#eafaff" stop-opacity=".1"/>
+      <stop style="--night:#ffffff" stop-color="#fff" stop-opacity="0"/><stop style="--night:#98ddff" offset=".53" stop-color="#fff" stop-opacity=".06"/>
+      <stop style="--night:#86ecff;--shine:.6" offset=".78" stop-color="#fff" stop-opacity=".88"/><stop style="--night:#96cbff" offset="1" stop-color="#eafaff" stop-opacity=".1"/>
     </linearGradient>
     <radialGradient id="wash" cx=".57" cy=".36" r=".69">
-      <stop stop-color="white" stop-opacity=".87"/><stop offset=".54" stop-color="#fcfdff" stop-opacity=".64"/>
-      <stop offset=".83" stop-color="#eff8ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+      <stop style="--night:#08111e" stop-color="white" stop-opacity=".87"/><stop style="--night:#061023" offset=".54" stop-color="#fcfdff" stop-opacity=".64"/>
+      <stop style="--night:#0b203d" offset=".83" stop-color="#eff8ff" stop-opacity=".18"/><stop style="--night:#436ca3" offset="1" stop-color="#fff" stop-opacity=".05"/>
     </radialGradient>
   </defs>
   <path fill="url(#sky)" d="M0 0H1600V1000H0Z"/>

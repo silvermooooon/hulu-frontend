@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { useSession } from '../data/session'
 import { Face } from './identity'
 import { participants, type Member, type Speaker } from './model'
 
@@ -7,11 +8,12 @@ type Query = {start:number; end:number; value:string; index:number}
 
 export function useMentions(room:ComposerRoom|undefined, input:RefObject<HTMLTextAreaElement|null>,
   text:string, change:(patch:{text:string})=>void) {
+  const {directory} = useSession()
   const [query,setQuery] = useState<Query>()
   const menu = useRef<HTMLDivElement>(null)
   const caret = useRef<number>(undefined)
-  const choices = room && query ? participants(room.members,room.agentName).filter(person=>
-    person.id!=='me' && person.name.toLowerCase().includes(query.value.toLowerCase())
+  const choices = room && query ? participants(directory,room.members,room.agentName).filter(person=>
+    person.id!==directory.selfId && person.name.toLowerCase().includes(query.value.toLowerCase())
   ).sort((a,b)=>Number(b.mention===query.value)-Number(a.mention===query.value)) : []
   const open = !!query && (!query.value || choices.length>0)
   const selected = choices[query?.index??0]

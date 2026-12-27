@@ -1,11 +1,7 @@
 import { useId } from 'react'
 import './avatar.css'
 
-export const statusLabels = {
-  idle: '已连接', thinking: '思考中', working: '执行中', done: '已完成', offline: '已离线',
-}
-
-export type Agent = { name: string; status: keyof typeof statusLabels }
+import { statusLabels, type Agent } from './model'
 
 export function Avatar({ status, size }: { status: Agent['status']; size: number }) {
   const id = useId()

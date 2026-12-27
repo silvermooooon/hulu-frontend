@@ -1,0 +1,69 @@
+:root {
+  --raised: white;
+  --sheet: white;
+  --on-ink: white;
+  --danger: #dc3737;
+}
+:root[data-theme=glass] { --accent-fill: var(--accent); }
+
+@media screen {
+  :root[data-mode=dark] {
+    color-scheme: dark;
+    --paper: #18191b;
+    --ink: #f2f2f4;
+    --muted: #b2b4ba;
+    --line: #ffffff20;
+    --surface: #252629;
+    --raised: #36383c;
+    --sheet: #202124;
+    --soft-fill: #ffffff12;
+    --hover: #ffffff1a;
+    --on-ink: #18191b;
+    --shadow: 0 0 0 1px #ffffff0d, 0 4px 18px #0003;
+    --bubble: #2c2d30;
+    --sand: #654e3e;
+    --accent: #99c5ff;
+    --accent-fill: #2864bd;
+    --accent-soft: color-mix(in srgb,var(--accent) 14%,transparent);
+    --danger: #ff9395;
+    --success: #7ddab7;
+    --glass-fill: var(--surface);
+  }
+  :root[data-mode=dark] ::placeholder { color: var(--muted); opacity: 1; }
+  :root[data-mode=dark] :is(button,summary):focus-visible { outline-color: var(--accent); }
+
+  :root[data-mode=dark][data-theme=glass] {
+    --paper: #0e1521;
+    --ink: #f2f6ff;
+    --muted: #b6c4da;
+    --line: #c6deff24;
+    --surface: #1b283bef;
+    --raised: #35435a;
+    --sheet: #151f2d;
+    --soft-fill: #bddaff16;
+    --hover: #bddaff22;
+    --bubble: #27364bed;
+    --accent: #8dc6ff;
+    --accent-fill: #186ad4;
+    --blue-fill: linear-gradient(174deg,#146fdc,#185bc3);
+    --rim: inset 0 1px 1px #d9ebff42, inset 0 -1px 1px #aacfff26,
+      inset 1px 0 1px #cef1ff19, inset -1px 0 1px #c8ddff19,
+      0 0 0 .7px #0004, 0 2px 5px #02061424, 0 6px 18px #02061421;
+    --glass-fill: linear-gradient(158deg,#495e798a,#22334bd1 62%,#233852b5);
+    --glint: #c6e5ff29;
+  }
+}
+
+[data-pref-color=蓝色] { --pref-tint:#1267c9; }
+[data-pref-color=紫色] { --pref-tint:#7153c0; }
+[data-pref-color=玫红] { --pref-tint:#b93b75; }
+[data-pref-color=橙色] { --pref-tint:#ae5218; }
+[data-pref-color=绿色] { --pref-tint:#1a7866; }
+[data-pref-color=米色] { --pref-tint:#946439; }
+[data-pref-color=石墨] { --pref-tint:#414b58; }
+:root[data-theme][data-pref-color]:not([data-pref-color=默认]) {
+  --accent-fill:var(--pref-tint);
+  --accent:light-dark(var(--pref-tint),color-mix(in srgb,var(--pref-tint) 43%,white));
+  --blue-fill:linear-gradient(165deg,var(--accent-fill),color-mix(in srgb,var(--accent-fill),black 8%));
+  --sand:light-dark(color-mix(in srgb,var(--pref-tint) 25%,white),color-mix(in srgb,var(--pref-tint) 70%,var(--paper)));
+}

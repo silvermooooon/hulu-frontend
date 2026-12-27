@@ -54,7 +54,7 @@ dialog.room-dialog { width:min(480px,100% - 28px); max-height:92dvh; }
 .room-panel h2 { font-size:18px; margin:0; font-weight:600; }
 .room-tabs {
   display:flex; flex:none;
-  background:#0000000b;
+  background:light-dark(#0000000b,#ffffff0e);
   margin: 0 16px;
   padding:4px;
   border-radius:22px;
@@ -62,7 +62,7 @@ dialog.room-dialog { width:min(480px,100% - 28px); max-height:92dvh; }
 }
 .room-tabs button { flex:1; color:var(--muted); font-size:13px; font-weight:500; border-radius:19px; }
 .room-tabs button:hover { color:var(--ink); }
-.room-tabs button[aria-pressed=true] { color:var(--ink); background:white; box-shadow:0 1px 4px #0b294628; font-weight:600; }
+.room-tabs button[aria-pressed=true] { color:var(--ink); background:var(--raised); box-shadow:0 1px 4px #0b294628; font-weight:600; }
 .room-body { padding:22px 20px; overflow:auto; scrollbar-width:thin; }
 .room-summary { text-align:center; padding:12px 0 24px; }
 .room-summary .room-face { --size:53px; }
@@ -93,7 +93,7 @@ dialog.room-dialog { width:min(480px,100% - 28px); max-height:92dvh; }
 .room-file span, .room-file small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .room-file small { margin-top:3px; color:var(--muted); font-size:12px; }
 
-[data-theme=glass] .room-panel { background:linear-gradient(160deg,#f8fcffba,var(--surface) 58%); }
+[data-theme=glass] .room-panel { background:linear-gradient(160deg,light-dark(#f8fcffba,#132338d9),var(--surface) 58%); }
 [data-theme=glass] :is(.room-panel header .round, .room-tabs) {
   background:var(--room-control); box-shadow:var(--room-rim); backdrop-filter:var(--glass-blur);
 }

@@ -1,0 +1,179 @@
+import type { ChatService, ChatState, Draft, Message, Thread } from '../chat/model'
+import { createSource } from '../data/source'
+import { answerLabel } from '../requests/model'
+import { mentionedAgents, participants, type Directory, type Pending, type Room } from '../rooms/model'
+import { initialThreads, requestsLike, response } from './messages'
+import { receipt } from './requests'
+import { initialRooms, roomReply } from './rooms'
+
+function messageTime() {
+  return new Date().toLocaleTimeString('zh-CN',{hour:'numeric',minute:'2-digit',hour12:false})
+}
+
+export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>string):ChatService {
+  const state = createSource<ChatState>({threads:initialThreads.concat(initialRooms),mainId:'main',selected:'main'})
+  const read = state.getSnapshot
+  const timers = new Map<string,number>()
+  signal.addEventListener('abort',()=>{
+    timers.forEach(timer=>clearTimeout(timer))
+    timers.clear()
+  })
+
+  function cancel(key:string) {
+    clearTimeout(timers.get(key))
+    timers.delete(key)
+  }
+
+  function schedule(key:string, ms:number, next:()=>void) {
+    cancel(key)
+    timers.set(key,setTimeout(()=>{
+      timers.delete(key)
+      next()
+    },ms))
+  }
+
+  function thread(id:string) {
+    return read().threads.find(t=>t.id===id)!
+  }
+
+  function update(id:string, apply:(t:Thread)=>Thread) {
+    state.set({...read(),threads:read().threads.map(t=>t.id===id?apply(t):t)})
+  }
+
+  function patch(id:string, messageId:string, apply:(message:Message)=>Message) {
+    update(id,t=>({...t,messages:t.messages.map(m=>m.id===messageId?apply(m):m)}))
+  }
+
+  function stopReplies(id:string, match:(reply:Pending)=>boolean) {
+    const pending = thread(id).room?.pending
+    if (!pending?.length) return
+    const keep = pending.filter(p=>{
+      if (!match(p)) return true
+      cancel(p.id)
+      return false
+    })
+    update(id,t=>({...t,room:{...t.room!,pending:keep}}))
+  }
+
+  function postToRoom(origin:Thread, room:Room, draft:Draft, sent:Message[], request:Message) {
+    const id = origin.id
+    const agents = mentionedAgents(request.text??'',participants(directory,room.members,agentName()))
+    const pending = agents.map((agent,i)=>{
+      const replyId = crypto.randomUUID()
+      schedule(replyId,6000+i*1000,()=>{
+        const reply = roomReply(origin,draft,request,agent,messageTime())
+        update(id,t=>({
+          ...t,messages:t.messages.concat(reply),
+          room:{...t.room!,unread:read().selected!==id,pending:t.room!.pending.filter(p=>p.id!==replyId)},
+        }))
+      })
+      return {id:replyId,senderId:agent.id,requestId:request.id}
+    })
+    update(id,t=>({
+      ...t,messages:t.messages.concat(sent.map(m=>({...m,senderId:directory.selfId}))),
+      room:{...room,pending:room.pending.concat(pending)},
+    }))
+  }
+
+  function generate(id:string, last:Message, draft:Draft) {
+    schedule(id,1300,()=>{
+      update(id,t=>({...t,phase:'working'}))
+      schedule(id,1700,()=>{
+        const result = response(draft,last.time)
+        const task = result.find(m=>m.browser)
+        if (task) schedule(task.id,15000,()=>{
+          patch(id,task.id,m=>m.browser?.phase==='working'?{...m,browser:{...m.browser,phase:'done'}}:m)
+        })
+        if (requestsLike.test(draft.text)) patch(id,last.id,m=>({...m,reaction:'👍'}))
+        update(id,t=>({...t,phase:'done',messages:t.messages.concat(result)}))
+        schedule(id,2300,()=>update(id,t=>({...t,phase:undefined})))
+      })
+    })
+  }
+
+  return {
+    getSnapshot:read,subscribe:state.subscribe,
+    select(id) {
+      const next = thread(id)
+      const threads = next.room?.unread
+        ? read().threads.map(t=>t.id===id?{...t,room:{...t.room!,unread:false}}:t)
+        : read().threads
+      state.set({...read(),threads,selected:id})
+    },
+    async create(input) {
+      const id = crypto.randomUUID()
+      const next:Thread = {id,title:input?.title ?? '新旁聊',messages:[]}
+      if (input && 'members' in input) {
+        next.room = {owner:directory.selfId,members:input.members,goal:input.goal,pending:[]}
+      }
+      state.set({...read(),threads:[next,...read().threads]})
+      return id
+    },
+    async rename(id,title,goal) {
+      update(id,t=>({...t,title,room:t.room && goal!==undefined?{...t.room,goal}:t.room}))
+    },
+    async members(id,members) {
+      const agents = participants(directory,members,agentName()).filter(p=>p.ai)
+      stopReplies(id,p=>!agents.some(a=>a.id===p.senderId))
+      update(id,t=>({...t,room:{...t.room!,members}}))
+    },
+    async archive(id,archived) {
+      if (archived) stopReplies(id,()=>true)
+      update(id,t=>({...t,archived}))
+    },
+    async send(id,draft) {
+      const origin = thread(id)
+      const text = draft.text.trim()
+      const time = messageTime()
+      const sent:Message[] = draft.files.map(file=>({id:crypto.randomUUID(),role:'user',time,file:{...file,createdAt:Date.now()}}))
+      if (text) sent.push({id:crypto.randomUUID(),role:'user',time,text})
+      if (!sent.length || origin.phase==='thinking' || origin.phase==='working') return
+      const last = sent[sent.length-1]
+      last.quote = draft.quote
+      if (origin.messages.at(-1)?.time!==time) sent[0].divider = time
+      if (origin.room) return postToRoom(origin,origin.room,draft,sent,last)
+      const title = origin.title==='新旁聊' ? (text || sent[0].file!.name).slice(0,18) : origin.title
+      update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:'thinking'}))
+      generate(id,last,draft)
+    },
+    async stop(id,replyId) {
+      if (replyId) return stopReplies(id,p=>p.id===replyId)
+      cancel(id)
+      update(id,t=>({...t,phase:undefined}))
+    },
+    async answer(id,messageId,requestId,result,note) {
+      const origin = thread(id)
+      const card = origin.messages.find(m=>m.id===messageId && m.card?.id===requestId)!.card!
+      const time = messageTime()
+      const reply:Message = {id:crypto.randomUUID(),role:'agent',time,text:receipt(card,result)}
+      const generating = origin.phase==='thinking' || origin.phase==='working'
+      update(id,t=>{
+        const messages = t.messages.map(m=>m.id===messageId
+          ? {...m,card:{...card,result,note,resolvedAt:time}} : m)
+        if (card.kind==='decision') messages.push({
+          id:crypto.randomUUID(),role:'user',time,text:answerLabel(result,card.choices),
+        })
+        if (generating) return {...t,messages:messages.concat(reply)}
+        return {...t,messages,phase:'thinking'}
+      })
+      if (!generating) schedule(id,850,()=>{
+        update(id,t=>({...t,phase:undefined,messages:t.messages.concat(reply)}))
+      })
+    },
+    async remove(id,messageId) {
+      stopReplies(id,p=>p.requestId===messageId)
+      update(id,t=>({...t,messages:t.messages.filter(m=>m.id!==messageId)}))
+    },
+    async react(id,messageId,reaction) {
+      patch(id,messageId,m=>({...m,reaction}))
+    },
+    async editFile(id,messageId,text) {
+      patch(id,messageId,m=>({...m,file:{...m.file!,text,modifiedAt:Date.now(),blob:undefined}}))
+    },
+    async controlBrowser(id,sessionId,action) {
+      const phase = action==='take'?'manual':action==='release'?'done':'stopped'
+      update(id,t=>({...t,messages:t.messages.map(m=>m.browser?.id===sessionId
+        ? {...m,browser:{...m.browser,phase}} : m)}))
+    },
+  }
+}

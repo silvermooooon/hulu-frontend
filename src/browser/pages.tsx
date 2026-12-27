@@ -1,5 +1,5 @@
-import { BookingPage, type Booking } from './booking'
-import { currentPage, type BrowserTab, type PageKey } from './session'
+import { BookingPage } from './booking'
+import { currentPage, type Booking, type BrowserTab, type PageKey } from './local'
 
 type PageProps = {
   tab:BrowserTab

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Dialog } from '../ui'
 import { Face } from './identity'
-import { people, speaker, type PersonId, type RoomInput, type Member } from './model'
+import { useSession } from '../data/session'
+import { speaker, type RoomInput, type Member } from './model'
 
 type DialogProps = {
   agentName: string
@@ -9,8 +10,10 @@ type DialogProps = {
 } & ({create:(input:RoomInput)=>void} | {members:Member[]; save:(members:Member[])=>void})
 
 export function RoomDialog(props:DialogProps) {
+  const {directory} = useSession()
+  const {people,selfId} = directory
   const creating = 'create' in props
-  const [members,setMembers] = useState<Member[]>(creating?[{id:'me',agent:false}]:props.members)
+  const [members,setMembers] = useState<Member[]>(creating?[{id:selfId,agent:false}]:props.members)
   const [title,setTitle] = useState('')
   const [goal,setGoal] = useState('')
   return <Dialog className="room-dialog" title={creating?'新建 Room':'管理成员'} close={props.close}>
@@ -22,20 +25,20 @@ export function RoomDialog(props:DialogProps) {
       {creating && <RoomFields {...{title,setTitle,goal,setGoal}}/>}
       <div className="room-label">成员 · {members.length} 人</div>
       <div className="room-people">
-        {(Object.keys(people) as PersonId[]).map(id=>{
-          const person = people[id]
+        {people.map(person=>{
+          const {id} = person
           const member = members.find(m=>m.id===id)
-          const agent = speaker(`bot-${id}`,props.agentName)
+          const agent = speaker(directory,person.agentId,props.agentName)
           return <div className="room-person" key={id}>
             <label className="room-human">
-              <input type="checkbox" checked={!!member} disabled={id==='me'} aria-label={person.name}
+              <input type="checkbox" checked={!!member} disabled={id===selfId} aria-label={person.name}
                 onChange={()=>setMembers(member ? members.filter(m=>m.id!==id) : [...members,{id,agent:false}])}/>
-              <Face person={person}/><span>{person.name}</span><small>{id==='me'?'房主':person.job}</small>
+              <Face person={person}/><span>{person.name}</span><small>{id===selfId?'房主':person.job}</small>
             </label>
             <label className="room-bot" title={agent.name}>
               <input type="checkbox" checked={!!member?.agent} disabled={!member} aria-label={agent.name}
                 onChange={()=>setMembers(members.map(m=>m.id===id?{id,agent:!m.agent}:m))}/>
-              <Face person={agent}/><span>{id==='me'?props.agentName:'Hulu'}</span>
+              <Face person={agent}/><span>{id===selfId?props.agentName:person.agentName}</span>
             </label>
           </div>
         })}

@@ -41,43 +41,43 @@
 .markdown-table :is(th, td) {
   min-width: 6em;
   padding: 8px 12px;
-  border: 1px solid #0002;
+  border: 1px solid light-dark(#0002,#ffffff36);
   vertical-align: top;
 }
 .markdown-table th {
   font-weight: 600;
-  background: #00000008;
+  background: light-dark(#00000008,#ffffff12);
 }
 
 .markdown a {
-  color: #1561ae;
+  color: light-dark(#1561ae,#97ccff);
   text-decoration: underline;
   text-underline-offset: .14em;
 }
 
 .markdown hr {
   border: 0;
-  border-top: 1px solid #0002;
+  border-top: 1px solid light-dark(#0002,#ffffff36);
 }
 
 .markdown blockquote {
-  border-left: 3px solid #0002;
+  border-left: 3px solid light-dark(#0002,#ffffff36);
   padding-left: 12px;
-  color: #525457;
+  color: light-dark(#525457,var(--muted));
 }
 
 .markdown code {
   font: .94em/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: .05em .2em;
   border-radius: 3px;
-  background: #0000000d;
+  background: light-dark(#0000000d,#0003);
 }
 
 .markdown pre {
   padding: 12px 16px;
   border-radius: 12px;
   overflow-x: auto;
-  background: #ffffffa6;
+  background: light-dark(#ffffffa6,#111720);
   white-space: pre;
 }
 
@@ -94,5 +94,5 @@
   background: transparent;
 }
 
-.markdown .token-string { color: #008020; }
-.markdown .token-function { color: #7037e7; }
+.markdown .token-string { color: light-dark(#008020,#8fdfb6); }
+.markdown .token-function { color: light-dark(#7037e7,#c4a6ff); }

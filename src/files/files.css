@@ -15,7 +15,7 @@
 }
 
 .file-thumb {
-  background: #fff;
+  background: var(--sheet);
   overflow: hidden;
   height: 175.5px;
   border-radius: inherit;
@@ -54,8 +54,8 @@
   height: 40px;
   place-items: center;
   border-radius: 10px;
-  background: #d6deeb;
-  color: #0068ff;
+  background: light-dark(#d6deeb,#37404c);
+  color: light-dark(#0068ff,#95c7ff);
 }
 
 .file-paper {
@@ -63,11 +63,11 @@
   flex: none;
   width: 30px;
   height: 36px;
-  background: linear-gradient(45deg, #ededee 80%, transparent 80%);
+  background: linear-gradient(45deg, light-dark(#ededee,#43536a) 80%, transparent 80%);
   border-radius: 6px;
   box-shadow: inset 0 -1px 2px #0001;
   filter: drop-shadow(0 .5px .5px #0003);
-  color: var(--muted);
+  color: light-dark(var(--muted),#e0ecfc);
   text-align: center;
   font: 600 10px/12px ui-monospace, monospace;
   padding-top: 21px;
@@ -81,7 +81,7 @@
   width: 10px;
   height: 10px;
   border-radius: 0 0 0 4px;
-  background: linear-gradient(45deg, #fff 19%, #ddd 49%, transparent 50%);
+  background: linear-gradient(45deg, light-dark(#fff,#8091a5) 19%, light-dark(#ddd,#586b86) 49%, transparent 50%);
   filter: drop-shadow(-1px 1px 1px #0002);
 }
 
@@ -89,7 +89,7 @@
   min-width: 0;
   font-size: 13px;
   line-height: 18px;
-  color: #5f6265;
+  color: light-dark(#5f6265,var(--muted));
 }
 
 .file-label > * {
@@ -111,7 +111,7 @@
   width: 100%;
   height: 100%;
   flex-direction: column;
-  background: white;
+  background: var(--sheet);
   color: var(--ink);
   border-left: 1px solid var(--line);
   container: file / inline-size;
@@ -175,7 +175,7 @@
 .file-toolbar button:hover,
 .file-toolbar button[aria-pressed="true"],
 .file-toolbar button[aria-expanded="true"] {
-  background: #0000000b;
+  background: var(--hover,#0000000b);
   color: var(--ink);
 }
 
@@ -196,7 +196,7 @@
 }
 
 .file-menu { min-width: 174px; }
-.file-menu button[data-action="remove"] { color: #dc3737; }
+.file-menu button[data-action="remove"] { color: var(--danger); }
 
 @container file (max-width: 680px) {
   .file-toolbar {
@@ -235,12 +235,12 @@
 .file-page h2 { font-size: 23px; line-height: 32px; }
 .file-page h3 { font-size: 19px; }
 .file-page li + li { margin-top: 0; }
-.file-page code, .file-page pre { background: #f2f3f4; }
+.file-page code, .file-page pre { background: light-dark(#f2f3f4,#ffffff12); }
 .file-page code { font-size: .96em; }
-.file-page pre[data-language]::before { color: #a0a3a6; }
+.file-page pre[data-language]::before { color: light-dark(#a0a3a6,var(--muted)); }
 .file-page blockquote {
   padding-left: 16px;
-  border-left: 3px solid #e6e6e6;
+  border-left: 3px solid light-dark(#e6e6e6,#ffffff4a);
   font-style: italic;
   line-height: 24px;
   color: var(--ink);
@@ -261,7 +261,7 @@
 }
 
 .file-scroll .file-page pre code {
-  background: #f2f3f4;
+  background: light-dark(#f2f3f4,#ffffff12);
   padding: 1px 2px;
 }
 
@@ -287,7 +287,7 @@
   width: 4em;
   padding-right: 1.5em;
   text-align: right;
-  color: #9a9da0;
+  color: light-dark(#9a9da0,var(--muted));
   user-select: none;
 }
 
@@ -313,7 +313,7 @@
 
 .file-unsupported .file-card { cursor: default; border-radius: 22px; }
 .file-unsupported button {
-  color: white;
+  color: var(--on-ink);
   background: var(--ink);
   padding: 8px 16px;
   border-radius: 20px;

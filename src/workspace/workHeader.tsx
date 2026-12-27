@@ -111,9 +111,9 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       </button>
       <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}
         onClick={()=>setOpen(!open)}><Icon name="chevronDown" size={16}/></button>
-      {open && <div className="mode-bridge">
+      <div className="mode-bridge" inert={!open}>
         <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
-      </div>}
+      </div>
     </div>
     {thread && room && <button className="room-trigger" data-pane-edge="" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
       aria-label={thread.title+' · '+counts(room.members)+' · Room 详情'} title={thread.title+' · Room 详情'}>

@@ -7,6 +7,7 @@
   width:min(246px,100cqw - 16px);
   z-index:-1;
 }
+.mode-bridge[inert] { visibility:hidden; pointer-events:none; }
 /* Keep diagonal pointer paths to the two ends of the switch over the anchor. */
 .mode-bridge::before {
   content:"";
@@ -15,22 +16,41 @@
   clip-path:polygon(calc(50% - 26px) 0,calc(50% + 26px) 0,100% 100%,0 100%);
 }
 .work-mode {
+  position:relative;
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:3px;
   border-radius:24px;
   padding:4px;
-  background:var(--sheet);
-  box-shadow:0 0 0 1px var(--line),0 8px 28px #11243e1c,0 2px 6px #11243e0a;
   transform-origin:50% 0;
   user-select:none;
 }
-[data-theme=glass] .work-mode {
+.work-mode::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:var(--sheet);
+  box-shadow:0 0 0 1px var(--line),0 8px 28px #11243e1c,0 2px 6px #11243e0a;
+  transform-origin:50% top;
+  pointer-events:none;
+}
+[data-theme=glass] .work-mode::before {
   background:var(--glass-fill);
   background-color:light-dark(#f8fbffe3,#172434ef);
   box-shadow:var(--rim),0 10px 30px #0b25431c;
   backdrop-filter:var(--glass-backdrop,blur(22px) saturate(150%));
 }
+[data-theme=glass] .work-mode button::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+  background:radial-gradient(ellipse 60% 42% at 50% 0%,var(--glint,#ffffffad),transparent);
+  opacity:0;
+}
+[data-theme=glass] .work-mode button:is(:hover,:focus-visible)::after { opacity:1; }
 .work-mode button {
   position:relative;
   display:flex;
@@ -59,11 +79,27 @@
   .work-mode button { height:46px; }
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .work-mode {
+  :root:not([data-ripple]) .mode-bridge[inert] { transition:visibility 0s var(--fast-time); }
+  [data-theme=classic] .work-mode {
     transition:opacity var(--fast-time), transform var(--enter-time) var(--settle);
-    @starting-style { opacity:0; transform:translateY(-5px) scale(.95); }
   }
+  [data-theme=classic] .mode-bridge[inert] .work-mode { opacity:0; transform:translateY(-5px) scale(.95); }
   .work-mode button { transition:background-color var(--fast-time); }
+  [data-theme=glass]:not([data-reduce-motion=true]) {
+    /* Only the glass stretches from the nameplate. Labels and hit targets stay full size. */
+    .work-mode::before { transition:transform var(--move-time) var(--move-ease),opacity 100ms; }
+    .mode-bridge[inert] .work-mode::before {
+      transform:translateY(-10px) scale(.22,.46);
+      opacity:0;
+      transition:transform var(--fast-time) ease-in,opacity 80ms 55ms;
+    }
+    .work-mode button {
+      transition:opacity var(--fast-time) 45ms,background-color var(--fast-time),translate var(--enter-time) var(--settle);
+    }
+    .mode-bridge[inert] button { opacity:0; transition:opacity 70ms; }
+    .work-mode button::after { transition:opacity var(--fast-time); }
+    .work-mode button:active { translate:0 1px; transition-duration:65ms; }
+  }
 }
 @media (forced-colors:active) {
   .work-mode { border:1px solid CanvasText; }

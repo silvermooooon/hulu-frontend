@@ -1,18 +1,32 @@
 @media screen {
   [data-theme=glass] {
-    .chat { background: light-dark(#ffffff30,#02081621); }
+    .chat {
+      --read-start: 128px;
+      --through-glass: #0003;
+      background: light-dark(#ffffff30,#02081621);
+    }
+    .chat:is(.room-chat,:has(> .chat-dock > .approval-card)) { --read-start: 143px; }
     .top-fade {
-      height: 112px;
-      backdrop-filter: var(--glass-backdrop,blur(9px));
+      height: var(--read-start);
+      backdrop-filter: var(--glass-backdrop,blur(12px));
       background: light-dark(#f7fbff52,#0f192b66);
-      mask-image: linear-gradient(black 36%, transparent 93%);
+      mask-image: linear-gradient(black calc(100% - 28px), transparent);
     }
 
     .messages {
-      scroll-padding-block: 112px calc(var(--dock-height,80px) + 18px);
-      mask-image: linear-gradient(transparent, #0007 62px, black 106px, black calc(100% - 52px), transparent);
+      --read-end: calc(var(--dock-height,80px) + 24px);
+      --dock-top: calc(100% - var(--dock-height,80px));
+      scroll-padding-block: var(--read-start) var(--read-end);
+      /* Keep a hint of colour beneath the blur, but fade glyphs before the controls. */
+      mask-image: linear-gradient(
+        transparent, var(--through-glass) calc(var(--read-start) - 28px), black var(--read-start),
+        black calc(100% - var(--read-end)), var(--through-glass) var(--dock-top),
+        transparent calc(var(--dock-top) + 48px));
     }
-    .stream { padding-bottom: calc(var(--dock-height,80px) + 24px); }
+    .messages .stream { padding-block: var(--read-start) var(--read-end); }
+    @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+      .chat { --through-glass: transparent; }
+    }
     .stream .divider { font-weight: 500; }
     .chat-dock {
       display: flow-root;
@@ -21,13 +35,35 @@
       z-index: 2;
       pointer-events: none;
     }
+    /* Reserve a full message and its 24px gap above the approval controls. */
+    .chat-dock:has(> .approval-card) {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      max-height: max(274px, 100% - var(--read-start) - 66px - 24px);
+      @media (max-height: 750px) {
+        .approval-card { padding-block: 8px; gap: 8px; }
+        .draft-quote { margin-block: 0; }
+        .draft-quote div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .draft-quote span { display: inline; margin-inline-start: 6px; }
+        .composer:has(.draft-quote) { --quote-height: 32px; }
+        .input-line textarea {
+          /* On a 568px phone leave two lines for typing, or one beside a quoted reply. */
+          max-height: clamp(1lh, 100dvh - 524px - var(--quote-height, 0px), 24dvh);
+          overflow-y: auto;
+        }
+      }
+    }
+    .chat-dock > .approval-card { min-height: 154px; }
+    .chat-dock > .composer-area { flex: none; }
     .chat-dock::before {
       content: "";
       position: absolute;
-      inset: 4px 0 0;
+      inset: -24px 0 auto;
+      height: 96px;
       background: light-dark(#edf6ff44,#07142e63);
-      backdrop-filter: var(--glass-backdrop,blur(6px));
-      mask-image: linear-gradient(transparent 22%, #0004 57%, black);
+      backdrop-filter: var(--glass-backdrop,blur(9px));
+      mask-image: linear-gradient(transparent, black 24px, black 54px, transparent);
     }
     .composer-area { position: relative; margin-bottom: 18px; pointer-events: auto; }
     .latest { pointer-events: auto; }

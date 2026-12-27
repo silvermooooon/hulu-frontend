@@ -59,11 +59,14 @@
         .draft-quote { margin-block: 0; }
         .draft-quote div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .draft-quote span { display: inline; margin-inline-start: 6px; }
-        .composer:has(.draft-quote) { --quote-height: 32px; }
+        .composer:has(.quote-slot:not([inert])) { --quote-height: 32px; }
         .input-line textarea {
           /* On a 568px phone leave two lines for typing, or one beside a quoted reply. */
           max-height: clamp(1lh, 100dvh - 524px - var(--quote-height, 0px), 24dvh);
           overflow-y: auto;
+          @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+            transition: max-height 160ms var(--settle);
+          }
         }
       }
     }

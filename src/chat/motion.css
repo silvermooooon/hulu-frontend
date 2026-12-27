@@ -18,7 +18,8 @@
 }
 
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .draft-quote, .draft-files, .approval-card, .typing, .room-pending {
+  .quote-slot { transition:grid-template-rows 160ms var(--settle); }
+  .draft-files, .approval-card, .typing, .room-pending {
     transition: translate var(--enter-time) var(--settle), opacity var(--fast-time);
   }
   .popover .emoji-list button {
@@ -26,7 +27,7 @@
   }
   .room-pending .typing { transition:none; }
   @starting-style {
-    .draft-quote, .draft-files { translate:0 8px; opacity:0; }
+    .draft-files { translate:0 8px; opacity:0; }
     .approval-card { translate:0 15px; opacity:0; }
     .typing, .room-pending { translate:0 6px; opacity:0; }
   }

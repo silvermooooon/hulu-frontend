@@ -75,12 +75,16 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
     <div className="composer" data-expanded={expanded}>
       <Lens/>
       {room && <div className="room-target" title={room.title}>发至 · {room.title}</div>}
-      {draft.quote && <div className="draft-quote">
-        <div>回复 {draft.quote.author}<span>{draft.quote.excerpt}</span></div>
-        <button className="round" aria-label="取消回复" onClick={()=>{change({quote:undefined});input.current?.focus()}}>
-          <Icon name="close" size={16}/>
-        </button>
-      </div>}
+      <div className="quote-slot" inert={!draft.quote}>
+        <div>
+          <div className="draft-quote">
+            <div>回复 {draft.quote?.author}<span>{draft.quote?.excerpt}</span></div>
+            <button className="round" aria-label="取消回复" onClick={()=>{change({quote:undefined});input.current?.focus()}}>
+              <Icon name="close" size={16}/>
+            </button>
+          </div>
+        </div>
+      </div>
       {!!draft.files.length && <div className="draft-files">{draft.files.map((file,i)=>
         <div className="draft-attachment" key={i}>
           <Icon name="file"/><span>{file.name}</span>

@@ -24,18 +24,18 @@ export function RippleLayer({children}:{children:ReactNode}) {
       return
     }
 
-    const paint = prepareWater(origin,{
+    const water = prepareWater(origin,{
       surface:surface.current!, map:map.current!, mask:mask.current!, lens:lens.current!,
     })
     const root = document.documentElement
-    paint(0)
+    water.paint(0)
     root.dataset.ripple = 'preparing'
     const transition = document.startViewTransition(()=>{
       root.dataset.ripple = 'moving'
       flushSync(commit)
     })
     active.current = transition
-    animateRipple(transition,paint)
+    animateRipple(transition,water)
     transition.finished.then(()=>{
       if (active.current!==transition) return
       active.current = null
@@ -60,7 +60,7 @@ export function RippleLayer({children}:{children:ReactNode}) {
   </TransitionContext.Provider>
 }
 
-function animateRipple(transition:ViewTransition,paint:(progress:number)=>void) {
+function animateRipple(transition:ViewTransition,water:ReturnType<typeof prepareWater>) {
   const root = document.documentElement
   let animation:Animation
   let frame = 0
@@ -84,7 +84,7 @@ function animateRipple(transition:ViewTransition,paint:(progress:number)=>void) 
   function update() {
     if (root.dataset.reduceMotion==='true') return transition.skipTransition()
     const progress = animation.effect!.getComputedTiming().progress ?? 1
-    if (progress!==previous) paint(progress)
+    if (progress!==previous) water.paint(progress)
     if (previous<settleAt && progress>=settleAt) root.dataset.ripple = 'settling'
     previous = progress
     if (progress<1) frame = requestAnimationFrame(update)
@@ -93,12 +93,16 @@ function animateRipple(transition:ViewTransition,paint:(progress:number)=>void) 
   // During a snapshot Chromium can target the root. Replay only an opted-in control under the pointer.
   function interrupt(event:MouseEvent) {
     if (event.target!==root || !event.detail) return
+    // Sample before skipping. The same point may still show the previous workspace.
+    const revealed = water.revealed(event.clientX,event.clientY)
     transition.skipTransition()
     transition.finished.then(()=>{
       const hit = document.elementFromPoint(event.clientX,event.clientY)
-      const control = hit?.closest<HTMLButtonElement>('button[data-transition-trigger]')
-      control?.focus({preventScroll:true})
-      control?.dispatchEvent(new MouseEvent('click',event))
+      const control = hit?.closest('button')
+      if (!control || control.disabled) return
+      if (!control.hasAttribute('data-transition-trigger') && !(revealed && control.dataset.transitionReplay==='revealed')) return
+      control.focus({preventScroll:true})
+      control.dispatchEvent(new MouseEvent('click',event))
     })
   }
 }

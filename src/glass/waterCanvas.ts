@@ -19,7 +19,15 @@ export function prepareWater(origin:{x:number; y:number}, {surface,map,mask,lens
     image.setAttribute('height',String(height))
   }
 
-  return (progress:number)=>{
+  return {paint,revealed}
+
+  function revealed(x:number,y:number) {
+    const col = Math.floor(x*lake.width/width)
+    const row = Math.floor(y*lake.height/height)
+    return lake.mask[(row*lake.width+col)*4+3]===255
+  }
+
+  function paint(progress:number) {
     const maskChanged = lake.draw(progress)
     // Highlights stay visible even when a browser cannot refract the backdrop.
     highlights.paint()

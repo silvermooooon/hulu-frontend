@@ -67,7 +67,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
         {question || (message.browser ? <BrowserCard session={message.browser} open={()=>openDetail(id,true)}/> :
-        file ? <button className="file-bubble" aria-label={'打开 '+file.name} onClick={()=>openDetail(id)}>
+        file ? <button className="file-bubble" data-transition-replay="revealed" aria-label={'打开 '+file.name} onClick={()=>openDetail(id)}>
           <FileCard file={file} preview={!mine && !sender}/>
         </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}

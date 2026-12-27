@@ -27,6 +27,7 @@
 .ap-close:hover, .ap-options button:hover,
 .ap-all:hover, .ap-back:hover, .ap-change:hover { background: var(--ap-fill); }
 .ap-scroll {
+  container: agent-scroll / scroll-state;
   height: 100%;
   overflow: auto;
   scrollbar-width: thin;
@@ -132,6 +133,37 @@
   color: var(--muted);
 }
 .ap-tabs button:hover { color: var(--ink); }
+.ap-tabs button::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+/* 顶部有留白时提示浮在图标上方，滚动后在按钮内显示，避免被吸顶边缘裁掉。 */
+@container agent-scroll not scroll-state(scrollable: top) {
+  .ap-tabs button::after {
+    inset: auto auto calc(100% + 10px);
+    padding: 6px 9px;
+    border-radius: 9px;
+  }
+}
+.ap-tabs button:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .ap-tabs:not(:has(:focus-visible)) button:hover::after {
+    opacity: 1;
+    transition: opacity .1s .38s;
+  }
+}
 .ap-tabs button[aria-pressed=true] {
   color: var(--ink);
 }

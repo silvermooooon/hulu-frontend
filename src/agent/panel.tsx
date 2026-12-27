@@ -40,7 +40,7 @@ export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps &
           <div className="ap-tabs" role="group" aria-label="Agent 分页">
             <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
             {tabs.map(label => (
-              <button key={label} aria-label={label} title={label} aria-pressed={tab === label}
+              <button key={label} aria-label={label} aria-pressed={tab === label}
                 onClick={() => setTab(label)}>
                 <Glyph>{tabIcons[label]}</Glyph>
               </button>

@@ -12,7 +12,7 @@ import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
 import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
 import { WorkHeader } from './workspace/workHeader'
-import { SlidingPane } from './motion/pane'
+import { exitPane, SlidingPane } from './motion/pane'
 import { FileView } from './files/files'
 import type { ChatFile } from './files/model'
 import { BrowserPanel } from './browser/panel'
@@ -69,13 +69,20 @@ export function App({logout}:{logout:()=>void}) {
     timer.current=window.setTimeout(()=>setNotice(''),2000)
   },[])
 
-  const closeDetail = useCallback(()=>{
+  const closeDetail = useCallback((animate=false)=>{
     const focused = document.activeElement
     if (split && focused instanceof HTMLElement && focused.closest('.file-wrap')) focused.blur()
     if (browser?.phase==='manual') run(chats.controlBrowser(current.id,browser.id,'release'))
-    setOpened(undefined)
-    setExpanded(false)
+    const hide = ()=>{
+      setOpened(undefined)
+      setExpanded(false)
+    }
+    if (animate) exitPane(hide)
+    else hide()
   },[split,browser,run,chats,current.id])
+
+  const dismissDetail = useCallback(()=>closeDetail(!expanded && !panel),[closeDetail,expanded,panel])
+  const dismissPanel = useCallback(()=>exitPane(()=>setPanel(undefined)),[])
 
   const inRoom = !!current.room
   const openDetail = useCallback((id:string,isBrowser=false)=>{
@@ -103,7 +110,8 @@ export function App({logout}:{logout:()=>void}) {
   function togglePanel(next:WorkPanel) {
     setDrawer(false)
     closeDetail()
-    setPanel(panelVisible && panel===next ? undefined : next)
+    if (panelVisible && panel===next) dismissPanel()
+    else setPanel(next)
   }
 
   function switchMode(next:WorkMode) {
@@ -153,14 +161,14 @@ export function App({logout}:{logout:()=>void}) {
       }
       if(e.key==='Escape'){
         if(drawer) setDrawer(false)
-        else if (split) closeDetail()
-        else if (panel) setPanel(undefined)
+        else if (split) dismissDetail()
+        else if (panel) dismissPanel()
         else setSideChat(false)
       }
     }
     window.addEventListener('keydown',keyboard)
     return ()=>window.removeEventListener('keydown',keyboard)
-  },[modal,drawer,file,browser,panel])
+  },[modal,drawer,split,panel,dismissDetail,dismissPanel])
 
   const header = <WorkHeader agent={agent} thread={chat || paired ? current : undefined} needsApproval={!!approval}
     panel={panelVisible ? panel : undefined} togglePanel={togglePanel} drawer={drawer} showThreads={()=>setDrawer(!drawer)}
@@ -185,8 +193,8 @@ export function App({logout}:{logout:()=>void}) {
         <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
         <div className="file-wrap" key={current.id}>
           {browser && <BrowserPanel key={opened} session={browser} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
-            close={closeDetail} toast={toast}/>}
-          {file && <FileView key={opened} file={file} close={closeDetail} toast={toast}
+            close={dismissDetail} toast={toast}/>}
+          {file && <FileView key={opened} file={file} close={dismissDetail} toast={toast}
             toggleChat={()=>{setExpanded(!expanded);return !expanded}}
             onEdit={canEditFile ? text=>run(chats.editFile(current.id,opened!,text)) : undefined}
             remove={canEditFile ? ()=>confirmRemove(opened!) : undefined}/>}
@@ -194,14 +202,14 @@ export function App({logout}:{logout:()=>void}) {
       </>}
       {panelVisible && <aside className="agent-wrap">
         {panel==='room' && current.room ? <RoomPanel key={current.id} current={current} agentName={account.name}
-          close={()=>setPanel(undefined)} openFile={openDetail} locate={id=>visit(current.id,id)}
+          close={dismissPanel} openFile={openDetail} locate={id=>visit(current.id,id)}
           archive={()=>run(chats.archive(current.id,true),()=>{
             const next = threads.find(t=>t.room && !t.archived && t.id!==current.id)
             visit(next?.id ?? main.id)
             toast('Room 已归档')
           })}/>
           : <AgentPanel agent={agent} work={work} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
-            close={()=>setPanel(undefined)} toast={toast}/>}
+            close={dismissPanel} toast={toast}/>}
       </aside>}
     </div>
     {paired && <SplitHandle label="调整并排聊天宽度" onResize={setChatSize}/>}

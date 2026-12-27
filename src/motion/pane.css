@@ -1,0 +1,23 @@
+/* Extend only paint into the moving crop. The chat keeps its final layout and scroll position. */
+.chat-wrap .chat::before, .chat-wrap .chat::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: var(--pane-pad,0px);
+  background: inherit;
+  pointer-events: none;
+}
+.chat-wrap .chat::before { right: 100%; }
+.chat-wrap .chat::after { left: 100%; }
+:root .chat-wrap .top-fade, :root .chat-wrap .chat-dock::before {
+  inset-inline: calc(-1 * var(--pane-pad,0px));
+}
+
+:root:active-view-transition-type(pane-exit):not([data-ripple]) {
+  view-transition-name: none;
+  :is(.agent-wrap,.file-wrap) { view-transition-name: exiting-pane; }
+  &::view-transition { pointer-events: none; }
+  &::view-transition-group(exiting-pane) { animation: none; }
+  &::view-transition-old(exiting-pane) { animation: pane-exit var(--move-time) var(--settle) both; }
+}
+@keyframes pane-exit { to { translate: 100% 0; } }

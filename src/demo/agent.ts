@@ -8,34 +8,28 @@ const history: [string, Activity[]][] = [
     steps:[['核对分享范围','仅允许 Samuel 浏览「模型能力对比」页面。'],['查看批准结果','本次查看已获批准，未开放编辑权限。']],
     summary:'已确认本次分享范围。你可以在批准记录里查看授权详情。',
   }]],
-  ['Dec 25', [{
-    title:'创建选项列表', detail:'创建了选项列表，可供选择', time:'9:19',
-    steps:[['提取备选方案','从评审讨论中找到了两种统计口径。'],['整理选项','单列排队时间，或将排队时间计入总耗时。']],
-    summary:'已整理两种耗时统计方式，供项目组讨论。',
-    origin:['evaluation','latency'],
-  }]],
-  ['Dec 24', [{
-    title:'整理本周进度', detail:'汇总项目动态并整理成周报草稿', time:'18:05',
-    steps:[['整理已完成事项','本周完成了五场可用性访谈。'],['标记待复测事项','小屏布局与引导入口需要在周五复测。']],
-    summary:'已将访谈结论和下一步复测计划整理成周报草稿。',
-    origin:['review','walkthrough'],
-  }]],
 ]
 
 const today: Activity[] = [
   {
-    title:'在内置浏览器打开 example.com', detail:'在内置浏览器打开 example.com 首页', time:'10:25',
+    title:'预演首屏复测的浏览器接管', detail:'示例页已打开，等你接手操作', time:'10:25',
     origin:[browserDemo.id,browserDemo.messages.find(m=>m.browser)!.id],
     steps:[
-      ['找到“example.com 浏览器接管”的 3 条记忆结果','已确认示例网址、使用内置浏览器和停在首页三项要求。'],
-      ['已启动浏览器任务，打开 example.com','将打开首页的步骤交给子智能体 01，保留浏览器预览。'],
+      ['核对操作范围','这次只在内置浏览器里打开 example.com 的本地示例，停在首页。'],
+      ['准备交接','让子智能体打开示例页，确认可以从聊天进入预览。'],
     ],
     childSteps:[
-      ['已开始在内置浏览器打开 example.com','创建一个独立的浏览器标签页。'],
-      ['在内置浏览器打开 example.com','在内置浏览器中打开了 example.com。\n\n- 使用 1 个标签页，完成打开页面和读取标题两项操作。\n- 页面标题为 Example Domain，状态正常。\n\n浏览器停在首页，等待你接管。'],
-      ['报告内置浏览器打开 example.com','已将网页缩略图和预览入口放回原对话。'],
+      ['打开示例页','已在独立标签页载入 example.com 的本地示例。'],
+      ['核对页面','页面标题为 **Example Domain**。\n\n浏览器停在首页，未点击页面里的链接。'],
+      ['返回聊天预览','已将网页缩略图和预览入口放回原对话。'],
     ],
-    summary:'example.com 首页已在内置浏览器中打开并停在首页，准备好让你接管操作。',
+    summary:'示例页已准备好。从原消息打开预览，点「控制浏览器」接手操作，结束后再交还给 Hulu。',
+  },
+  {
+    title:'整理首屏走查记录', detail:'汇总首次创建任务时遇到的困难', time:'10:13',
+    steps:[['核对现场记录','5 位参与者中有 3 位在欢迎页寻找「跳过」。'],['标记待复测事项','小屏布局与引导入口需要在周五复测。']],
+    summary:'周五再看两件事，参与者能否找到「跳过」，以及小屏是否能直接看到「新建」。',
+    origin:['review','walkthrough'],
   },
   {
     title:'确认周五复测分工', detail:'林清看引导入口，陈竹核对小屏布局', time:'9:42', origin:['main','like'],
@@ -52,6 +46,12 @@ const today: Activity[] = [
     steps:[['拟定现场任务','请参与者为明天要读的文章创建待办，开场时不提示入口。'],['确定记录项','旧版和新版分别记录首次点击、完成用时和参与者原话。']],
     summary:'《首屏复测记录单.md》已放在主聊天里，可以先填旧版记录。',
   },
+  {
+    title:'整理模型评估的耗时口径', detail:'比较单列排队时间和计入总耗时两种方案', time:'9:36',
+    steps:[['提取备选方案','从评审讨论中找到了两种统计口径。'],['整理选项','单列排队时间，或将排队时间计入总耗时。']],
+    summary:'已整理两种耗时统计方式，供项目组讨论。',
+    origin:['evaluation','latency'],
+  },
 ]
 
 const approvals: ByDate<ApprovalRow> = [
@@ -59,7 +59,7 @@ const approvals: ByDate<ApprovalRow> = [
     ['分享对比页给 Samuel', '已批准', '9:48', '允许 Samuel 浏览「模型能力对比」页面，仅本次有效。'],
     ['将会议摘要发至项目空间', '已拒绝', '8:39', '会议摘要保留为个人草稿，未发布到项目空间。'],
   ]],
-  ['Dec 25', [
+  ['12 月 25 日', [
     ['查看项目进度表', '已批准', '9:17', '只读访问「产品研发」空间中的本周进度表。'],
   ]],
 ]
@@ -72,7 +72,7 @@ export function demoAgent():AgentService {
       memory:'默认使用中文。周报按进展、风险和下一步计划整理。',
     },
     activities:[['今天',today],...history],approvals,
-    schedules:[{id:'monitor',title:'Grok Bot Opus 5.5 上线监控',interval:'每30分钟',status:'paused',runs:[]}],
+    schedules:[{id:'monitor',title:'检查首屏复测记录单的更新',interval:'每个工作日上午 9:30',status:'paused',runs:[]}],
   })
   return {
     ...state,

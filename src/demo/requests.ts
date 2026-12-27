@@ -1,28 +1,33 @@
 import type { Message, Thread } from '../chat/model'
 import { answerLabel, type Answer, type ChatRequest } from '../requests/model'
 
-const mail = {to:'demo@example.invalid', subject:'项目周报', body:'本周进度正常。'}
+const mail = {
+  recipient:'林清', to:'demo@example.invalid', subject:'首屏复测周报',
+  body:'周五对照两版首次创建的用时，另记小屏能否直接看到「新建」。',
+}
 
 function prompt(kind:ChatRequest['kind'], time:string):Message {
   const id = crypto.randomUUID()
   const card:ChatRequest = kind==='decision' ? {
     id,kind,
     title:'周报用哪种格式？',
-    request:'选择一种格式，助手会在原对话里确认你的选择。',
+    request:'选一种方式向项目组介绍首屏走查结果和周五复测安排。',
     choices:[
-      {id:'brief',label:'简短摘要',effect:'用几句话交代进度和下一步。'},
-      {id:'report',label:'详细报告',effect:'逐项整理成果、风险和计划。'},
-      {id:'visual',label:'图文并茂',effect:'用图表配合文字展示关键数据。'},
+      {id:'brief',label:'简短摘要',effect:'只写上轮发现和周五的两项复测重点。'},
+      {id:'report',label:'详细报告',effect:'逐条列出参与者原话、对应的改动和验证方法。'},
+      {id:'visual',label:'图文并茂',effect:'把两版首屏放在一起，标出「跳过」和「新建」的位置。'},
     ],
   } : {
     id,kind,
-    title:'向 '+mail.to+' 发送「'+mail.subject+'」',
-    request:'收件人 '+mail.to+'\n主题「'+mail.subject+'」\n正文「'+mail.body+'」\n\n仅记录本次演示的授权选择，不会发送邮件。',
+    title:'向'+mail.recipient+'发送「'+mail.subject+'」',
+    request:mail.body+'\n收件人 '+mail.recipient+'（'+mail.to+'）\n仅模拟审批，不会发送邮件。',
     approval:{
       provider:'Gmail',icon:'gmail',
-      action:'向'+mail.to+'发送一封新邮件',
-      description:'向 '+mail.to+' 发送主题为「'+mail.subject+'」、内容为「'+mail.body+'」的邮件',
+      action:'给'+mail.recipient+'发送周报',
+      description:'向'+mail.recipient+'发送「'+mail.subject+'」。仅模拟审批，不会发送邮件',
       details:[
+        {label:'收件人',value:mail.recipient+'（'+mail.to+'）'},
+        {label:'正文',value:mail.body},
         {label:'主机',value:'gmail'},
         {label:'方法',value:'users.messages.send'},
         {label:'路径',value:'/users.messages.send?target='+mail.to},
@@ -38,14 +43,14 @@ export const requestDemos:Thread[] = [
   {
     id:'ask-format',title:'周报格式询问',
     messages:[
-      {id:'week',role:'user',divider:'今天 10:28',time:'10:28',text:'先让我选一下周报格式，简短摘要、详细报告、图文并茂都可以。'},
+      {id:'week',role:'user',divider:'今天 10:28',time:'10:28',text:'这次周报要讲首屏走查和周五复测，先让我选一下格式。'},
       prompt('decision','10:28'),
     ],
   },
   {
     id:'mail-approval',title:'项目周报审批',
     messages:[
-      {id:'send-report',role:'user',divider:'今天 10:31',time:'10:31',text:'帮我申请向 '+mail.to+' 发送一封主题为「'+mail.subject+'」、内容为「'+mail.body+'」的邮件。先给我审批，不要实际发送。'},
+      {id:'send-report',role:'user',divider:'今天 10:31',time:'10:31',text:'给'+mail.recipient+'的「'+mail.subject+'」先走一遍审批，别真的发出去。'},
       prompt('approval','10:31'),
     ],
   },

@@ -24,6 +24,12 @@
         transparent calc(var(--dock-top) + 48px));
     }
     .messages .stream { padding-block: var(--read-start) var(--read-end); }
+    @media (min-width:731px) and (hover:hover) and (pointer:fine) {
+      /* Keep at most 12 recent items ready so a fast page scroll exposes fewer unpainted tiles. */
+      .messages { will-change: scroll-position; }
+      .messages .stream > .row:nth-last-child(-n+12) > .message,
+      .messages .stream > .divider:nth-last-child(-n+12) { will-change: transform; }
+    }
     @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
       .chat { --through-glass: transparent; }
     }

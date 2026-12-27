@@ -11,11 +11,11 @@ export function useWork(threads:Thread[]) {
   const active = items.find(item=>item.key===key)
   const pendingCount = items.filter(item=>!item.result).length
 
-  function resolve(item:WorkItem,result?:Resolution,note?:string) {
+  function resolve(item:WorkItem,result?:Resolution,note?:string,onSuccess?:()=>void) {
     const request = item.fromCard && result && result.kind!=='complete'
       ? chat.answer(item.threadId,item.messageId,item.id,result,note?.trim())
       : work.resolve(item.id,result,note?.trim())
-    run(request,()=>open(undefined))
+    run(request,onSuccess)
   }
 
   return {items,pendingCount,active,open,resolve}

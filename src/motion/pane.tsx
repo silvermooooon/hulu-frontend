@@ -1,6 +1,5 @@
 import { Component, createRef, type ComponentPropsWithoutRef } from 'react'
-import { flushSync } from 'react-dom'
-import { motionAllowed } from './preference'
+import { canMoveSurface, exitSurface } from './exit'
 import './pane.css'
 
 type PaneProps = ComponentPropsWithoutRef<'div'> & {layout?:'full'|'side'|'split'}
@@ -12,24 +11,13 @@ function placement(pane:HTMLElement):Placement {
   return {left:left-area.left,width,right:area.right-right}
 }
 
-function canSlide() {
-  return !document.hidden && !document.documentElement.dataset.ripple && motionAllowed() &&
-    !matchMedia('(max-width:730px)').matches
+function sideBySide() {
+  return !matchMedia('(max-width:730px)').matches
 }
 
-// Only the disappearing panel is captured. Callers release resources before changing the view.
 export function exitPane(hide:()=>void) {
-  if (!canSlide() || !document.startViewTransition ||
-      !CSS.supports('selector(:active-view-transition-type(pane-exit))')) return hide()
-  const transition = document.startViewTransition({types:['pane-exit'],update:()=>flushSync(hide)})
-  const interrupt = ()=>transition.skipTransition()
-  transition.ready.catch(interrupt)
-  document.addEventListener('pointerdown',interrupt,true)
-  document.addEventListener('keydown',interrupt,true)
-  transition.finished.then(()=>{
-    document.removeEventListener('pointerdown',interrupt,true)
-    document.removeEventListener('keydown',interrupt,true)
-  })
+  if (sideBySide()) exitSurface(hide)
+  else hide()
 }
 
 // The snapshot must precede the sibling's insertion and the chat's new line breaks.
@@ -38,7 +26,7 @@ export class SlidingPane extends Component<PaneProps> {
   private moves:Animation[] = []
 
   getSnapshotBeforeUpdate(previous:PaneProps) {
-    if (previous.layout===this.props.layout || !previous.layout || !this.props.layout || !canSlide()) return null
+    if (previous.layout===this.props.layout || !previous.layout || !this.props.layout || !sideBySide() || !canMoveSurface()) return null
     return placement(this.pane.current!)
   }
 

@@ -1,0 +1,11 @@
+:root:active-view-transition-type(dialog-exit):not([data-ripple]) {
+  view-transition-name: none;
+  dialog[data-exiting] { view-transition-name: exiting-dialog; }
+  dialog[data-exiting]::backdrop { view-transition-name: exiting-backdrop; }
+  &::view-transition { pointer-events: none; }
+  &::view-transition-group(exiting-dialog), &::view-transition-group(exiting-backdrop) { animation: none; }
+  &::view-transition-old(exiting-dialog) { animation: dialog-exit var(--fast-time) ease-out both; }
+  &::view-transition-old(exiting-backdrop) { animation: backdrop-exit var(--fast-time) ease-out both; }
+}
+@keyframes dialog-exit { to { opacity: 0; translate: 0 6px; scale: .975; } }
+@keyframes backdrop-exit { to { opacity: 0; } }

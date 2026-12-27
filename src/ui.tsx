@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { exitSurface } from './motion/exit'
 
 const icons = {
   person: <><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></>,
@@ -108,8 +109,12 @@ export function Popover({anchor, bottomBoundary, close, children, className=''}:
   return createPortal(<div ref={menu} className={'popover '+className}>{children}</div>, document.body)
 }
 
-export function Dialog({title, close, children, className=''}: OverlayProps & {title:string}) {
+type DialogProps = OverlayProps & {title:string; dismissRef?:RefObject<(()=>void)|null>}
+
+export function Dialog({title, close, children, className='', dismissRef}:DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const dismiss = ()=>exitSurface(close,ref.current!)
+  useImperativeHandle(dismissRef,()=>dismiss)
   useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
@@ -117,9 +122,10 @@ export function Dialog({title, close, children, className=''}: OverlayProps & {t
     return () => dialog.close()
   }, [])
   return createPortal(<dialog className={className} aria-label={title} ref={ref}
-    onCancel={close} onClick={event => { if (event.target === ref.current) close() }}>
+    onCancel={event=>{event.preventDefault();dismiss()}}
+    onClick={event => { if (event.target === ref.current) dismiss() }}>
     <div className="dialog-body">
-      <header><h2>{title}</h2><button className="round" aria-label="关闭" onClick={close}><Icon name="close" size={18}/></button></header>
+      <header><h2>{title}</h2><button className="round" aria-label="关闭" onClick={dismiss}><Icon name="close" size={18}/></button></header>
       {children}
     </div>
   </dialog>, document.body)

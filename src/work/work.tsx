@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
@@ -81,10 +81,12 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
   const approval = kind==='approval' && item.fromCard ? item.approval : undefined
   const thread = threads.find(t=>t.id===threadId)
   const message = thread?.messages.find(m=>m.id===messageId)
+  const dismissRef = useRef<(()=>void)|null>(null)
   const close = ()=>work.open(undefined)
-  const submit = (value?:Resolution)=>work.resolve(item,value,note)
+  const dismiss = ()=>dismissRef.current?.()
+  const submit = (value?:Resolution)=>work.resolve(item,value,note,dismiss)
   const group = groups.find(g=>g.kind===kind)!
-  return <Dialog title={group.label+'详情'} className="work-detail" close={close}>
+  return <Dialog title={group.label+'详情'} className="work-detail" close={close} dismissRef={dismissRef}>
     <h3>{title}</h3>
     <div className="work-origin">
       {thread && !thread.archived && message ?
@@ -117,8 +119,8 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
         placeholder={kind==='approval' ? '补充审批意见' : '记录选择理由'}/>
     </label>}
     <footer>
-      {result && kind!=='task' ? <button className="primary" onClick={close}>关闭</button> : <>
-        <button onClick={close}>取消</button>
+      {result && kind!=='task' ? <button className="primary" onClick={dismiss}>关闭</button> : <>
+        <button onClick={dismiss}>取消</button>
         {kind==='task' && <button className="primary" onClick={()=>submit(result ? undefined : {kind:'complete'})}>
           {result?'恢复待办':'标为完成'}</button>}
         {kind==='approval' && <>

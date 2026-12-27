@@ -25,6 +25,7 @@ export type ApprovalRow = [title: string, result: string, time: string, detail: 
 
 export type ScheduledTask = {
   id:string
+  simulated?:boolean
   title:string
   interval:string
   status:'paused' | 'enabled' | 'removed'

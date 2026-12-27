@@ -113,7 +113,7 @@ function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {i
     {item.scope && <div className="work-scope">
       <b>分享范围</b>
       <p>{item.scope}</p>
-      <small>仅记录本次演示的审批结果，不会更改文件权限。</small>
+      {item.simulated && <small>仅记录本次演示的审批结果，不会更改文件权限。</small>}
     </div>}
     {item.choices && !result && <fieldset className="work-choices" inert={!!submitted}>
       <legend>选择方案</legend>

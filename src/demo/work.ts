@@ -13,7 +13,7 @@ const initialWork: WorkEntry[] = [
     request:'列出首次创建任务的关键步骤，给每一步留出记录用时和用户原话的位置。',
   },
   {
-    id:'share-notes', kind:'approval', title:'将《首屏体验走查.md》分享给项目组',
+    id:'share-notes', kind:'approval', simulated:true, title:'将《首屏体验走查.md》分享给项目组',
     author:'林清', threadId:'review', messageId:'walkthrough', due:'今天 17:00',
     request:'想在周五复测前，让项目组先读一下上轮走查的观察记录。',
     scope:'项目组内未加入 Room 的同事也将能查看文档。所有人仅可阅读，组外成员无法访问。',

@@ -72,7 +72,7 @@ export function demoAgent():AgentService {
       memory:'默认使用中文。周报按进展、风险和下一步计划整理。',
     },
     activities:[['今天',today],...history],approvals,
-    schedules:[{id:'monitor',title:'检查首屏复测记录单的更新',interval:'每个工作日上午 9:30',status:'paused',runs:[]}],
+    schedules:[{id:'monitor',simulated:true,title:'检查首屏复测记录单的更新',interval:'每个工作日上午 9:30',status:'paused',runs:[]}],
   })
   return {
     ...state,

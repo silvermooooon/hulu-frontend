@@ -6,6 +6,7 @@ export type Resolution = Answer | {kind:'complete'}
 
 export type WorkEntry = {
   id: string
+  simulated?: boolean
   kind: 'task' | 'approval' | 'decision'
   title: string
   author?: string

@@ -53,6 +53,7 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
   const [selected,select] = useState<string>()
   const [deleting,confirmDelete] = useState(false)
   const visible = schedules.filter(task=>task.status!=='removed')
+  const removedExample = schedules.find(task=>task.simulated && task.status==='removed')
   const current = visible.find(task=>task.id===selected)
   const enabled = current?.status==='enabled'
 
@@ -69,8 +70,8 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
       <button className="ap-all" onClick={()=>setAll(true)}>查看所有预定任务</button>
     </details>
     {all && <Dialog title="预定任务" className="sc-list" close={()=>setAll(false)}>
-      {!visible.length && <p>暂无预定任务{schedules.length>0 &&
-        <button onClick={()=>run(agent.schedule(schedules[0].id,'paused'))}>恢复示例</button>}</p>}
+      {!visible.length && <p>暂无预定任务{removedExample &&
+        <button onClick={()=>run(agent.schedule(removedExample.id,'paused'))}>恢复示例</button>}</p>}
       {(['enabled','paused'] as const).map(status=>{
         const rows = visible.filter(task=>task.status===status)
         return rows.length>0 && <div key={status}><h3>{status==='enabled'?'已启用':'已暂停'}</h3>{rows.map(row)}</div>
@@ -82,7 +83,7 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
       <div className="sc-controls">
         <button role="switch" aria-label="按计划运行" aria-checked={enabled}
           onClick={()=>run(agent.schedule(current.id,enabled?'paused':'enabled'))}>
-          <span>按计划运行<small>仅作演示，任务不会实际运行。</small></span>
+          <span>按计划运行{current.simulated && <small>仅作演示，任务不会实际运行。</small>}</span>
           <i/>
         </button>
         <button onClick={()=>{select(undefined);onPermissions()}}>权限<Icon name="chevronRight" size={15}/></button>
@@ -99,7 +100,7 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
       <button className="sc-delete" onClick={()=>confirmDelete(true)}>删除</button>
     </Dialog>}
     {deleting && current && <Dialog title="删除预定任务？" close={()=>confirmDelete(false)}>
-      <p>这会从本次演示中移除「{current.title}」。</p>
+      <p>{current.simulated?'这会从本次演示中移除':'这会移除预定任务'}「{current.title}」。</p>
       <footer>
         <button onClick={()=>confirmDelete(false)}>取消</button>
         <button className="primary destructive" onClick={()=>run(agent.schedule(current.id,'removed'),()=>{

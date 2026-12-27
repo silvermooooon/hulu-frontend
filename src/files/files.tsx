@@ -20,7 +20,7 @@ export function FileCard({ file, preview = false }: { file: ChatFile; preview?: 
       {isMarkdown(file)
         ? <span className="file-paper">MD</span>
         : <span className="file-type-icon">
-          <Icon name={file.blob?.type.startsWith('image/') ? 'file' : 'code'} size={16} />
+          <Icon name={type==='RTF' || file.blob?.type.startsWith('image/') ? 'file' : 'code'} size={16} />
         </span>}
       <div className="file-label"><strong>{fileTitle(file)}</strong><span>{type}</span></div>
     </div>

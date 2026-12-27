@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { motionAllowed } from '../motion/preference'
 import type { Message } from './model'
 
@@ -37,6 +37,22 @@ export function useMessageMotion(messages:Message[],away:boolean) {
       {transform:'scale(1)'},
     ],{duration:260,easing:'ease-out'})
   },[])
+}
+
+export function useReactionExit(reaction?:string) {
+  const [last,setLast] = useState(reaction)
+  const exit = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(()=>{
+    if (reaction===last) return
+    if (!exit.current || document.hidden || !motionAllowed()) return setLast(reaction)
+    const move = exit.current.animate([
+      {opacity:1,transform:'none'},
+      {opacity:0,transform:'translateY(-4px) scale(.55)'},
+    ],{duration:135,easing:'ease-out',fill:'forwards'})
+    move.onfinish = ()=>setLast(undefined)
+    return ()=>move.cancel()
+  },[reaction,last])
+  return {last,exit}
 }
 
 function revealChoiceReply(row:HTMLElement) {

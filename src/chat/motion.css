@@ -18,6 +18,10 @@
 }
 
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .row[data-reacted] { transition:padding-bottom var(--enter-time) var(--settle); }
+  .row[data-reacted=true] + .row, .row[data-joined=true] {
+    transition:padding-bottom var(--enter-time) var(--settle), margin-top var(--enter-time) var(--settle);
+  }
   .quote-slot { transition:grid-template-rows 160ms var(--settle); }
   .emoji-extra { transition:grid-template-rows var(--enter-time) var(--settle); }
   .emoji-extra[inert] { transition:grid-template-rows var(--fast-time) ease-in, visibility 0s var(--fast-time); }

@@ -1,5 +1,6 @@
 import { memo, useState, type ReactNode, type RefObject } from 'react'
 import { messageTitle, type Message, type Quote } from './model'
+import { useReactionExit } from './motion'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
 import { BrowserCard } from '../browser/card'
@@ -38,6 +39,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
   const {id,file,reaction,quote} = message
+  const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
   const sender = message.senderId ? speaker(directory,message.senderId,agentName) : undefined
   const author = sender?.name ?? (mine?'你':agentName)
@@ -78,6 +80,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
         {reaction && (mine
           ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
           : <button key={reaction} ref={badgeRef} className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
+        {!reaction && last && <span className="reaction-badge" ref={exit} aria-hidden="true" inert>{last}</span>}
         <div className="message-actions">
           {!mine && <button className="round" title="留下心情" aria-label="留下心情"
             onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}

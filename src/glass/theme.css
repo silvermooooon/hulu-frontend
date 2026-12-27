@@ -94,7 +94,10 @@
     .popover { border-radius: 20px; padding: 6px; }
     .popover button { border-radius: 14px; }
     .popover button:hover, .results button:hover { background: var(--accent-soft,#0071e314); }
-    dialog { border-radius: 28px; }
+    dialog[open] {
+      border-radius: 28px;
+      background-color: color-mix(in srgb, var(--paper) 88%, transparent);
+    }
     dialog::backdrop { background: light-dark(#0b234524,#0005); }
     .query input { background: transparent; caret-color: var(--accent); }
     .query { color: var(--ink); }

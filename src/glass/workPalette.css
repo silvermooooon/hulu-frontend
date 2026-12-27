@@ -46,7 +46,7 @@
     .composer { --glass-fill: linear-gradient(164deg,light-dark(#ffffffbd,#396158c9),light-dark(#f3fffb87,#143831cc)); }
     .input-line textarea::placeholder { color: var(--muted); }
     dialog.preferences { background: linear-gradient(145deg,light-dark(#ffffffde,#203934e8),light-dark(#f2faf8df,#102420ef)); }
-    .popover, dialog { background-color: light-dark(#f4fcf9b3,#122620db); }
+    .popover { background-color: light-dark(#f4fcf9b3,#122620db); }
     &[data-ripple=moving] {
       .rail, .thread-list { background-color: light-dark(#effdf7cf,#14352fed); }
       .top-fade, .composer { background-color: light-dark(#f3fdfad1,#142e29bb); }

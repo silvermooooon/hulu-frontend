@@ -44,7 +44,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
   const dock = useRef<HTMLDivElement>(null)
   const pinnedTop = useRef<number|null>(0)
   const [away,setAway] = useState(false)
-  const badgeRef = useMessageMotion(messages,away)
+  const {badgeRef,typingRef} = useMessageMotion(messages,away,busy)
   const actions = useMemo<MessageActions>(()=>({
     toast, remove, openDetail,
     reply(quote) {
@@ -140,7 +140,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
             {question && <small title={question}>{question}</small>}
           </div>
         })}
-        {busy && <div className="typing" role="status" aria-label="正在生成"><i/><i/><i/></div>}
+        {busy && <div className="typing" ref={typingRef} role="status" aria-label="正在生成"><i/><i/><i/></div>}
       </div>
     </div>
     <div className="chat-dock" ref={dock}>

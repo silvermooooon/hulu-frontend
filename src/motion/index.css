@@ -21,7 +21,7 @@
     transition: translate var(--move-time) var(--settle);
   }
   .messages, .workspace-page:not(.work-page) > .wp-content, .lib-content, .web-panel .web-body,
-  .room-body, .ap-content, .pref-body, .approval-description dl, .goal-detail,
+  .pref-body, .approval-description dl, .goal-detail,
   .work-group, .goals-view, .thread-items, .scrim, .hulu-login, .file-source {
     transition: opacity var(--enter-time) ease-out;
     @starting-style { opacity:0; }

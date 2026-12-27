@@ -56,14 +56,19 @@
     }
     .chat-dock > .approval-card { min-height: 154px; }
     .chat-dock > .composer-area { flex: none; }
-    .chat-dock::before {
+    /* At the latest message the stream already ends 24px above the input. */
+    .chat-dock:has(.latest)::before {
       content: "";
       position: absolute;
       inset: -24px 0 auto;
+      width: min(100%,848px);
+      margin-inline: auto;
       height: 96px;
       background: light-dark(#edf6ff44,#07142e63);
       backdrop-filter: var(--glass-backdrop,blur(9px));
-      mask-image: linear-gradient(transparent, black 24px, black 54px, transparent);
+      mask-image: linear-gradient(transparent, black 24px, black 54px, transparent),
+        linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+      mask-composite: intersect;
     }
     .composer-area { position: relative; margin-bottom: 18px; pointer-events: auto; }
     .latest { pointer-events: auto; }

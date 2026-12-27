@@ -1,11 +1,9 @@
 @media screen {
   [data-theme=glass] {
     .chat {
-      --read-start: 128px;
       --through-glass: #0003;
       background: light-dark(#ffffff30,#02081621);
     }
-    .chat:is(.room-chat,:has(> .chat-dock > .approval-card)) { --read-start: 143px; }
     .top-fade {
       height: var(--read-start);
       backdrop-filter: var(--glass-backdrop,blur(12px));
@@ -14,9 +12,9 @@
     }
 
     .messages {
-      --read-end: calc(var(--dock-height,80px) + 24px);
+      /* The glass dock overlays the stream instead of reserving layout space. */
+      --read-end: calc(var(--dock-height,80px) + var(--read-gap));
       --dock-top: calc(100% - var(--dock-height,80px));
-      scroll-padding-block: var(--read-start) var(--read-end);
       /* Keep a hint of colour beneath the blur, but fade glyphs before the controls. */
       --stream-mask: linear-gradient(
         transparent, var(--through-glass) calc(var(--read-start) - 28px), black var(--read-start),
@@ -30,7 +28,6 @@
         ellipse 96px 23px at 50% calc(var(--read-start) + 15px), transparent 76%, black);
       mask-composite: intersect;
     }
-    .messages .stream { padding-block: var(--read-start) var(--read-end); }
     @media (min-width:731px) and (hover:hover) and (pointer:fine) {
       /* Keep at most 12 recent items ready so a fast page scroll exposes fewer unpainted tiles. */
       .messages { will-change: scroll-position; }
@@ -42,36 +39,11 @@
     }
     .stream .divider { font-weight: 500; }
     .chat-dock {
-      display: flow-root;
       position: absolute;
       inset: auto 0 0;
       z-index: 2;
       pointer-events: none;
     }
-    /* Reserve a full message and its 24px gap above the approval controls. */
-    .chat-dock:has(> .approval-card) {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      max-height: max(274px, 100% - var(--read-start) - 66px - 24px);
-      @media (max-height: 750px) {
-        .approval-card { padding-block: 8px; gap: 8px; }
-        .draft-quote { margin-block: 0; }
-        .draft-quote div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .draft-quote span { display: inline; margin-inline-start: 6px; }
-        .composer:has(.quote-slot:not([inert])) { --quote-height: 32px; }
-        .input-line textarea {
-          /* On a 568px phone leave two lines for typing, or one beside a quoted reply. */
-          max-height: clamp(1lh, 100dvh - 524px - var(--quote-height, 0px), 24dvh);
-          overflow-y: auto;
-          @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-            transition: max-height 160ms var(--settle);
-          }
-        }
-      }
-    }
-    .chat-dock > .approval-card { min-height: 154px; }
-    .chat-dock > .composer-area { flex: none; }
     /* At the latest message the stream already ends 24px above the input. */
     .chat-dock:has(.latest)::before {
       content: "";
@@ -86,13 +58,11 @@
         linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
       mask-composite: intersect;
     }
-    .composer-area { position: relative; margin-bottom: 18px; pointer-events: auto; }
-    .latest { pointer-events: auto; }
+    .composer-area, .latest { pointer-events: auto; }
     .composer {
       --glass-fill: linear-gradient(164deg,light-dark(#ffffffad,#405773bd),light-dark(#f6fbff64,#162a46bd) 60%,light-dark(#ffffffa8,#233e63c9));
       --glass-blur: blur(5px) saturate(158%);
       border-radius: 30px;
-      padding: 10px;
       caret-color: var(--accent);
     }
     .composer:focus-within { box-shadow: var(--rim), 0 3px 20px #244d811c; }
@@ -100,15 +70,11 @@
       --glass-blur: blur(8px) saturate(145%);
       box-shadow: var(--rim), 0 5px 20px #244d811c;
     }
-    .input-line { gap: 11px; }
-    .input-line textarea { margin: 8px 0; }
     .input-line textarea::placeholder { color: light-dark(#596a7e,#c4d1e2); }
-    .input-line button.round { width: 38px; height: 38px; }
     .input-line button:first-of-type { background: var(--soft-fill); }
     .input-line button:first-of-type:hover { background: var(--hover,#4c64832e); }
     .input-line button:not(.primary) svg { width: 21px; height: 21px; stroke-width: 2; }
     .draft-quote, .quote-link { border-color: var(--accent); }
-    .draft-quote { margin: 6px 7px 10px; }
     .quote-link { background: light-dark(#ffffffbd,#192840df); border-radius: 4px 13px 13px 4px; color: var(--ink); }
     .draft-attachment { background: light-dark(#fff9,#11223cb5); }
     .draft-attachment > svg, .new-thread > svg { color: var(--accent); }
@@ -133,11 +99,5 @@
     .file-label strong { font-weight: 600; }
     .file-bubble:hover { box-shadow: 0 2px 11px #25477522, 0 0 0 1px #0071e333; }
     .file-type-icon { background: light-dark(#d8e8ff,#1a2b40); color: var(--accent); }
-    @container chat (max-width: 490px) {
-      .composer-area { width: calc(100% - 22px); margin-bottom: 10px; }
-      .composer { padding: 7px; }
-      .input-line { gap: 8px; }
-      .input-line textarea { font-size: 16px; }
-    }
   }
 }

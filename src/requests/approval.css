@@ -89,8 +89,7 @@
   backdrop-filter:var(--glass-blur);
 }
 @container chat (max-width:490px) {
-  [data-theme=glass] .approval-card { width:calc(100% - 22px); }
-  .approval-card { padding:12px; gap:10px; }
+  .approval-card { width:calc(100% - 22px); padding:12px; gap:10px; }
   .approval-card footer button { height:38px; }
 }
 @container chat (max-width:370px) {

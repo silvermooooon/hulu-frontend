@@ -1,4 +1,13 @@
-.chat { height:100%; position:relative; display:flex; flex-direction:column; container: chat / inline-size; }
+.chat {
+  --read-start:128px;
+  --read-gap:24px;
+  height:100%;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  container:chat / inline-size;
+}
+.chat:is(.room-chat,:has(> .chat-dock > .approval-card)) { --read-start:143px; }
 .top-fade {
   position:absolute;
   inset:0 0 auto;
@@ -8,6 +17,8 @@
   z-index:2;
 }
 .messages {
+  --read-end:var(--read-gap);
+  scroll-padding-block:var(--read-start) var(--read-end);
   flex:1;
   min-height:0;
   overflow:auto;
@@ -20,7 +31,7 @@
 .stream {
   width:min(768px,100%);
   margin:auto;
-  padding:117px 30px 32px 18px;
+  padding:var(--read-start) 30px var(--read-end) 18px;
 }
 .stream:is([data-requests=true],[data-web=true]) {
   display:flex;
@@ -120,7 +131,7 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
   .message-actions { opacity:1; pointer-events:auto; }
 }
 @container chat (max-width: 690px) {
-  .stream { padding:112px 28px 22px 16px; }
+  .stream { padding-inline:16px 28px; }
   .message { max-width:89.5%; }
   .user .message { max-width:81.6%; }
   .message-actions { flex-direction:column; top:calc(50% - 40px); padding:1px 6px; }
@@ -174,15 +185,40 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .typing i:nth-child(2) { animation-delay:.15s; }
 .typing i:nth-child(3) { animation-delay:.3s; }
 @keyframes dot { 0%,60%,100% { opacity:.45; } 30% { opacity:1; transform:translateY(-3px); } }
-.chat-dock { position:relative; }
-.composer-area { width:min(768px,100% - 32px); margin:0 auto 16px; }
+.chat-dock { position:relative; display:flow-root; }
+/* Reserve a full message and its 24px gap above the approval controls. */
+.chat-dock:has(> .approval-card) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: max(274px, 100% - var(--read-start) - 66px - var(--read-gap));
+  @media (max-height: 750px) {
+    .approval-card { padding-block: 8px; gap: 8px; }
+    .draft-quote { margin-block: 0; }
+    .draft-quote div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .draft-quote span { display: inline; margin-inline-start: 6px; }
+    .composer:has(.quote-slot:not([inert])) { --quote-height: 32px; }
+    .input-line textarea {
+      /* On a 568px phone leave two lines for typing, or one beside a quoted reply. */
+      max-height: clamp(1lh, 100dvh - 524px - var(--quote-height, 0px), 24dvh);
+      overflow-y: auto;
+      @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+        transition: max-height 160ms var(--settle);
+      }
+    }
+  }
+}
+.chat-dock > .approval-card { min-height: 154px; }
+.chat-dock > .composer-area { flex: none; }
+.composer-area { position:relative; width:min(768px,100% - 32px); margin:0 auto 18px; }
 .composer {
   background:var(--surface,white);
   box-shadow:var(--shadow);
   border-radius:29px;
-  padding:13px;
+  padding:10px;
 }
-.input-line { display:flex; align-items:flex-end; gap:8px; }
+.input-line { display:flex; align-items:flex-end; gap:11px; }
+.input-line button.round { width:38px; height:38px; }
 .input-line textarea {
   flex:1;
   min-width:0;
@@ -191,7 +227,7 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
   font-size:15px;
   line-height:22px;
   padding:0;
-  margin:5px 0;
+  margin:8px 0;
   min-height:22px;
   max-height:min(24dvh,180px);
   resize:none;
@@ -203,7 +239,7 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .quote-slot { display:grid; grid-template-rows:1fr; }
 .quote-slot[inert] { grid-template-rows:0fr; visibility:hidden; }
 .quote-slot > div { overflow:hidden; }
-.draft-quote { display:flex; margin:4px 6px 12px; padding-left:12px; border-left:3px solid light-dark(#d8d8d8,#818796); align-items:center; gap:10px; }
+.draft-quote { display:flex; margin:6px 7px 10px; padding-left:12px; border-left:3px solid light-dark(#d8d8d8,#818796); align-items:center; gap:10px; }
 .draft-quote div { flex:1; min-width:0; font-size:13px; font-weight:550; }
 .draft-quote span { margin-top:4px; min-height:1lh; font-weight:400; color:var(--muted); }
 .draft-files { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; }
@@ -221,8 +257,10 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 @container chat (max-width:800px) {
   button.latest { right:4px; top:-28px; width:24px; height:24px; }
 }
-@media (max-height: 780px) {
-  .composer-area { margin-bottom:10px; }
-  .stream { padding-bottom:22px; }
+@container chat (max-width:490px) {
+  .composer-area { width:calc(100% - 22px); margin-bottom:10px; }
+  .composer { padding:7px; }
+  .input-line { gap:8px; }
+  .input-line textarea { font-size:16px; }
 }
 @media (prefers-reduced-motion: reduce) { .typing i { animation:none; } }

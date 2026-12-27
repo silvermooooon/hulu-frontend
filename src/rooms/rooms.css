@@ -67,7 +67,6 @@
 .room-pending small { color:var(--muted); font-size:12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .room-pending > :not(small) { flex:none; }
 .room-pending button.round { background:var(--room-control); box-shadow:var(--room-rim); color:var(--ink); }
-.room-chat .composer-area { position:relative; }
 .room-target {
   overflow:hidden;
   white-space:nowrap;
@@ -121,7 +120,6 @@
 }
 @container chat (max-width:345px) {
   .room-chat .room-stack .room-face:nth-child(n+2) { display:none; }
-  .room-chat .input-line { gap:4px; }
 }
 @media (max-width:730px) {
   .app .agent-wrap:has(.room-panel) { background:var(--paper); }
@@ -129,5 +127,4 @@
 @media (max-height:780px), (max-width:540px) {
   .room-chat .row + .row:not([data-joined=true]) { margin-top:10px; }
   .room-chat .room-author { margin-bottom:3px; }
-  .room-chat .stream { padding-bottom:14px; }
 }

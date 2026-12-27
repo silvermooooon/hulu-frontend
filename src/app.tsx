@@ -41,7 +41,7 @@ export function App({logout}:{logout:()=>void}) {
   const [expanded,setExpanded] = useState(false)
   const [chatSize,setChatSize] = useState<number>()
   const [deleting,setDeleting] = useState('')
-  const [notice,setNotice] = useState('')
+  const [notice,setNotice] = useState<{text:string; placement?:'work'}>()
   const timer = useRef<number>(undefined)
   const composer = useRef<HTMLTextAreaElement>(null)
   const workMode = current.room?'team':'personal'
@@ -63,10 +63,10 @@ export function App({logout}:{logout:()=>void}) {
 
   useEffect(()=>()=>window.clearTimeout(timer.current),[])
 
-  const toast = useCallback((text:string)=>{
+  const toast = useCallback((text:string,placement?:'work')=>{
     window.clearTimeout(timer.current)
-    setNotice(text)
-    timer.current=window.setTimeout(()=>setNotice(''),2000)
+    setNotice({text,placement})
+    timer.current=window.setTimeout(()=>setNotice(undefined),2000)
   },[])
 
   const closeDetail = useCallback((animate=false)=>{
@@ -224,7 +224,7 @@ export function App({logout}:{logout:()=>void}) {
     </div>
     {modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
       create={room=>run(chats.create(room),id=>visit(id,undefined,paired))}/>}
-    <WorkDialog work={work} visit={visit} threads={threads} toast={toast}/>
+    <WorkDialog work={work} visit={visit} threads={threads} toast={text=>toast(text,'work')}/>
     {modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||modal==='permissions') && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
@@ -241,6 +241,6 @@ export function App({logout}:{logout:()=>void}) {
         }}>删除</button>
       </footer>
     </Dialog>}
-    {notice && <div className="toast" role="status">{notice}</div>}
+    {notice && <div className="toast" role="status" data-placement={notice.placement}>{notice.text}</div>}
   </div>
 }

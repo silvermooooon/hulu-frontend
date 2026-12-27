@@ -3,6 +3,26 @@
   --work-hover: var(--soft-fill, #f6f7f8);
 }
 .work-page .wp-content > h1 { margin-bottom: 12px; }
+.toast[data-placement=work] {
+  top: 140px;
+  width: max-content;
+  max-width: min(360px, 100% - var(--rail) - 32px);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.app[data-paired=false] .page-wrap:not([hidden]):has(> .work-page) ~ .toast[data-placement=work] {
+  inset: auto auto 16px calc((100% + var(--rail)) / 2);
+  @media (max-width: 540px) { bottom: 66px; }
+  @media (min-width: 1000px) { inset: 20px 24px auto auto; transform: none; }
+}
+@media (min-width: 771px) {
+  .app[data-paired=true] .page-wrap:has(> .work-page) ~ .toast[data-placement=work] {
+    inset: auto 16px 16px auto;
+    transform: none;
+    /* The adjacent chat can be resized to 60% of the viewport. */
+    max-width: min(360px, 40% - var(--rail) - 32px);
+  }
+}
 .work-tabs {
   display: flex;
   gap: 30px;

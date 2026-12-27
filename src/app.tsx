@@ -183,7 +183,7 @@ export function App({logout}:{logout:()=>void}) {
       </SlidingPane>
       {split && <>
         <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
-        <div className="file-wrap">
+        <div className="file-wrap" key={current.id}>
           {browser && <BrowserPanel key={opened} session={browser} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
             close={closeDetail} toast={toast}/>}
           {file && <FileView key={opened} file={file} close={closeDetail} toast={toast}

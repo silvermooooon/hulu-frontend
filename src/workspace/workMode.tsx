@@ -53,7 +53,7 @@ export function WorkModeSwitch({mode,unread,select}:{
       const active = key===mode
       return <TransitionButton key={key} aria-pressed={active} data-mode={key}
         aria-description={team && unread?'有未读 Room 消息':undefined}
-        transition={!active} onClick={()=>select(key)}>
+        transition={!active} replaceContent onClick={()=>select(key)}>
         <Icon name={active?'check':team?'room':'person'} size={18}/>
         {modeNames[key]}
         {team && unread && <i className="mode-unread" aria-hidden="true"/>}

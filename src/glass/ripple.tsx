@@ -7,6 +7,7 @@ import './ripple.css'
 
 const duration = 1200
 const settleAt = .84
+const replaceAt = .16
 
 export function RippleLayer({children}:{children:ReactNode}) {
   const active = useRef<ViewTransition | null>(null)
@@ -17,7 +18,7 @@ export function RippleLayer({children}:{children:ReactNode}) {
 
   useLayoutEffect(()=>()=>active.current?.skipTransition(),[])
 
-  const play:PlayTransition = (origin,commit)=>{
+  const play:PlayTransition = (origin,commit,replaceContent)=>{
     active.current?.skipTransition()
     if (!document.startViewTransition || !motionAllowed()) {
       commit()
@@ -30,6 +31,8 @@ export function RippleLayer({children}:{children:ReactNode}) {
     const root = document.documentElement
     water.paint(0)
     root.dataset.ripple = 'preparing'
+    if (replaceContent) root.dataset.rippleContent = 'old'
+    else delete root.dataset.rippleContent
     const transition = document.startViewTransition(()=>{
       root.dataset.ripple = 'moving'
       flushSync(commit)
@@ -40,6 +43,7 @@ export function RippleLayer({children}:{children:ReactNode}) {
       if (active.current!==transition) return
       active.current = null
       delete root.dataset.ripple
+      delete root.dataset.rippleContent
     })
   }
 
@@ -63,6 +67,7 @@ export function RippleLayer({children}:{children:ReactNode}) {
 function animateRipple(transition:ViewTransition,water:ReturnType<typeof prepareWater>) {
   const root = document.documentElement
   let animation:Animation
+  let content:Animation | undefined
   let frame = 0
   let previous = 0
 
@@ -72,6 +77,11 @@ function animateRipple(transition:ViewTransition,water:ReturnType<typeof prepare
     animation = root.animate({opacity:[1,1]},{
       duration,fill:'both',pseudoElement:'::view-transition-new(root)',
     })
+    if (root.dataset.rippleContent) {
+      content = root.animate({opacity:[1,.68,1]},{
+        duration:duration*replaceAt*2,pseudoElement:'::view-transition-group(ripple-content)',
+      })
+    }
     update()
   }).catch(()=>transition.skipTransition())
 
@@ -79,12 +89,16 @@ function animateRipple(transition:ViewTransition,water:ReturnType<typeof prepare
     root.removeEventListener('click',interrupt)
     cancelAnimationFrame(frame)
     animation?.cancel()
+    content?.cancel()
   })
 
   function update() {
     if (root.dataset.reduceMotion==='true') return transition.skipTransition()
+    // A native dialog lives outside the captured foreground and must appear above it.
+    if (content && document.activeElement?.closest('dialog[open]')) return transition.skipTransition()
     const progress = animation.effect!.getComputedTiming().progress ?? 1
     if (progress!==previous) water.paint(progress)
+    if (previous<replaceAt && progress>=replaceAt && content) root.dataset.rippleContent = 'new'
     if (previous<settleAt && progress>=settleAt) root.dataset.ripple = 'settling'
     previous = progress
     if (progress<1) frame = requestAnimationFrame(update)
@@ -94,7 +108,7 @@ function animateRipple(transition:ViewTransition,water:ReturnType<typeof prepare
   function interrupt(event:MouseEvent) {
     if (event.target!==root || !event.detail) return
     // Sample before skipping. The same point may still show the previous workspace.
-    const revealed = water.revealed(event.clientX,event.clientY)
+    const revealed = content ? root.dataset.rippleContent==='new' : water.revealed(event.clientX,event.clientY)
     transition.skipTransition()
     transition.finished.then(()=>{
       const hit = document.elementFromPoint(event.clientX,event.clientY)

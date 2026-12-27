@@ -98,7 +98,8 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 | 入口、图标、文案 | [controls.tsx](src/glass/controls.tsx) 定义侧栏开关和设置选项。两处共用 [TransitionButton](src/glass/transitionButton.tsx)，它处理触点、键盘中心和无动效时的直接提交。 |
 | 工作模式 | [workMode.tsx](src/workspace/workMode.tsx) 记住各模式最近的会话、分栏与面板种类。当前会话有 `room` 就进入团队协作。搜索与事项共用完整数据。模式按钮复用换肤的 `TransitionButton`。[workPalette.css](src/glass/workPalette.css) 只覆盖团队配色。 |
 | 头像与工作模式菜单 | [workHeader.tsx](src/workspace/workHeader.tsx) 负责居中的头像、二级菜单和独立的 Room 入口。它与消息视图并列，切换当前对话时不跟随消息列表重建。个人资料来自当前会话服务的 `agent.profile`，参与状态由 `directory.selfId` 对应的 `room.members[].agent` 决定。切换时不修改成员。Agent 面板与 Room 详情共用一处侧栏，选择由 App 管理。 |
-| 日常交互 | [motion](src/motion) 集中控制面板、弹窗、选中标记和时长。[聊天动效](src/chat/motion.ts) 只观察已提交的消息快照。不要在服务端协议或模拟数据里添加播放标记。参数和测量见 [MOTION.md](MOTION.md)。 |
+| 日常交互 | [motion](src/motion) 集中控制面板、弹窗、选中标记和时长。[聊天动效](src/chat/motion.ts) 依据消息快照、生成状态和当前视图尺寸决定如何呈现，无需给服务端协议或模拟数据添加播放标记。参数和测量见 [MOTION.md](MOTION.md)。 |
+| 回复高度 | 生成提示卸载时，UI 只在本次视图更新保留其占位高度。停止生成和消息分步到达都可正常处理。若同一次更新移除三点并追加一条 Agent 气泡（含询问卡），聊天贴底时会按高度差展开。独立的时间分隔行直接出现。无需合并服务事件来触发动效。 |
 | 桌面分栏 | [SlidingPane](src/motion/pane.tsx) 只处理布局位置。文件、浏览器分栏以会话 ID 隔离组件状态。服务端的消息 ID 只需在该会话内唯一，预览和保存时同时携带会话 ID。 |
 | 聊天留白与菜单 | [conversation.css](src/glass/conversation.css) 使用聊天区实测的 `--dock-height`。审批描述、草稿和引用只影响布局。[Popover](src/ui.tsx) 通过可选的 `bottomBoundary` 避让输入区。接口无需提供屏幕坐标或控件尺寸。 |
 | 减少动态效果 | [preference.ts](src/motion/preference.ts) 提供系统偏好及原生动画判断。手动选择由外观层持有，系统偏好优先。保存偏好时只保存用户的手动选择。 |

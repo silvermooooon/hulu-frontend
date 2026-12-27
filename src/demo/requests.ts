@@ -54,6 +54,7 @@ function prompt(kind:ChatRequest['kind'], time:string):Message {
       provider:'Gmail',icon:'gmail',simulated:true,action,
       description:'只记录审批结果，不会发送邮件。',
       receipts:{allow:'已模拟批准，邮件未发送。',deny:'已拒绝，邮件未发送。'},
+      detailsLabel:'技术详情',
       details:[
         ...preview,
         {label:'主机',value:'gmail'},

@@ -2,8 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
-import { ApprovalDescription } from '../requests/approval'
-import { approvalAction } from '../requests/model'
+import { ApprovalActions, ApprovalDescription } from '../requests/approval'
 import { resultLabel, type Resolution, type WorkItem } from './model'
 import type { Work } from './useWork'
 import './work.css'
@@ -135,10 +134,7 @@ function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {i
         <button onClick={dismiss}>取消</button>
         {kind==='task' && <button className="primary" onClick={()=>submit(result ? undefined : {kind:'complete'})}>
           {result?'恢复待办':'标为完成'}</button>}
-        {kind==='approval' && <>
-          <button className="work-reject" onClick={()=>submit({kind:'deny'})}>{item.fromCard?'拒绝':'驳回'}</button>
-          <button className="primary" onClick={()=>submit({kind:'allow'})}>{approval?approvalAction(approval):'通过'}</button>
-        </>}
+        {kind==='approval' && <ApprovalActions approval={approval} resolve={kind=>submit({kind})}/>}
         {kind==='decision' && <button className="primary" disabled={!choice}
           onClick={()=>submit({kind:'choice',choiceId:choice})}>确认决策</button>}
       </>}

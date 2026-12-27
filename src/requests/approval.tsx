@@ -14,7 +14,7 @@ export function ApprovalDescription({approval, description=approval.description}
   approval:ApprovalInfo; description?:string
 }) {
   const [expanded, setExpanded] = useState(false)
-  const toggle = expanded ? '隐藏详情' : '查看详情'
+  const detailsLabel = approval.detailsLabel ?? '更多详情'
   const preview = approval.details.filter(field=>field.preview)
   const details = approval.details.filter(field=>!field.preview)
   function fields(rows:ApprovalInfo['details']) {
@@ -23,15 +23,22 @@ export function ApprovalDescription({approval, description=approval.description}
     </Fragment>)}</dl>
   }
   return <div className="approval-description">
-    {details.length ? <button aria-expanded={expanded} aria-label={description+' '+toggle} title={toggle}
+    {details.length ? <button aria-expanded={expanded} title={(expanded?'收起':'查看')+detailsLabel}
       onClick={()=>setExpanded(!expanded)}>
-      {description}<Icon name="chevronDown" size={14}/>
+      {description}<span>{detailsLabel}<Icon name="chevronDown" size={14}/></span>
     </button> : <div className="approval-notice">{description}</div>}
     {!!preview.length && fields(preview)}
     {!!details.length && <div className="approval-extra" inert={!expanded}>
       <div>{fields(details)}</div>
     </div>}
   </div>
+}
+
+export function ApprovalActions({approval,resolve}:{approval?:ApprovalInfo; resolve:ApprovalProps['resolve']}) {
+  return <>
+    <button className="approval-reject" onClick={()=>resolve('deny')}>{approval?'拒绝':'驳回'}</button>
+    <button className="primary" onClick={()=>resolve('allow')}>{approval?approvalAction(approval):'通过'}</button>
+  </>
 }
 
 export function ApprovalCard({agentName, source, card, resolve}: ApprovalProps) {
@@ -49,9 +56,6 @@ export function ApprovalCard({agentName, source, card, resolve}: ApprovalProps) 
       {approval.simulated ? card.title : `允许${agentName}稍后在此任务中${approval.action}？`}
     </header>
     <ApprovalDescription approval={approval} description={description}/>
-    <footer>
-      <button className="primary" onClick={()=>resolve('allow')}>{approvalAction(approval)}</button>
-      <button onClick={()=>resolve('deny')}>拒绝</button>
-    </footer>
+    <footer><ApprovalActions approval={approval} resolve={resolve}/></footer>
   </section>
 }

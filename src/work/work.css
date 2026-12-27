@@ -134,7 +134,7 @@
 .work-open > svg { grid-area: 1 / 4 / 3; justify-self: end; }
 .work-clear { padding: 8px 2px; margin: 0; }
 .work-result { color: var(--success,#086855); font-size: 13px; font-weight: 550; }
-.work-result[data-rejected=true], .work-reject { color: light-dark(#bb3638,var(--danger)); }
+.work-result[data-rejected=true] { color: light-dark(#bb3638,var(--danger)); }
 
 dialog.work-detail { width: min(470px, 100% - 28px); max-height: 90dvh; overflow-wrap: anywhere; }
 .work-detail header { margin-bottom: 16px; }
@@ -193,8 +193,6 @@ dialog.work-detail { width: min(470px, 100% - 28px); max-height: 90dvh; overflow
 .work-note textarea:focus { outline: 2px solid var(--work-accent); outline-offset: -1px; }
 .work-detail footer { margin-top: 20px; gap: 12px; }
 .work-detail footer button { min-height: 38px; min-width: 58px; }
-.work-reject { padding: 8px 16px; border-radius: 22px; background: light-dark(#cc26260e,#ff6a7218); }
-.work-reject:hover { background: light-dark(#cc26261a,#ff6a7230); }
 
 @media (max-width: 540px) {
   .work-page .wp-content { padding: 26px 0 36px; }

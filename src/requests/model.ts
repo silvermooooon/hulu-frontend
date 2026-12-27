@@ -6,6 +6,7 @@ export type ApprovalInfo = {
   receipts?: Record<'allow'|'deny',string>
   action: string
   description: string
+  detailsLabel?: string
   details: {label:string; value:string; preview?:boolean}[]
 }
 

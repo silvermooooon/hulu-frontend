@@ -47,7 +47,13 @@
 }
 .approval-description button:focus-visible { outline-offset:-3px; }
 .approval-description button:hover { color:var(--ink); }
-.approval-description svg { margin-top:2px; }
+.approval-description button span {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  flex:none;
+  max-width:45%;
+}
 .approval-description [aria-expanded=true] svg { transform:rotate(180deg); }
 .approval-description dl {
   display:grid;
@@ -63,24 +69,30 @@
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .approval-extra { transition:grid-template-rows var(--enter-time) var(--settle); }
 }
-.approval-card footer { display:flex; gap:8px; }
+.approval-reject {
+  padding:8px 16px;
+  border-radius:22px;
+  color:light-dark(#bb3638,var(--danger));
+  background:light-dark(#cc26260e,#ff6a7218);
+}
+.approval-reject:hover { background:light-dark(#cc26261a,#ff6a7230); }
+.approval-card footer { display:flex; justify-content:flex-end; gap:8px; }
 .approval-card footer button {
   width:100px;
   height:32px;
   border-radius:18px;
   padding:0;
-  background:var(--soft-fill,#f0f0f0);
   font-weight:500;
 }
-.approval-card footer .primary { background:#2b61c7; color:white; }
-.approval-card footer button:hover { filter:brightness(.94); }
 [data-theme=glass] .approval-card {
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
 }
-[data-theme=glass] .approval-card footer button:not(.primary) { background:var(--soft-fill); }
 @container chat (max-width:490px) {
   [data-theme=glass] .approval-card { width:calc(100% - 22px); }
   .approval-card { padding:12px; gap:10px; }
   .approval-card footer button { height:38px; }
+}
+@container chat (max-width:370px) {
+  .approval-description button { min-height:44px; padding-block:4px; align-items:center; text-wrap:balance; }
 }

@@ -52,7 +52,7 @@
   }
 
   :is(.ap-group, .ap-approval, .sc-history) > summary > svg,
-  .approval-description button > svg, .wp-content summary svg:last-child,
+  .approval-description button svg, .wp-content summary svg:last-child,
   .pref-row[role=switch] i::before, .sc-controls i::before {
     transition: transform var(--enter-time) var(--settle);
   }
@@ -63,12 +63,12 @@
     transition: background-color var(--fast-time), opacity var(--fast-time);
   }
 
-  :is(.primary,.web-take,.web-stop,.approval-card footer button,.ask-card button,.file-bubble,
+  :is(.primary,.web-take,.web-stop,.approval-reject,.ask-card button,.file-bubble,
     .emoji-list button,.pref-poses button,.work-mark span,.goal-mark span,.lib-open,.wp-add,.ap-close),
   [data-theme=classic] :is(.round,.rail button,.agent-trigger,.thread-search,.list-trigger,.file-toolbar button) {
     transition: scale var(--move-time) var(--move-ease), background-color var(--fast-time), opacity var(--fast-time);
   }
-  :root:not([data-reduce-motion=true]) :is(.primary,.web-take,.web-stop,.approval-card footer button,.ask-card button,
+  :root:not([data-reduce-motion=true]) :is(.primary,.web-take,.web-stop,.approval-reject,.ask-card button,
     .file-bubble,.emoji-list button,.pref-poses button,.lib-open,.wp-add,.ap-close,.round,.thread-search,.list-trigger,
     .rail button,.file-toolbar button):enabled:active {
     scale: .96;

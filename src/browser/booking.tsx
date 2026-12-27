@@ -9,7 +9,7 @@ const rooms = [
   {name:'云杉', floor:'A 座 12 层', seats:8, equipment:'无线投屏 · 白板', tone:'#829fb9'},
   {name:'银杏', floor:'B 座 3 层', seats:12, equipment:'视频会议 · 投影仪', tone:'#d2a26b'},
   {name:'青松', floor:'B 座 5 层', seats:4, equipment:'无线投屏', tone:'#99a57a'},
-]
+] as const
 const occupied = [
   ['银杏', '云杉', '白桦', '青松'],
   ['云杉', '青松', '银杏', '白桦'],
@@ -66,7 +66,7 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
         const selected = room.name===value.room
         return <button key={room.name} className="booking-room" aria-pressed={selected}
           onClick={()=>change({...value,room:room.name})}>
-          <RoomArt tone={room.tone}/>
+          <RoomArt tone={room.tone} seats={room.seats}/>
           <span className="booking-info">
             <strong>{room.name}</strong>
             <span>{room.floor}　·　{room.seats} 人</span>
@@ -83,24 +83,61 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
   </section>
 }
 
-function RoomArt({tone}:{tone:string}) {
+const tables = {
+  4:  {width:34, height:34, radius:17, ends:true},
+  6:  {width:52, height:30, radius:15, ends:true},
+  8:  {width:68, height:32, radius:7, ends:false},
+  12: {width:74, height:28, radius:3, ends:true},
+}
+
+const chair = <g>
+  <rect x="-6" y="-5" width="12" height="12" rx="4" fill="#344949" opacity=".22"/>
+  <rect x="-6" y="-6" width="12" height="11" rx="4" fill="currentColor" stroke="#344949" strokeWidth=".8"/>
+  <path d="M-5-2Q-5-5 0-5T5-2" stroke="#344949" strokeWidth="2.4" strokeLinecap="round" fill="none"/>
+</g>
+
+function RoomArt({tone,seats}:{tone:string; seats:keyof typeof tables}) {
+  const {width,height,radius,ends} = tables[seats]
+  const perSide = (seats - (ends ? 2 : 0))/2
+  const top = {x:-width/2, y:-height/2, width, height, rx:radius}
+  const rug = width + (ends ? 32 : 18)
   return <svg className="booking-art" viewBox="0 0 120 80" aria-hidden="true" color={tone}>
     <path fill="#f6f5ef" d="M0 0h120v80H0z"/>
     <path fill="currentColor" opacity=".22" d="M0 0h120v80H0z"/>
-    <path fill="currentColor" opacity=".45" d="M0 0h43v54L0 80Z"/>
-    <path fill="#fff" opacity=".5" d="M0 80 43 54h77v26Z"/>
-    <path fill="#f8ffff" d="M10 0h5v61l-5 3zM17 0h12v54l-12 6zM31 0h7v49l-7 4z"/>
-    <rect x="53" y="12" width="43" height="27" rx="2" fill="#33434b"/>
-    <path fill="currentColor" d="M55 33q10-14 19-5t20-9v18H55Z"/>
-    <path fill="white" opacity=".6" d="M55 36Q74 23 94 31v6H55Z"/>
-    <circle cx="84" cy="20" r="3" fill="#fff6d2"/>
-    <path fill="#43856e" d="M107 46q-15-11-7-14l6 6q-4-19 3-17 6 2 0 16 10-13 10-4t-12 13"/>
-    <path fill="white" d="M100 42h14l-2 14h-10Z"/>
-    <path stroke="#37494a" strokeWidth="2.5" d="m43 53-3 16m48-16 4 17"/>
-    <path fill="currentColor" d="M46 51V40q0-4 4-4h10q4 0 4 4v11Zm26 0V40q0-4 4-4h10q4 0 4 4v11Z"/>
-    <path fill="#b89776" d="M24 52h81v4l-4 2H28l-4-2Z"/>
-    <path fill="#f2ce9f" d="M25 51 45 44h40l19 7q4 4-4 4H29q-8 0-4-4"/>
-    <path stroke="#344949" strokeWidth="3" d="M42 70v10m45-10v10"/>
-    <path fill="currentColor" d="m31 68-2-10q0-4 5-4h14q5 0 5 4v10q0 5-4 5H36q-4 0-5-5Zm45 0V58q0-4 5-4h14q5 0 5 4l-2 10q-1 5-5 5H80q-4 0-4-5Z"/>
+    <path stroke="#344949" opacity=".08" d="M0 16h120M0 32h120M0 48h120M0 64h120"/>
+    <path fill="#fff" opacity=".55" d="M0 6l120 35v15L0 21zM0 25l120 35v15L0 40zM0 44l120 35v1H72L0 59z"/>
+    <path fill="#f8ffff" d="M0 6h4v15H0zM0 25h4v15H0zM0 44h4v15H0z"/>
+    <g transform="translate(60 40)">
+      <rect x={-rug/2} y="-32" width={rug} height="64" rx={radius*2} fill="currentColor" opacity=".38"/>
+      <g transform={seats===4?'rotate(45)':undefined}>
+        {[0,180].map(angle=><g key={angle} transform={`rotate(${angle})`}>
+          {Array.from({length:perSide},(_,i)=>
+            <g key={i} transform={`translate(${width*((i+.5)/perSide-.5)} ${-height/2-5})`}>{chair}</g>)}
+          {ends && <g transform={`translate(${width/2+5} 0) rotate(90)`}>{chair}</g>}
+        </g>)}
+      </g>
+      <rect {...top} transform="translate(1 2)" fill="#344949" opacity=".24"/>
+      <rect {...top} fill={seats===8?'#f9e7cd':'#f2ce9f'} stroke="#b89776"/>
+      {seats===12 && <>
+        <path d="M0-14v28" stroke="#b89776"/>
+        <path d="M-9 0h18" stroke="#79634d" strokeWidth="3" strokeLinecap="round"/>
+      </>}
+      {seats===8 ? <g transform="translate(-19 -1) rotate(8)">
+        <rect x="-8" y="-6" width="16" height="12" rx="2" fill="#647a8a"/>
+        <path stroke="#bfcfd7" strokeWidth="2" d="M-6-2H6M-6 1H6"/>
+        <path stroke="#344949" strokeWidth="3" strokeLinecap="round" d="M-8 6H8"/>
+      </g> : <g transform={`translate(${-width/3} -5) rotate(-9)`}>
+        <rect width="9" height="11" rx="1" fill="#fffdf4"/>
+        <path stroke="#829fb9" d="M2 3h5M2 5h4M2 7h5"/>
+      </g>}
+      <circle cx={width*.3} cy={seats===8?-5:4} r="3.5" fill="#795944" stroke="white" strokeWidth="2"/>
+    </g>
+    <path stroke="#33434b" strokeWidth="3" strokeLinecap="round" d={seats===12?'M40 4h40':'M114 24v32'}/>
+    <g transform={seats===6||seats===12?'translate(108 12)':'translate(18 67)'}>
+      <circle cy="2" r="8" fill="#344949" opacity=".2"/>
+      <circle r="7" fill="#fffdf4"/>
+      <path fill="#43856e" d="M0 0Q-11 1-10-7Q-2-9 0 0Q0-11 7-10Q10-4 0 0Q9-4 11 4Q4 8 0 0"/>
+      <path fill="#80aa73" d="M0 0Q7 3 3 10Q-4 7 0 0Q-3 8-10 6Q-10-1 0 0"/>
+    </g>
   </svg>
 }

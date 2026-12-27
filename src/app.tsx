@@ -8,6 +8,7 @@ import type { Page } from './workspace/model'
 import { Search } from './workspace/search'
 import type { Agent } from './agent/model'
 import { AgentPanel } from './agent/panel'
+import { personalAgentName } from './rooms/model'
 import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
 import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
@@ -24,7 +25,7 @@ import { Preferences } from './workspace/preferences'
 import { Dialog, Icon, SplitHandle } from './ui'
 
 export function App({logout}:{logout:()=>void}) {
-  const {chat:chats,agent:agentData,settings,run} = useSession()
+  const {chat:chats,agent:agentData,directory,settings,run} = useSession()
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
   const {current,main,threads,drafts} = useConversations()
@@ -210,7 +211,8 @@ export function App({logout}:{logout:()=>void}) {
             visit(next?.id ?? main.id)
             toast('Room 已归档')
           })}/>
-          : <AgentPanel agent={agent} work={work} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
+          : <AgentPanel agent={current.room ? {...agent,name:personalAgentName(directory,agent.name)} : agent}
+            work={work} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
             close={dismissPanel} toast={toast}/>}
       </aside>}
     </div>

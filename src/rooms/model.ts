@@ -53,6 +53,11 @@ export function speaker(directory:Directory, id:string, agentName:string) {
 
 export type Speaker = ReturnType<typeof speaker>
 
+export function personalAgentName(directory:Directory, agentName:string) {
+  const self = directoryIndex(directory).byId.get(directory.selfId)!
+  return speaker(directory,self.agentId,agentName).name
+}
+
 export function participants(directory:Directory, members:Member[], agentName:string) {
   const {byId} = directoryIndex(directory)
   const entries:Speaker[] = []

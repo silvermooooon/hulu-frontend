@@ -30,36 +30,39 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   const joined = room?.members.some(m=>m.id===directory.selfId && m.agent)
   const status = room ? (joined?'已加入群聊':'未加入群聊') : statusLabels[agent.status]
   const approval = !!thread && needsApproval
-  const [open,setOpen] = useState(false)
+  const [menu,setMenu] = useState<'hover'|'open'>()
+  const open = menu==='open'
   const anchor = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(()=>{
-    if (!open) return
+    if (!menu) return
+    const timer = menu==='hover' ? window.setTimeout(()=>setMenu('open'),90) : undefined
     function outside(e:Event) {
-      if (!anchor.current?.contains(e.target as Node)) setOpen(false)
+      if (!anchor.current?.contains(e.target as Node)) setMenu(undefined)
     }
     function escape(e:KeyboardEvent) {
       if (e.key!=='Escape') return
       e.preventDefault()
       e.stopPropagation()
       if (anchor.current?.contains(document.activeElement)) trigger.current?.focus({preventScroll:true})
-      setOpen(false)
+      setMenu(undefined)
     }
     document.addEventListener('pointerdown',outside,true)
     document.addEventListener('focusin',outside)
     document.addEventListener('keydown',escape,true)
     return ()=>{
+      window.clearTimeout(timer)
       document.removeEventListener('pointerdown',outside,true)
       document.removeEventListener('focusin',outside)
       document.removeEventListener('keydown',escape,true)
     }
-  },[open])
+  },[menu])
 
   function keyboard(e:ReactKeyEvent) {
     if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)) return
     e.preventDefault()
-    setOpen(true)
+    setMenu('open')
     requestAnimationFrame(()=>{
       const options = anchor.current?.querySelectorAll<HTMLButtonElement>('.work-mode button')
       if (!options) return
@@ -74,7 +77,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
 
   function choose(next:WorkMode) {
     if (anchor.current?.contains(document.activeElement)) trigger.current?.focus({preventScroll:true})
-    setOpen(false)
+    setMenu(undefined)
     if (next===mode) resume?.()
     else select(next)
   }
@@ -84,14 +87,15 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       <Icon name="list" size={19}/><span>聊天</span>
     </button>}
     <div className="agent-anchor" ref={anchor} onKeyDown={keyboard}
-      onPointerEnter={e=>{if (e.pointerType==='mouse') setOpen(true)}}
+      onPointerEnter={e=>{if (e.pointerType==='mouse' && !e.buttons && !menu) setMenu('hover')}}
       onPointerLeave={e=>{
-        if (e.pointerType==='mouse' && !e.currentTarget.querySelector('.work-mode:focus-within')) setOpen(false)
+        if (e.pointerType==='mouse' && !e.currentTarget.querySelector('.work-mode:focus-within')) setMenu(undefined)
       }}>
       <button className="agent-trigger" ref={trigger} aria-expanded={panel==='agent'} data-transition-trigger=""
         aria-label={'打开 '+agent.name+' 的 Agent 面板'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"
         aria-description={(approval?'需要批准':status)+'。按左右方向键选择工作模式。'}
-        onClick={()=>{setOpen(false);togglePanel('agent')}}>
+        onPointerDown={()=>setMenu(undefined)}
+        onClick={()=>{setMenu(undefined);togglePanel('agent')}}>
         <Avatar status={agent.status} size={54}/>
         <span>{agent.name}
           {approval && <small className="approval-label">需要批准</small>}
@@ -99,9 +103,12 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
         </span>
       </button>
       <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}
-        onClick={()=>setOpen(!open)}><Icon name="chevronDown" size={16}/></button>
-      <div className="mode-bridge" inert={!open}>
-        <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
+        onClick={()=>setMenu(open?undefined:'open')}><Icon name="chevronDown" size={16}/></button>
+      <div className="mode-path" data-active={!!menu}
+        onPointerEnter={()=>{if (menu==='hover') setMenu('open')}}>
+        <div className="mode-bridge" inert={!open}>
+          <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
+        </div>
       </div>
     </div>
     {thread && room && <button className="room-trigger" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}

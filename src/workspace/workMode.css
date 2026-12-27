@@ -1,4 +1,4 @@
-.mode-bridge {
+.mode-path {
   position:absolute;
   top:100%;
   left:50%;
@@ -7,9 +7,10 @@
   width:min(246px,100cqw - 16px);
   z-index:-1;
 }
+.mode-path[data-active=false] { pointer-events:none; }
 .mode-bridge[inert] { visibility:hidden; pointer-events:none; }
-/* Keep diagonal pointer paths to the two ends of the switch over the anchor. */
-.mode-bridge::before {
+/* The diagonal path stays interactive while the menu itself is still inert. */
+.mode-path::before {
   content:"";
   position:absolute;
   inset:-86px 0 100%;
@@ -86,19 +87,20 @@
   [data-theme=classic] .mode-bridge[inert] .work-mode { opacity:0; transform:translateY(-5px) scale(.95); }
   .work-mode button { transition:background-color var(--fast-time); }
   [data-theme=glass]:not([data-reduce-motion=true]) {
-    /* Only the glass stretches from the nameplate. Labels and hit targets stay full size. */
-    .work-mode::before { transition:transform var(--move-time) var(--move-ease),opacity 100ms; }
+    /* Matching fades reverse together even if the avatar is pressed halfway through entry. */
+    .work-mode { --mode-fade:opacity var(--fast-time) ease-in-out; }
+    .work-mode::before { transition:var(--mode-fade),transform var(--move-time) var(--move-ease); }
     .mode-bridge[inert] .work-mode::before {
-      transform:translateY(-10px) scale(.22,.46);
+      transform:translateY(-6px) scale(.55,.72);
       opacity:0;
-      transition:transform var(--fast-time) ease-in,opacity 80ms 55ms;
+      transition:var(--mode-fade),transform var(--fast-time) ease-in;
     }
     .work-mode button {
-      transition:opacity var(--fast-time) 45ms,background-color var(--fast-time),translate var(--enter-time) var(--settle);
+      transition:var(--mode-fade),background-color var(--fast-time),translate var(--enter-time) var(--settle);
     }
-    .mode-bridge[inert] button { opacity:0; transition:opacity 70ms; }
+    .mode-bridge[inert] button { opacity:0; }
     .work-mode button::after { transition:opacity var(--fast-time); }
-    .work-mode button:active { translate:0 1px; transition-duration:65ms; }
+    .work-mode button:active { translate:0 1px; transition-duration:var(--fast-time),65ms,65ms; }
   }
 }
 @media (forced-colors:active) {

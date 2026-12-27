@@ -24,7 +24,7 @@
 | [Telegram 消息发送](https://telegram.org/blog/animated-backgrounds#message-sending-animations)、[心情反馈](https://telegram.org/blog/video-stickers-better-reactions#better-reactions) 和 [引用回复](https://telegram.org/blog/reply-revolution) | 发送气泡从输入一侧抬起，收到的内容从左侧出现。避免克隆富文本、让大附件跨屏飞行或让表情占用整屏。跳转用短描边强调上下文。 |
 | [Stream Chat React 的滚动行为](https://getstream.io/chat/docs/sdk/react/component-reference/message-list/virtualizedmessagelist/#scroll-behavior) | 正在阅读历史时，收到消息不抢滚动位置。自己发送时返回最新消息。聊天窗口距底部超过 40 px 时保留原有返回按钮。 |
 | [Motion for React 布局动画](https://motion.dev/docs/react-layout-animations) 和 [MDN · Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API/Using_the_Web_Animations_API) | 比较过通用布局动画和原生接口。这里只有少数指示器要跨位置移动，缩放文本和滤镜容器还会失真。最终用 CSS 实现选中态和入场，原生动画负责一次性消息与面板返回，无新增运行时依赖。 |
-| [web.dev 动画性能](https://web.dev/articles/animations-guide)、[MDN 起始样式](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style) 与 [背景滤镜采样范围](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root) | 大面积动作主要用位移和透明度，玻璃侧栏只移动，正文在内部淡入。避免按帧改分栏宽度、阴影、模糊半径，避免给每条消息常驻合成层。老浏览器忽略入场起始样式后直接显示终态。 |
+| [web.dev 动画性能](https://web.dev/articles/animations-guide)、[MDN 起始样式](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style) 与 [背景滤镜采样范围](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root) | 多数元素只改变位移和透明度。分栏需要按可用空间换行，采用短时间的真实宽度变化，这会增加布局开销。边缘阴影和模糊半径保持不变。老浏览器忽略入场起始样式后直接显示终态。 |
 | [web.dev · content-visibility](https://web.dev/articles/content-visibility) | 比较只推迟工具栏渲染与按旧消息整行推迟渲染。采用整行方案，所有历史消息仍在文档中。保留尾部 40 个子元素正常排版，为悬停工具和焦点环留出绘制空间。 |
 | [WCAG 2.3.3 交互引发的动画](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions) 和 [MDN 减少动态效果](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion) | 设置中提供手动开关，同时尊重系统偏好与强制颜色。减少动态效果下仍保留选中状态、生成状态、文字和定位描边。该项设计参考不代表整个产品通过 WCAG 认证。 |
 
@@ -44,7 +44,7 @@
 | 换肤和明暗 | 1200 | 1200 | 工作模式也使用同一个水波入口，支持打断和直接切换 |
 
 - [通用动效](src/motion/index.css) 集中管理时间、曲线和触发条件。[选择指示器](src/motion/selection.tsx) 在等宽分页中平移同一滑块。大小不同的按钮只在选择变化时读两次位置，单独移动底色或下划线。
-- [分栏过渡](src/motion/pane.tsx) 只接收可视布局。桌面切换宽度时测量变化前后的中心与右上角入口，使用 `translate` 在两者之间移动。指针拖动分隔线时布局类型不变，宽度直接跟手。水波和减少动态效果下跳过这段动画。
+- [分栏过渡](src/motion/pane.tsx) 只接收可视布局。桌面开合时测量聊天列的宽度和两侧栏所占的空间。浏览器同步改变聊天列宽度和移入移出的列表边距，右栏保持原宽。头像、正文和输入框随可用空间重排。拖动分隔线时宽度直接跟手。水波和减少动态效果下跳过这段动画。
 - [消息菜单](src/ui.tsx) 通过可选的 `bottomBoundary` 接收输入区元素引用。菜单展开时观察自身和输入区尺寸，收回后取消监听。其他菜单无需依赖聊天组件。
 - [聊天动效](src/chat/motion.ts) 利用前一次消息长度与尾部 ID 辨认追加。切换会话首屏、编辑、删除跳过气泡动画。心情通过稳定的元素引用响应增改，动效无需遍历所有历史消息。接入增量拉取后若有同 ID 内容更新，仍只更新正文。
 - [旧消息绘制](src/chat/chat.css) 只在支持延迟绘制和溢出裁剪边距的浏览器开启。旧行尚未实测时用 50 px 占位，实际显示后沿用实测高度。高度差异大的内容可能改变滚动条长度。浏览器不支持时沿用完整列表渲染。

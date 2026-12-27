@@ -104,7 +104,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
         <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
       </div>
     </div>
-    {thread && room && <button className="room-trigger" data-pane-edge="" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
+    {thread && room && <button className="room-trigger" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
       aria-label={(panel==='room'?'收起详情 · ':'')+thread.title+' · '+counts(room.members)+' · Room 详情'}
       title={panel==='room'?'收起 Room 详情':thread.title+' · Room 详情'}>
       {panel==='room' ? <>

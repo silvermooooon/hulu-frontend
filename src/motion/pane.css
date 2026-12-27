@@ -1,16 +1,12 @@
-/* Extend only paint into the moving crop. The chat keeps its final layout and scroll position. */
-.chat-wrap .chat::before, .chat-wrap .chat::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: var(--pane-pad,0px);
-  background: inherit;
-  pointer-events: none;
-}
-.chat-wrap .chat::before { right: 100%; }
-.chat-wrap .chat::after { left: 100%; }
-:root .chat-wrap .top-fade, :root .chat-wrap .chat-dock::before {
-  inset-inline: calc(-1 * var(--pane-pad,0px));
+/* Clip at the outer workspace edges only. The right pane follows the live chat width. */
+.app .work-area[data-arranging] {
+  overflow: clip;
+  > .thread-list { flex: none; }
+  &[data-arranging=list] > .thread-list { display: flex; }
+  > :is(.agent-wrap,.file-wrap) {
+    flex: 1 0 var(--detail-width);
+    transition: none;
+  }
 }
 
 :root:active-view-transition-type(pane-exit):not([data-ripple]) {

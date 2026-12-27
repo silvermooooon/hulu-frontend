@@ -4,7 +4,13 @@ import { motionAllowed } from './preference'
 import './pane.css'
 
 type PaneProps = ComponentPropsWithoutRef<'div'> & {layout?:'full'|'side'|'split'}
-type Placement = {center:number; left:number; right:number; edge?:number}
+type Placement = {left:number; width:number; right:number}
+
+function placement(pane:HTMLElement):Placement {
+  const area = pane.parentElement!.getBoundingClientRect()
+  const {left,width,right} = pane.getBoundingClientRect()
+  return {left:left-area.left,width,right:area.right-right}
+}
 
 function canSlide() {
   return !document.hidden && !document.documentElement.dataset.ripple && motionAllowed() &&
@@ -30,54 +36,52 @@ export function exitPane(hide:()=>void) {
 export class SlidingPane extends Component<PaneProps> {
   private pane = createRef<HTMLDivElement>()
   private moves:Animation[] = []
-  private crop?:{slide:Animation; start:number; end:number}
 
   getSnapshotBeforeUpdate(previous:PaneProps) {
     if (previous.layout===this.props.layout || !previous.layout || !this.props.layout || !canSlide()) return null
-    const pane = this.pane.current!
-    const {left,right} = pane.getBoundingClientRect()
-    // A reversal starts at the visible crop, not the box hidden outside it.
-    const remain = 1-(this.crop?.slide.effect?.getComputedTiming().progress ?? 1)
-    return {
-      left:left+remain*(this.crop?.start??0),right:right-remain*(this.crop?.end??0),
-      center:(left+right)/2,edge:pane.querySelector('[data-pane-edge]')?.getBoundingClientRect().right,
-    }
+    return placement(this.pane.current!)
   }
 
   componentDidUpdate(previous:PaneProps,_state:unknown,before:Placement|null) {
-    if (previous.layout===this.props.layout) return
-    const pane = this.pane.current!
-    for (const move of this.moves.splice(0)) move.cancel()
-    this.crop = undefined
-    pane.style.removeProperty('--pane-pad')
+    if (previous.layout===this.props.layout && previous.style?.width===this.props.style?.width) return
+    this.finish()
     if (!before) return
-    const {left,right} = pane.getBoundingClientRect()
-    const center = before.center-(left+right)/2
-    const edge = pane.querySelector('[data-pane-edge]')
+    const pane = this.pane.current!
+    const area = pane.parentElement!
+    const after = placement(pane)
     const style = getComputedStyle(pane)
-    const timing = {duration:parseFloat(style.getPropertyValue('--move-time')), easing:style.getPropertyValue('--settle')}
-    const slide = (element:Element,x:number,start:number,end=0)=>element.animate([
-      {translate:x+'px 0',clipPath:`inset(0 ${end}px 0 ${start}px)`},
-      {translate:'0 0',clipPath:'inset(0)'},
-    ],timing)
-    // The trailing control also inherits the centered pane's translation.
-    if (edge && before.edge!==undefined) {
-      const x = before.edge-edge.getBoundingClientRect().right-center
-      this.moves.push(edge.animate([{translate:x+'px 0'},{translate:'0 0'}],timing))
+    const timing:KeyframeAnimationOptions = {
+      duration:parseFloat(style.getPropertyValue('--move-time')), easing:style.getPropertyValue('--settle'), fill:'both',
     }
-    // Reveal the returning list and chat at a shared boundary, including across the 1160px breakpoint.
-    const list = pane.parentElement!.querySelector('.thread-list')
-    const restore = Math.max(0,left-before.left)
-    if (list && restore) this.moves.push(slide(list,-restore,restore))
-    const start = -restore-center, end = right+center-before.right
-    const slideChat = slide(pane,center,start,end)
-    this.crop = {slide:slideChat,start,end}
-    const pad = Math.max(0,-start,-end)
-    if (pad) {
-      pane.style.setProperty('--pane-pad',pad+'px')
-      slideChat.onfinish = ()=>pane.style.removeProperty('--pane-pad')
+    // Preserve the full width of the sliding sidebars. Only the chat reflows between them.
+    area.dataset.arranging = before.left!==after.left ? 'list' : ''
+    if (after.right) area.style.setProperty('--detail-width',after.right+'px')
+    const list = area.querySelector('.thread-list')
+    if (list && before.left!==after.left) {
+      const width = list.getBoundingClientRect().width
+      this.moves.push(list.animate({marginLeft:[before.left-width+'px',after.left-width+'px']},timing))
     }
-    this.moves.push(slideChat)
+    const widths = [before.width+'px',after.width+'px']
+    const resize = pane.animate({minWidth:widths,maxWidth:widths},timing)
+    this.moves.push(resize)
+    resize.onfinish = this.finish
+    window.addEventListener('resize',this.finish)
+  }
+
+  componentWillUnmount() {
+    this.finish()
+  }
+
+  private finish = ()=>{
+    if (!this.moves.length) return
+    window.removeEventListener('resize',this.finish)
+    for (const move of this.moves.splice(0)) {
+      move.onfinish = null
+      move.cancel()
+    }
+    const area = this.pane.current!.parentElement!
+    delete area.dataset.arranging
+    area.style.removeProperty('--detail-width')
   }
 
   render() {

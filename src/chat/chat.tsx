@@ -40,7 +40,9 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     .map(item=>[item.messageId,item])),[work.items,threadId])
   const hasRequests = messages.some(m=>m.card)
   const list = useRef<HTMLDivElement>(null)
+  const stream = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
+  const pinnedTop = useRef<number|null>(0)
   const [away,setAway] = useState(false)
   const badgeRef = useMessageMotion(messages,away)
   const actions = useMemo<MessageActions>(()=>({
@@ -59,35 +61,56 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     },
   }),[toast,remove,openDetail,drafts,threadId,input,run,chat,openWork,tasks])
 
-  function toBottom() {
-    const el = list.current!
+  function pin(el:HTMLDivElement) {
     el.scrollTop = el.scrollHeight
+    pinnedTop.current = el.scrollTop
+  }
+  function toBottom() {
+    pin(list.current!)
     setAway(false)
   }
+  function readPosition(el:HTMLDivElement) {
+    // A scroll from pin() can arrive after the next line wrap, before ResizeObserver runs.
+    if (el.scrollTop===pinnedTop.current || !el.clientHeight) return
+    const reading = el.scrollHeight-el.scrollTop-el.clientHeight>40
+    pinnedTop.current = reading ? null : el.scrollTop
+    setAway(reading)
+  }
   useLayoutEffect(()=>{
+    const el = list.current!, controls = dock.current!
+    let height = 0
+    const align = ()=>{
+      const next = controls.offsetHeight
+      if (height!==next) {
+        height = next
+        el.style.setProperty('--dock-height',height+'px')
+      }
+      if (pinnedTop.current!==null && el.clientHeight) pin(el)
+    }
     const observer = new ResizeObserver(()=>{
-      list.current!.style.setProperty('--dock-height',dock.current!.offsetHeight+'px')
-      if (!away && list.current?.clientHeight) toBottom()
+      // Native scrollIntoView changes the position before dispatching its scroll event.
+      if (pinnedTop.current!==null) readPosition(el)
+      align()
     })
-    observer.observe(list.current!)
-    observer.observe(dock.current!)
+    observer.observe(el)
+    observer.observe(controls)
+    observer.observe(stream.current!,{box:'border-box'})
+    // The parent measures the final width before restoring the first animation frame.
+    queueMicrotask(align)
     return ()=>observer.disconnect()
-  },[away])
+  },[panelVisible,split])
   const previousCount = useRef(messages.length)
   useLayoutEffect(()=>{
     const sent = messages.length>previousCount.current && messages.at(-1)?.role==='user'
     previousCount.current = messages.length
-    if (!away || sent) toBottom()
-  },[messages,phase,panelVisible,split,room?.pending])
+    if (pinnedTop.current!==null || sent) toBottom()
+  },[messages,phase,room?.pending])
 
   return <main className={room?'chat room-chat':'chat'} aria-label={current.title}>
     <div className="top-fade"/>
     {backToMain && <button className="round web-back" title="返回主要聊天" aria-label="返回主要聊天" onClick={backToMain}><Icon name="back"/></button>}
-    <div className="messages" ref={list} onScroll={e=>{
-      const el=e.currentTarget
-      if(el.clientHeight) setAway(el.scrollHeight-el.scrollTop-el.clientHeight>40)
-    }}>
-      <div className="stream" role="log" aria-label="聊天消息" data-requests={hasRequests} data-web={messages.some(m=>m.browser)}>
+    <div className="messages" ref={list} onScroll={e=>readPosition(e.currentTarget)}>
+      <div className="stream" ref={stream} role="log" aria-label="聊天消息" data-requests={hasRequests} data-web={messages.some(m=>m.browser)}>
         {!messages.length && (room ? <div className="new-thread">
           <RoomStack members={room.members}/><h2>{current.title}</h2>
           <p>{room.goal || '和成员一起开始讨论吧'}</p>

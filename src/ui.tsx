@@ -61,24 +61,27 @@ export function Popover({anchor, bottomBoundary, close, children, className=''}:
     function position() {
       const r = anchor.getBoundingClientRect()
       const bottom = Math.min(innerHeight, boundary?.getBoundingClientRect().top ?? innerHeight) - 8
-      const above = Math.min(bottom, r.top - 6) - 8
+      const edge = Math.min(bottom, r.top - 6)
+      const above = edge - 8
       const below = bottom - r.bottom - 6
-      // Only clamp when neither side fits so the observer sees expansions.
-      const height = node.scrollHeight
-      const down = below >= height || (boundary && below > above)
-      const top = down ? r.bottom + 6 : 8 + Math.max(0, above - height)
+      // Reserve the roomier side before a constrained menu expands, keeping its near edge fixed.
+      const down = boundary ? below>=above : below>=node.scrollHeight
+      const top = down ? r.bottom+6 : Math.max(8,edge-node.scrollHeight)
       const left = Math.max(8, Math.min(innerWidth - node.offsetWidth - 8, r.left + (r.width - node.offsetWidth) / 2))
       const origin = r.left+r.width/2-left
       if (boundary) {
-        const space = Math.max(0,above,below)
-        node.style.maxHeight = height > space ? space+'px' : ''
+        node.dataset.side = down?'below':'above'
+        node.style.maxHeight = Math.max(0,above,below)+'px'
       }
-      Object.assign(node.style, {left:left+'px',top:top+'px',transformOrigin:origin+'px '+(top>=r.bottom?'top':'bottom')})
+      Object.assign(node.style,{
+        left:left+'px',top:boundary && !down?'auto':top+'px',
+        bottom:boundary && !down?innerHeight-edge+'px':'auto',
+        transformOrigin:origin+'px '+(down?'top':'bottom'),
+      })
     }
     position()
     const observer = new ResizeObserver(position)
-    observer.observe(node)
-    if (boundary) observer.observe(boundary)
+    observer.observe(boundary ?? node)
     window.addEventListener('resize',position)
     return () => {
       observer.disconnect()

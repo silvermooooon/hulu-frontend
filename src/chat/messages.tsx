@@ -88,15 +88,17 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
       </div>
     </div>
     {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
-      {menu.kind==='more' && <div className="menu-stamp">{message.day ?? '今天'} {message.time}</div>}
-      {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
-      {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
-        <button onClick={respond}><Icon name="reply" size={17}/>回复</button>
-        <button onClick={onWork}><Icon name="goals" size={17}/>{item?'查看事项':'加入我的待办'}</button>
-        <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>复制</button>
-        {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>删除</button>
-          : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>共享页面</button>}
-      </div>}
+      <div className="message-menu">
+        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? '今天'} {message.time}</div>}
+        {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
+        {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
+          <button onClick={respond}><Icon name="reply" size={17}/>回复</button>
+          <button onClick={onWork}><Icon name="goals" size={17}/>{item?'查看事项':'加入我的待办'}</button>
+          <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>复制</button>
+          {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>删除</button>
+            : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>共享页面</button>}
+        </div>}
+      </div>
     </Popover>}
     {share && <Dialog title="共享页面" close={()=>setShare(false)} className="share-dialog">
       <p className="share-note">本地预览，仅在当前页面可见</p>
@@ -107,13 +109,23 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
 })
 
 const favorites = ['👍','❤️','😂','😮','😢','🙏']
-const emojis = ['👏','👌','🎉','🔥','💡','👀','🚀','✅','🙌','🤝','💪','✌️','🤔','🫡','😅','😊','🥳','🤩','😍','👎','💯','⭐️','🌹','☕️']
+const emojis = ['👏','👌','🎉','🔥','💡','👀','🚀','✅','🙌','🤝','💪','✌️','🤔','🫡','😅','😊','🥳','🤩','😍','👎','💯','⭐️','🌹','☕️','👋','🫶','🥹','😆']
 function Reactions({current,select}:{current?:string;select:(emoji:string)=>void}) {
   const [more,setMore] = useState(false)
-  return <div className="emoji-list">
-    {(more?favorites.concat(emojis):favorites).map(emoji=><button key={emoji} aria-pressed={current===emoji}
-      onClick={()=>select(emoji)}>{emoji}</button>)}
-    {!more && <button title="更多心情" aria-label="更多心情" onClick={()=>setMore(true)}><Icon name="plus" size={18}/></button>}
+  const label = more?'收起心情':'更多心情'
+  function option(emoji:string) {
+    return <button key={emoji} aria-pressed={current===emoji} onClick={()=>select(emoji)}>{emoji}</button>
+  }
+  return <div className="emoji-picker">
+    <div className="emoji-list">
+      {favorites.map(option)}
+      <button title={label} aria-label={label} aria-expanded={more} onClick={()=>setMore(!more)}>
+        <Icon name="plus" size={18}/>
+      </button>
+    </div>
+    <div className="emoji-extra" inert={!more}>
+      <div><div className="emoji-list">{emojis.map(option)}</div></div>
+    </div>
   </div>
 }
 

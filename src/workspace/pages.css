@@ -147,6 +147,7 @@ dialog.reading-dialog { width:min(480px,100% - 28px); }
   color:var(--muted);
 }
 .app .pair-return { left:auto; right:12px; display:none; background:var(--surface,white); box-shadow:var(--shadow); border-radius:50%; }
+[data-work-mode=team] .pair-return { left:56px; right:auto; }
 .app .pair-toggle:hover { background:var(--soft-fill,#0001); color:var(--ink); }
 .app[data-paired=true] .work-area {
   flex:none;

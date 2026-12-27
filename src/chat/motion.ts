@@ -2,6 +2,26 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { motionAllowed } from '../motion/preference'
 import type { Message } from './model'
 
+export function scrollToLatest(el:HTMLElement, finish:()=>void) {
+  let expected = el.scrollTop
+  if (!motionAllowed() || el.scrollHeight-el.clientHeight-expected > 3*el.clientHeight) return finish()
+  let remaining = 220
+  const end = performance.now()+remaining
+  function step(now:number) {
+    // A wheel, keyboard or message jump takes precedence over the button.
+    if (!el.isConnected || el.scrollTop!==expected) return
+    const next = Math.min(remaining,end-now)
+    if (next<=0 || !motionAllowed()) return finish()
+    // Ease the remaining distance so a reply arriving mid-scroll moves the target, not the start.
+    const bottom = el.scrollHeight-el.clientHeight
+    el.scrollTop = bottom-(bottom-expected)*(next/remaining)**2
+    expected = el.scrollTop
+    remaining = next
+    requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 export function useMessageMotion(messages:Message[],away:boolean,busy:boolean) {
   const previous = useRef<Message[] | null>(null)
   const typingSpace = useRef(0)

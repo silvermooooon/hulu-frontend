@@ -4,7 +4,7 @@ import { useSession } from '../data/session'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
-import { useMessageMotion } from './motion'
+import { scrollToLatest, useMessageMotion } from './motion'
 import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
@@ -144,7 +144,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
       </div>
     </div>
     <div className="chat-dock" ref={dock}>
-      {away && <button className="round latest" aria-label="回到最新消息" onClick={toBottom}><Icon name="down" size={18}/></button>}
+      {away && <button className="round latest" aria-label="回到最新消息" onClick={()=>scrollToLatest(list.current!,toBottom)}><Icon name="down" size={18}/></button>}
       {approval && <>
         <div id="approval-hint" role="status">你可以继续输入，处理上方的审批请求后即可发送。</div>
         <ApprovalCard key={approval.id} agentName={agent.name}

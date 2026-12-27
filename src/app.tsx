@@ -16,6 +16,7 @@ import { exitPane, SlidingPane } from './motion/pane'
 import { FileView } from './files/files'
 import type { ChatFile } from './files/model'
 import { BrowserPanel } from './browser/panel'
+import { useBrowserControl } from './browser/useBrowserControl'
 import { WorkspacePage } from './workspace/pages'
 import { useWork } from './work/useWork'
 import { WorkDialog } from './work/work'
@@ -27,6 +28,7 @@ export function App({logout}:{logout:()=>void}) {
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
   const {current,main,threads,drafts} = useConversations()
+  const browserControl = useBrowserControl(current.id)
   const work = useWork(threads)
   const browsing = current.messages.some(m=>m.browser?.phase==='working')
   const agent:Agent = {...account,status:browsing?'working':current.phase??account.status}
@@ -72,14 +74,14 @@ export function App({logout}:{logout:()=>void}) {
   const closeDetail = useCallback((animate=false)=>{
     const focused = document.activeElement
     if (split && focused instanceof HTMLElement && focused.closest('.file-wrap')) focused.blur()
-    if (browser?.phase==='manual') run(chats.controlBrowser(current.id,browser.id,'release'))
+    if (browser?.phase==='manual') browserControl.send(browser.id,'release')
     const hide = ()=>{
       setOpened(undefined)
       setExpanded(false)
     }
     if (animate) exitPane(hide)
     else hide()
-  },[split,browser,run,chats,current.id])
+  },[split,browser,browserControl])
 
   const dismissDetail = useCallback(()=>closeDetail(!expanded && !panel),[closeDetail,expanded,panel])
   const dismissPanel = useCallback(()=>exitPane(()=>setPanel(undefined)),[])
@@ -192,7 +194,7 @@ export function App({logout}:{logout:()=>void}) {
       {split && <>
         <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
         <div className="file-wrap" key={current.id}>
-          {browser && <BrowserPanel key={opened} session={browser} agentName={agent.name} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
+          {browser && <BrowserPanel key={browser.id} session={browser} agentName={agent.name} control={browserControl}
             close={dismissDetail} toast={toast}/>}
           {file && <FileView key={opened} file={file} close={dismissDetail} toast={toast}
             toggleChat={()=>{setExpanded(!expanded);return !expanded}}

@@ -3,12 +3,13 @@ import { Icon, copyText } from '../ui'
 import { Globe } from './globe'
 import { useBrowserSurface } from './surface'
 import type { BrowserAction, BrowserSession } from './session'
+import type { BrowserControl } from './useBrowserControl'
 import './panel.css'
 
 type PanelProps = {
   session:BrowserSession
   agentName:string
-  control:(action:BrowserAction)=>void
+  control:BrowserControl
   close:()=>void
   toast:(text:string)=>void
 }
@@ -17,16 +18,19 @@ export function BrowserPanel({session,agentName,control,close,toast}:PanelProps)
   const {phase} = session
   const manual = phase==='manual'
   const {page,title,label,render} = useBrowserSurface(session,agentName)
-  const [pending,setPending] = useState<'opening'|'taking'|'returning'|'ready'>('opening')
-  const loading = pending!=='ready'
+  const [pending,setPending] = useState<'opening'|BrowserAction|undefined>('opening')
+  const loading = !!pending
   useEffect(()=>{
-    if (!loading) return
-    const timer = window.setTimeout(()=>{
-      if (pending!=='opening') control(pending==='taking'?'take':'release')
-      setPending('ready')
-    },pending==='opening'?340:460)
+    if (!pending) return
+    const ready = ()=>setPending(undefined)
+    const dispatch = ()=>{
+      const request = pending==='opening' ? control.waitForPending(session.id) : control.send(session.id,pending)
+      request.then(ready,ready)
+    }
+    if (pending==='stop') return dispatch()
+    const timer = window.setTimeout(dispatch,pending==='opening'?340:460)
     return ()=>clearTimeout(timer)
-  },[pending,session])
+  },[pending,session.id,control])
 
   return <section className="web-panel" aria-label="浏览器会话查看工具" data-phase={phase}>
     <header className="web-header">
@@ -40,10 +44,10 @@ export function BrowserPanel({session,agentName,control,close,toast}:PanelProps)
           </button>}
         </div>
       </div>
-      {phase==='working' && <button className="web-stop" disabled={loading} onClick={()=>control('stop')}>
+      {phase==='working' && <button className="web-stop" disabled={loading} onClick={()=>setPending('stop')}>
         <Icon name="stop" size={16}/>停止任务
       </button>}
-      {phase!=='stopped' && <button className="web-take" onClick={()=>setPending(manual?'returning':'taking')} disabled={loading}
+      {phase!=='stopped' && <button className="web-take" onClick={()=>setPending(manual?'release':'take')} disabled={loading}
           title={manual?'把浏览器控制权交还给助手':'控制浏览器'} aria-busy={loading}>
           {manual && <Icon name="check" size={16}/>}{manual?'完成':'控制浏览器'}
         </button>}

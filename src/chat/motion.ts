@@ -12,12 +12,16 @@ export function useMessageMotion(messages:Message[],away:boolean) {
     // Skip restored history, edits and bulk imports. A reply can include text and attachments.
     const count = messages.length-before.length
     if (count<=0 || count>3 || before.at(-1)?.id!==messages[before.length-1]?.id) return
+    const question = before.at(-1)?.card
+    const answered = !away && count===1 && question?.kind==='decision' && !question.result
+      && messages[before.length-1].card?.result?.kind==='choice'
     for (let i=before.length;i<messages.length;i++) {
       const {id,role} = messages[i]
       const sent = role==='user'
       if (away && !sent) continue
-      const bubble = document.getElementById('message-'+id)?.querySelector('.message')
-      bubble?.animate([
+      const row = document.getElementById('message-'+id)
+      if (row && answered && sent) return revealChoiceReply(row)
+      row?.querySelector('.message')?.animate([
         {opacity:.12,transform:sent?'translateY(22px) scale(.94)':'translate(-5px,10px) scale(.985)'},
         {opacity:1,transform:'none'},
       ],{duration:sent?245:195,delay:(i-before.length)*32,fill:'backwards',easing:'cubic-bezier(.17,.8,.24,1)'})
@@ -33,4 +37,19 @@ export function useMessageMotion(messages:Message[],away:boolean) {
       {transform:'scale(1)'},
     ],{duration:260,easing:'ease-out'})
   },[])
+}
+
+function revealChoiceReply(row:HTMLElement) {
+  const typing = row.nextElementSibling
+  const incoming = typing?.classList.contains('typing') ? [row,typing] : [row]
+  // Start with no extra space before the chat pins its bottom. Keep the text at its final size.
+  const sizes = incoming.map(node=>({
+    node,height:node.getBoundingClientRect().height,marginTop:getComputedStyle(node).marginTop,
+  }))
+  const moves = sizes.map(({node,height,marginTop})=>node.animate([
+    {marginTop:-height+'px',opacity:0,visibility:'hidden'},
+    {opacity:0,visibility:'hidden',offset:node===row ? .8 : .88},
+    {marginTop,opacity:1,visibility:'visible'},
+  ],{duration:270,delay:90,fill:'backwards',easing:'cubic-bezier(.18,.78,.22,1)'}))
+  return ()=>{for (const move of moves) move.cancel()}
 }

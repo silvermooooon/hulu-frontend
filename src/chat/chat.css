@@ -196,7 +196,17 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .draft-attachment { background:var(--soft-fill,#f4f5f6); border-radius:14px; padding:9px 8px 9px 12px; display:flex; gap:8px; align-items:center; font-size:13px; flex:none; }
 .draft-attachment span { max-width:min(180px,42cqw); }
 .draft-attachment button.round { width:23px; height:23px; background:var(--hover,#e5e6e7); }
-.latest { position:absolute; top:-45px; left:calc(50% - 16px); box-shadow:var(--shadow); background:var(--raised); z-index:2; }
+.latest {
+  position:absolute;
+  top:-40px;
+  right:max(10px,50% - 428px);
+  box-shadow:var(--shadow);
+  background:var(--raised);
+  z-index:2;
+}
+@container chat (max-width:800px) {
+  button.latest { right:4px; top:-28px; width:24px; height:24px; }
+}
 @media (max-height: 780px) {
   .composer-area { margin-bottom:10px; }
   .stream { padding-bottom:22px; }

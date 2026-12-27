@@ -7,19 +7,17 @@
   --move-time: 210ms;
   --settle: cubic-bezier(.18,.78,.22,1);
   --move-ease: cubic-bezier(.22,.78,.22,1);
-  --panel-offset: 22px;
 }
 :root[data-theme=glass] {
   --fast-time: 135ms;
   --enter-time: 185ms;
   --move-time: 270ms;
   --move-ease: cubic-bezier(.2,.82,.24,1.08);
-  --panel-offset: 34px;
 }
 
 /* Keep the glass ancestors opaque so the backdrop is sampled throughout entry. */
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .agent-wrap, .file-view, .web-panel, .app[data-drawer=true] .thread-list {
+  .agent-wrap, .file-wrap, .app[data-drawer=true] .thread-list {
     transition: translate var(--move-time) var(--settle);
   }
   .messages, .workspace-page:not(.work-page) > .wp-content, .lib-content, .web-panel .web-body,
@@ -29,12 +27,12 @@
     @starting-style { opacity:0; }
   }
   @starting-style {
-    .agent-wrap, .file-view, .web-panel { translate: var(--panel-offset) 0; }
+    :root:not([data-ripple]) :is(.agent-wrap, .file-wrap) { translate: 100% 0; }
     .app[data-drawer=true] .thread-list { translate: -48px 0; }
   }
   @media (max-width:730px) {
     @starting-style {
-      .agent-wrap, .file-view, .web-panel { translate: 15% 0; }
+      :root:not([data-ripple]) :is(.agent-wrap, .file-wrap) { translate: 15% 0; }
     }
   }
 

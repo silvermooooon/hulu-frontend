@@ -12,6 +12,7 @@ import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
 import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
 import { WorkHeader } from './workspace/workHeader'
+import { SlidingPane } from './motion/pane'
 import { FileView } from './files/files'
 import type { ChatFile } from './files/model'
 import { BrowserPanel } from './browser/panel'
@@ -173,12 +174,13 @@ export function App({logout}:{logout:()=>void}) {
       {drawer && <button className="scrim" aria-label="收起聊天列表" onClick={()=>setDrawer(false)}/>}
       <ThreadList {...{current,main,threads}} createRoom={()=>setModal('room')}
         visit={id=>visit(id,undefined,paired)} search={()=>setModal('search')}/>
-      <div className="chat-wrap" style={split?{width:chatSize}:undefined}>
+      <SlidingPane className="chat-wrap" style={split?{width:chatSize}:undefined}
+        layout={!chat || expanded ? undefined : split ? 'split' : panelVisible ? 'side' : 'full'}>
         {(chat || paired) && header}
         <Chat key={current.id} input={composer} isMain={current===main} {...{agent,current,drafts,enterToSend,toast,panelVisible,work,approval,split}}
           backToMain={(browser || paired) && !current.room && current!==main?()=>visit(main.id,undefined,paired):undefined}
           openDetail={openDetail} remove={confirmRemove}/>
-      </div>
+      </SlidingPane>
       {split && <>
         <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
         <div className="file-wrap">

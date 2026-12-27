@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { motionAllowed } from '../motion/preference'
 import type { Message } from './model'
 
@@ -33,17 +33,4 @@ export function useMessageMotion(messages:Message[],away:boolean) {
       {transform:'scale(1)'},
     ],{duration:260,easing:'ease-out'})
   },[])
-}
-
-// The panel unmounts immediately. Animate the remaining viewport without interpolating its width.
-export function usePanelReturn(list:RefObject<HTMLElement|null>,open:boolean) {
-  const wasOpen = useRef(open)
-  useLayoutEffect(()=>{
-    const closing = wasOpen.current && !open
-    wasOpen.current = open
-    if (!closing || document.hidden || !motionAllowed()) return
-    const settle = list.current?.animate([{translate:'-18px 0',opacity:.78},{translate:'0 0',opacity:1}],
-      {duration:180,easing:'cubic-bezier(.18,.78,.22,1)'})
-    return ()=>settle?.cancel()
-  },[open,list])
 }

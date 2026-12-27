@@ -4,7 +4,7 @@ import { useSession } from '../data/session'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
-import { useMessageMotion, usePanelReturn } from './motion'
+import { useMessageMotion } from './motion'
 import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
@@ -43,7 +43,6 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
   const dock = useRef<HTMLDivElement>(null)
   const [away,setAway] = useState(false)
   const badgeRef = useMessageMotion(messages,away)
-  usePanelReturn(list,panelVisible || split)
   const actions = useMemo<MessageActions>(()=>({
     toast, remove, openDetail,
     reply(quote) {

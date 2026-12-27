@@ -103,14 +103,18 @@ dialog.at-dialog {
 dialog.sc-list { width:min(512px,100% - 32px); }
 /* Keep the previous dialog mounted for native focus and scroll restoration. */
 dialog:is(.sc-list,.sc-detail):has(~ :is(.sc-detail,.sc-confirm)[open]) {
-  &, &::backdrop { opacity:0; }
-  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-    transition:opacity 60ms ease-out;
-  }
+  &, &::backdrop { visibility:hidden; transition:none; }
 }
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .sc-list ~ .sc-detail[open], .sc-detail ~ .sc-confirm[open] { transition-delay:60ms; }
-  :root:active-view-transition-type(dialog-exit) dialog:is(.sc-list,.sc-detail) { transition-delay:var(--fast-time); }
+/* Swap nested surfaces in one frame. Only the outer dialog fades in and out. */
+dialog.sc-list[open] ~ dialog.sc-detail[open],
+dialog.sc-detail[open] ~ dialog.sc-confirm[open] {
+  &, &::backdrop { transition:none; view-transition-name:none; }
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .dialog-body {
+      transition:translate var(--fast-time) var(--settle);
+      @starting-style { translate:0 -4px; }
+    }
+  }
 }
 .sc-list h3 { color:var(--muted); font-size:14px; font-weight:500; margin:20px 0 8px; }
 .sc-list .ap-task { padding:6px; background:var(--soft-fill,#f5f5f6); border-radius:12px; }

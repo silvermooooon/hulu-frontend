@@ -15,11 +15,18 @@ export type Destination = keyof typeof routes
 
 export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; navigate:(key:Destination)=>void; pendingCount?:number}) {
   const selection = useSelectionMark()
+  const [dismissedTip, setDismissedTip] = useState<Destination>()
   function item(key:Destination) {
     const count = key==='goals' ? pendingCount : 0
-    return <button key={key} className={'nav-'+key} aria-label={routes[key]} data-tip={routes[key]}
+    return <button key={key} className={'nav-'+key} aria-label={routes[key]}
+      data-tip={dismissedTip===key ? undefined : routes[key]}
       aria-description={count ? count+' 项待处理' : undefined}
-      aria-current={active===key?'page':undefined} onClick={() => navigate(key)}>
+      aria-current={active===key?'page':undefined}
+      onPointerLeave={()=>setDismissedTip(undefined)}
+      onClick={event=>{
+        if (event.detail) setDismissedTip(key)
+        navigate(key)
+      }}>
       {active===key && selection}
       <Icon name={key==='settings'?'menu':key} size={24}/>
       {count>0 && <span key={count} className="pending-count">{count}</span>}

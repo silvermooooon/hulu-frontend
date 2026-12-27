@@ -225,6 +225,19 @@
 .ap-approval summary > svg { margin: 12px 2px 0 auto; flex-shrink: 0; }
 .ap-approval .ap-row > span { overflow-wrap:anywhere; }
 .ap-approval p { white-space:pre-line; overflow-wrap:anywhere; }
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  @supports (interpolate-size:allow-keywords) and (transition-behavior:allow-discrete) {
+    :root:not([data-reduce-motion=true]) .ap-approval::details-content {
+      interpolate-size:allow-keywords;
+      block-size:0;
+      display:flow-root;
+      overflow:clip;
+      overflow-clip-margin:4px;
+      transition:block-size var(--enter-time) var(--settle), content-visibility var(--enter-time) allow-discrete;
+    }
+    :root:not([data-reduce-motion=true]) .ap-approval[open]::details-content { block-size:auto; }
+  }
+}
 .approval-open { display:block; margin-top:8px; color:var(--accent,#255dbd); font-weight:550; }
 .ap-schedule, .ap-approval p {
   margin: 8px 0 0 48px;

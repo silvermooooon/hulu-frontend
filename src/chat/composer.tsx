@@ -21,8 +21,12 @@ type Props = {
 }
 
 function fitDraft(el:HTMLTextAreaElement) {
+  // Hold the input row while measuring. Otherwise the temporary collapse clamps the chat's scrollTop.
+  const row = el.parentElement!
+  if (el.style.height && el.style.height!=='22px') row.style.height = row.offsetHeight+'px'
   el.style.height = '22px'
   el.style.height = el.scrollHeight+'px'
+  row.style.height = ''
 }
 
 export async function readFiles(files: File[]) {
@@ -41,11 +45,12 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
   const expanded = draft.files.length>0 || !!draft.quote
   const mentions = useMentions(room,input,draft.text,change)
   useLayoutEffect(()=>{
-    if (input.current) fitDraft(input.current)
+    const el = input.current
+    if (el && !('fieldSizing' in el.style)) fitDraft(el)
   },[draft.text,input])
   useLayoutEffect(()=>{
     const el = input.current
-    if (!el) return
+    if (!el || 'fieldSizing' in el.style) return
     let width = 0
     const observer = new ResizeObserver(([entry])=>{
       if (width === entry.contentRect.width) return

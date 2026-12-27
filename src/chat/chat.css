@@ -222,6 +222,7 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .input-line textarea {
   flex:1;
   min-width:0;
+  field-sizing:content;
   outline:0;
   border:0;
   font-size:15px;

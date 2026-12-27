@@ -54,6 +54,7 @@ interface FileViewProps {
 export function FileView({ file, close, toggleChat, toast, remove, onEdit }: FileViewProps) {
   const editable = isMarkdown(file)
   const hasText = typeof file.text === 'string'
+  const rawRtf = hasText && /\.rtf$/i.test(file.name)
   const [raw, setRaw] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [menu, setMenu] = useState<HTMLButtonElement | null>(null)
@@ -102,6 +103,7 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
           <Icon name="panel" size={22} />
         </button>
         <span title={file.name}>{fileTitle(file)}</span>
+        {rawRtf && <small>原始文本</small>}
       </div>
       {editable && onEdit && !raw && <div className="file-formats" role="toolbar" aria-label="文本格式"
         onMouseDown={event => event.preventDefault()}>
@@ -110,6 +112,9 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
         <Lens/>
       </div>}
       <div className="file-actions">
+        {rawRtf && <button title="下载原文件" aria-label="下载原文件" onClick={download}>
+          <Icon name="download" size={19} />
+        </button>}
         <button aria-expanded={!!menu} title="更多" onClick={event => {
           readDraft()
           setMenu(menu ? null : event.currentTarget)
@@ -124,7 +129,7 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
               <Icon name="code" size={17} />{raw ? '查看预览' : '查看源代码'}
             </button>}
             {hasText && <button onClick={() => copyText(draft, toast)}><Icon name="copy" size={17} />复制</button>}
-            <button onClick={download}><Icon name="download" size={17} />下载</button>
+            {!rawRtf && <button onClick={download}><Icon name="download" size={17} />下载</button>}
             {editable && <button onClick={() => window.print()}><Icon name="file" size={17} />下载为 PDF</button>}
             {remove && <button data-action="remove" onClick={remove}><Icon name="trash" size={17} />删除</button>}
           </div>

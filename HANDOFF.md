@@ -87,13 +87,17 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 ### 外观和动效
 
-外观和明暗在登录会话外管理，退出登录后保留，刷新后重置。设置中的主题强调色跟随当前会话的 `settings.color`。接入用户偏好时，先确定这两类状态各自的保存周期。重按已选项只播放水波，持久化应由值的变化触发。切换回调同步提交界面选择，网络请求可在选择更新后单独处理。
+外观和明暗在登录会话外管理，退出登录后保留，刷新后重置。个人强调色使用 `settings.color`，团队使用可选的 `settings.teamColor`，缺省时采用青绿色。接入用户偏好时，先确定这两类状态各自的保存周期。重按已选项只播放水波，持久化应由值的变化触发。切换回调同步提交界面选择，网络请求可在选择更新后单独处理。
 
 | 要改什么 | 从哪里改 |
 | --- | --- |
 | 默认外观、明暗和颜色 | [appearance.tsx](src/glass/appearance.tsx) 管理 `theme` 和 `mode`，同步根节点属性与浏览器主题色。[colors.css](src/glass/colors.css) 管理明暗变量和强调色。 |
 | 入口、图标、文案 | [controls.tsx](src/glass/controls.tsx) 定义侧栏开关和设置选项。两处共用 [TransitionButton](src/glass/transitionButton.tsx)，它处理触点、键盘中心和无动效时的直接提交。 |
-| 关闭或更换动效 | [main.tsx](src/main.tsx) 单独挂载 `RippleLayer`。移除其包裹和导入，保留 `Appearance` 即可关闭。更换动效时，新的 `TransitionContext` 实现接收视口坐标和提交回调，每次选择调用一次回调。 |
+| 工作模式 | [workMode.tsx](src/workspace/workMode.tsx) 记住各模式最近的会话、分栏与面板种类。当前会话有 `room` 就进入团队协作。搜索与事项共用完整数据。模式按钮复用换肤的 `TransitionButton`。[workPalette.css](src/glass/workPalette.css) 只覆盖团队配色。 |
+| 头像与工作模式菜单 | [workHeader.tsx](src/workspace/workHeader.tsx) 负责居中的头像、二级菜单和独立的 Room 入口。它与消息视图并列，切换当前对话时不跟随消息列表重建。个人资料来自当前会话服务的 `agent.profile`，参与状态由 `directory.selfId` 对应的 `room.members[].agent` 决定。切换时不修改成员。Agent 面板与 Room 详情共用一处侧栏，选择由 App 管理。 |
+| 日常交互 | [motion](src/motion) 集中控制面板、弹窗、选中标记和时长。[聊天动效](src/chat/motion.ts) 只观察已提交的消息快照。不要在服务端协议或模拟数据里添加播放标记。参数和测量见 [MOTION.md](MOTION.md)。 |
+| 减少动态效果 | [preference.ts](src/motion/preference.ts) 提供系统偏好及原生动画判断。手动选择由外观层持有，系统偏好优先。保存偏好时只保存用户的手动选择。 |
+| 调整或关闭水波 | [main.tsx](src/main.tsx) 单独挂载 `RippleLayer`。移除其包裹和导入，保留 `Appearance` 即可关闭。更换动效时，新的 `TransitionContext` 实现接收视口坐标和提交回调，每次选择调用一次回调。 |
 | 持续时间、连续点击、减少动态效果 | [ripple.tsx](src/glass/ripple.tsx) 处理快照、打断和清理。`duration` 的单位是毫秒，`settleAt` 是恢复玻璃的进度。[ripple.css](src/glass/ripple.css) 只负责过渡层和按压效果。 |
 | 水波强度、波距、换色时机 | [water.ts](src/glass/water.ts) 的 `wave` 集中定义折射深度、按压深度、波距与颜色延迟。给 `createLake` 相同的触点、视口和相位，再用 `draw(0…1)` 可重复得到同一帧。三组像素缓冲区会复用，保留历史帧时需复制。 |
 | Canvas、SVG 和玻璃性能 | [waterCanvas.ts](src/glass/waterCanvas.ts) 将三层像素写入折射贴图、换色遮罩与反光画布。页面和原生设置弹窗共享一次折射。[theme.css](src/glass/theme.css) 在新画面变化时用 `--glass-backdrop` 暂停参与切换的玻璃滤镜，其他控件保持原样。 |
@@ -106,7 +110,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 | 审阅项 | 发现与调整 |
 | --- | --- |
-| 模块依赖 | 复查 65 个 TypeScript 与 TSX 文件、221 条本地 TypeScript 静态导入。运行时依赖与包含类型的依赖均未发现循环，没有 `.ts` 反向导入 `.tsx`。外观目录不导入业务、会话或模拟数据模块 |
+| 模块依赖 | 本轮复查 src 下 70 个 TypeScript 与 TSX 文件、248 条本地 TypeScript 静态导入。运行时依赖与包含类型的依赖均未发现循环，没有 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
 | 动效隔离 | 在临时副本中移走水波层、过渡样式、Canvas 适配和水面计算四个文件，只调整入口。两份生产构建均通过。侧栏和设置切换四种组合的结果一致，紫色偏好、未发送草稿与 Markdown 分栏均保留 |
 | 水波对照 | 在五种视口各选三个触点，固定相位，每组采样 73 帧。共 1,095 帧的位移、遮罩和反光图片与重构前一致。另在无浏览器的环境用 35 组输入核对起点、终点、折射和重复采样。此对照只覆盖水波图层，实际流畅度仍受浏览器和设备影响 |
 | 会话隔离 | 找到身份、预定任务、资源库、目标、设置五处模块级可变会话数据。已改为登录实例或组件持有。模拟层以外只有 `main.tsx` 直接导入 `src/demo` |

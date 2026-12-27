@@ -1,0 +1,71 @@
+.mode-bridge {
+  position:absolute;
+  top:100%;
+  left:50%;
+  translate:-50% 0;
+  padding-top:8px;
+  width:min(246px,100cqw - 16px);
+  z-index:-1;
+}
+/* Keep diagonal pointer paths to the two ends of the switch over the anchor. */
+.mode-bridge::before {
+  content:"";
+  position:absolute;
+  inset:-56px 0 100%;
+  clip-path:polygon(calc(50% - 26px) 0,calc(50% + 26px) 0,100% 100%,0 100%);
+}
+.work-mode {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:3px;
+  border-radius:24px;
+  padding:4px;
+  background:var(--sheet);
+  box-shadow:0 0 0 1px var(--line),0 8px 28px #11243e1c,0 2px 6px #11243e0a;
+  transform-origin:50% 0;
+  user-select:none;
+}
+[data-theme=glass] .work-mode {
+  background:var(--glass-fill);
+  background-color:light-dark(#f8fbffe3,#172434ef);
+  box-shadow:var(--rim),0 10px 30px #0b25431c;
+  backdrop-filter:var(--glass-backdrop,blur(22px) saturate(150%));
+}
+.work-mode button {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:38px;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:500;
+  border-radius:21px;
+}
+.work-mode button[data-mode=personal] { --mode-color:light-dark(#2564be,#9bc8ff); }
+.work-mode button[data-mode=team] { --mode-color:light-dark(#00705e,#77e0c7); }
+.work-mode svg { color:var(--mode-color); }
+.work-mode button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--mode-color) 9%,transparent);
+  color:var(--mode-color);
+  font-weight:600;
+}
+.work-mode button:hover { background:color-mix(in srgb,var(--mode-color) 15%,transparent); }
+.work-mode button:focus-visible { outline-offset:-2px; }
+.work-mode button[aria-pressed=true] svg { stroke-width:2.2; }
+.work-mode .mode-unread { position:absolute; top:7px; right:8px; width:6px; height:6px; border-radius:50%; background:#e44853; }
+@media (hover:none), (any-pointer:coarse) {
+  .work-mode button { height:46px; }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .work-mode {
+    transition:opacity var(--fast-time), transform var(--enter-time) var(--settle);
+    @starting-style { opacity:0; transform:translateY(-5px) scale(.95); }
+  }
+  .work-mode button { transition:background-color var(--fast-time); }
+}
+@media (forced-colors:active) {
+  .work-mode { border:1px solid CanvasText; }
+  .work-mode [aria-pressed=true] { outline:2px solid Highlight; outline-offset:-2px; }
+}

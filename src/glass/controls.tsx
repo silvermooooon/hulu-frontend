@@ -36,7 +36,7 @@ export function AppearanceSwitch() {
 }
 
 export function AppearanceOptions() {
-  const {theme,mode,setTheme,setMode} = useAppearance()
+  const {theme,mode,reduceMotion,motionLocked,setTheme,setMode,setReduceMotion} = useAppearance()
   return <>
     <div className="appearance-options" role="group" aria-label="外观">
       <strong>外观</strong>
@@ -52,5 +52,9 @@ export function AppearanceOptions() {
         <TransitionButton aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}><ModeIcon dark size={15}/>深色</TransitionButton>
       </div>
     </div>
+    <button type="button" className="pref-row" role="switch" aria-checked={reduceMotion}
+      disabled={motionLocked} onClick={()=>setReduceMotion(!reduceMotion)}>
+      <span>减少动态效果{motionLocked && <small>已按系统设置开启</small>}</span><i/>
+    </button>
   </>
 }

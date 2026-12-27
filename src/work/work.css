@@ -17,10 +17,8 @@
   padding: 11px 1px 13px;
 }
 .work-tabs button:hover { color: var(--ink); }
-.work-tabs [aria-pressed=true] { color: var(--accent, var(--ink)); font-weight: 600; }
-.work-tabs [aria-pressed=true]::after {
-  content: '';
-  position: absolute;
+.work-tabs [aria-pressed=true] { color: var(--accent, var(--ink)); font-weight: 600; isolation:isolate; }
+.work-tabs .selection-mark {
   inset: auto 0 -1px;
   height: 3px;
   border-radius: 2px;

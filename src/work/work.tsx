@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
+import { useSelectionMark } from '../motion/selection'
 import { resultLabel, type Resolution, type WorkItem } from './model'
 import type { Work } from './useWork'
 import './work.css'
@@ -13,19 +14,20 @@ const groups = [
 
 export function WorkPage({work, goals}:{work:Work; goals:ReactNode}) {
   const [tab, select] = useState('待处理')
+  const selection = useSelectionMark()
   const done = tab==='已处理'
   return <section className="workspace-page work-page" aria-label="我的事项">
     <div className="wp-content">
       <h1>我的事项</h1>
       <div className="work-tabs" role="group" aria-label="事项分类">
         {['待处理','已处理','目标'].map(name=>
-          <button key={name} aria-pressed={name===tab} onClick={()=>select(name)}>{name}</button>)}
+          <button key={name} aria-pressed={name===tab} onClick={()=>select(name)}>{name===tab && selection}{name}</button>)}
       </div>
       <div hidden={tab!=='目标'}>{goals}</div>
       {tab!=='目标' && groups.map(group=>{
         const rows = work.items.filter(item=>item.kind===group.kind && !!item.result===done)
         if (done && !rows.length) return null
-        return <section className="work-group" data-kind={group.kind} key={group.kind}>
+        return <section className="work-group" data-kind={group.kind} key={tab+group.kind}>
           <h2>{done ? group.done : group.pending}<span>{rows.length}</span></h2>
           {rows.length ? <div className="work-list">
             {rows.map(item=><WorkRow key={item.key} item={item} work={work}/>)}

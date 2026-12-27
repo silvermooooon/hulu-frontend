@@ -1,13 +1,13 @@
 import { createContext, useContext, type ComponentPropsWithoutRef } from 'react'
 
 export type PlayTransition = (origin:{x:number; y:number}, commit:()=>void)=>void
-type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>,'onClick'|'onPointerDown'> & {onClick:()=>void}
+type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>,'onClick'|'onPointerDown'> & {onClick?:()=>void; transition?:boolean}
 
 export const TransitionContext = createContext<PlayTransition | null>(null)
 
-export function TransitionButton({onClick,...props}:ButtonProps) {
+export function TransitionButton({onClick,transition=true,...props}:ButtonProps) {
   const play = useContext(TransitionContext)
-  if (!play) return <button type="button" {...props} onClick={onClick}/>
+  if (!play || !onClick || !transition) return <button type="button" {...props} onClick={onClick}/>
 
   return <button type="button" {...props} data-transition-trigger=""
     onPointerDown={event=>{

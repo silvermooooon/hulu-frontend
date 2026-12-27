@@ -20,7 +20,8 @@
       box-shadow: var(--rim), 0 6px 18px #173b6012;
     }
     .wp-filters button { font-weight: 500; }
-    .wp-filters button[aria-pressed=true], .wp-form button[type=submit],
+    .wp-filters button[aria-pressed=true] { color:white; }
+    .wp-filters .selection-mark, .wp-form button[type=submit],
     .wp-goals [aria-pressed=true] .wp-mark, .wp-add, .hulu-login button {
       background: var(--accent-fill);
       border-color: var(--accent-fill);

@@ -40,10 +40,11 @@ button.round {
 .primary:hover { background:light-dark(#333,#d4d6da); }
 .primary.destructive { background:#da3d3d; color:white; }
 .danger { color:var(--danger); }
-.app, .work-area, .page-wrap { display:flex; width:100%; min-width:0; height:100dvh; }
-.app { isolation: isolate; }
+.app, .work-area, .page-wrap { display:flex; width:100%; min-width:0; height:100%; }
+.app { isolation: isolate; position:relative; height:100dvh; }
 .work-area,.page-wrap { flex:1; position:relative; }
 .chat-wrap, .file-wrap { flex:1; min-width:0; }
+.chat-wrap { position:relative; container:chat-frame / inline-size; }
 .agent-wrap { flex:none; width:min(360px,100%); border-left:1px solid var(--line); }
 .app[data-split=true] .chat-wrap {
   flex:none;
@@ -55,7 +56,7 @@ button.round {
 .resize::before { content:""; position:absolute; inset:0 -4px; }
 .resize:hover::after, .resize:active::after { content:""; position:absolute; inset:0 -1px; background:#bbc2ca; }
 .app[data-wide=true] :is(.chat-wrap,.resize) { display:none; }
-.app:not([data-wide=true]) .list-trigger { display:none; }
+.list-trigger { display:none; }
 .app[data-split=true] .thread-list { display:none; }
 .app[data-split=true] .list-trigger { display:flex; }
 @media (max-width: 1160px) {
@@ -69,7 +70,7 @@ button.round {
 }
 @media (max-width: 710px) {
   .app .thread-list { display:none; }
-  .app[data-drawer=false] .list-trigger { display:flex; }
+  .app .list-trigger { display:flex; }
   .app .thread-list { width:228px; }
 }
 .app[data-drawer=true] .thread-list { display:flex; position:absolute; inset:0 auto 0 0; z-index:9; box-shadow:var(--shadow); }
@@ -97,7 +98,7 @@ button.round {
   .app .rail hr,.app .rail button::after { display:none; }
   .app .rail button { width:38px; height:38px; }
   .app .rail svg { width:21px; }
-  .work-area,.page-wrap { height:calc(100dvh - 50px); }
+  .app { padding-bottom:50px; }
   .app .agent-panel, .app .file-view { border:none; }
 }
 .popover {
@@ -113,7 +114,6 @@ button.round {
   background:light-dark(#fffffffa,#2a2b2efa);
   backdrop-filter:blur(18px);
   box-shadow:0 4px 24px #11151a1a, 0 0 0 1px #00000008;
-  animation:appear .14s ease-out;
 }
 .popover button {
   display:flex;
@@ -126,7 +126,6 @@ button.round {
   text-align:left;
 }
 .popover button:hover { background:var(--hover,#0000000a); }
-@keyframes appear { from { opacity:0; transform:translateY(2px); } }
 dialog {
   padding:0;
   border:none;
@@ -136,7 +135,6 @@ dialog {
   color:var(--ink);
   background:var(--surface,white);
   box-shadow:0 16px 80px light-dark(#0002,#0006);
-  animation:appear .14s ease;
 }
 dialog::backdrop { background:rgba(8,10,12,.36); }
 .dialog-body { padding:20px 24px 24px; }

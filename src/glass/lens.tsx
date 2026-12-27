@@ -47,19 +47,18 @@ function displacement(width:number, height:number, radius:number) {
 }
 
 // Only Blink reliably samples a live HTML backdrop through an SVG filter.
-const liveBackdrop = CSS.supports('backdrop-filter','url(#lens)') && CSS.supports('-webkit-app-region','drag')
+const liveBackdrop = typeof CSS !== 'undefined' && CSS.supports('backdrop-filter','url(#lens)') && CSS.supports('-webkit-app-region','drag')
 
 export function Lens() {
-  const glass = useAppearance().theme === 'glass'
+  const {theme,reduceMotion} = useAppearance()
+  const glass = theme === 'glass'
   const id = useId()
   const image = useRef<SVGFEImageElement>(null)
   useLayoutEffect(()=>{
     if (!glass) return
     const source = image.current!
     const control = source.closest('svg')!.parentElement!
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     function light(e:PointerEvent) {
-      if (reduced.matches) return
       const rect = control.getBoundingClientRect()
       control.style.setProperty('--light-at', `${e.clientX-rect.left}px ${e.clientY-rect.top}px`)
     }
@@ -71,14 +70,14 @@ export function Lens() {
       control.style.setProperty('--lens',`url(#${id})`)
     })
     if (liveBackdrop) resize.observe(control)
-    control.addEventListener('pointermove',light)
+    if (!reduceMotion) control.addEventListener('pointermove',light)
     return ()=>{
       resize.disconnect()
       control.style.removeProperty('--lens')
       control.style.removeProperty('--light-at')
       control.removeEventListener('pointermove',light)
     }
-  },[glass,id])
+  },[glass,id,reduceMotion])
 
   if (!glass) return null
   return <svg width="0" height="0" className="lens-map" aria-hidden="true" focusable="false">

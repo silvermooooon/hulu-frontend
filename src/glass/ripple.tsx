@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { motionAllowed } from '../motion/preference'
 import { TransitionContext, type PlayTransition } from './transitionButton'
 import { prepareWater } from './waterCanvas'
 import './ripple.css'
@@ -18,7 +19,7 @@ export function RippleLayer({children}:{children:ReactNode}) {
 
   const play:PlayTransition = (origin,commit)=>{
     active.current?.skipTransition()
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) {
+    if (!document.startViewTransition || !motionAllowed()) {
       commit()
       return
     }
@@ -81,6 +82,7 @@ function animateRipple(transition:ViewTransition,paint:(progress:number)=>void) 
   })
 
   function update() {
+    if (root.dataset.reduceMotion==='true') return transition.skipTransition()
     const progress = animation.effect!.getComputedTiming().progress ?? 1
     if (progress!==previous) paint(progress)
     if (previous<settleAt && progress>=settleAt) root.dataset.ripple = 'settling'

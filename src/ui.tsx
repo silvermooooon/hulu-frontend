@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent,
 import { createPortal } from 'react-dom'
 
 const icons = {
+  person: <><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></>,
   room: <><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20v-1.3a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20m-.4-15.3a3.4 3.4 0 0 1 0 6.6m2.5 2.6a5 5 0 0 1 3.9 4.8V20"/></>,
   locate: <><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></>,
   chat: <path d="M3 20.8 4 17a8.2 8.2 0 0 1-2-5.4C2 6.8 6.5 3 12 3s10 3.8 10 8.6S17.5 20 12 20c-1.8 0-3.3-.4-4.6-.9Z"/>,
@@ -58,7 +59,8 @@ export function Popover({anchor, close, children, className=''}: OverlayProps & 
       const top = r.bottom + 6 + node.offsetHeight < innerHeight
         ? r.bottom + 6 : Math.max(8, r.top - node.offsetHeight - 6)
       const left = Math.max(8, Math.min(innerWidth - node.offsetWidth - 8, r.left + (r.width - node.offsetWidth) / 2))
-      Object.assign(node.style, {left: left+'px', top: top+'px'})
+      const origin = r.left+r.width/2-left
+      Object.assign(node.style, {left:left+'px',top:top+'px',transformOrigin:origin+'px '+(top>=r.bottom?'top':'bottom')})
     }
     position()
     const observer = new ResizeObserver(position)

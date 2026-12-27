@@ -124,7 +124,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
               }
             }}/>}
         {busy ? <button className="round primary" title="停止生成" aria-label="停止生成" onClick={stop}><Icon name="stop" size={18}/></button>
-          : ready ? <button className="round primary" disabled={paused} title={paused?'请先处理上方的批准请求':'发送'} aria-label="发送" onClick={submit}><Icon name="send" size={20}/></button>
+          : ready ? <button className="round primary" disabled={paused} title={paused?'请先处理上方的批准请求':'发送'} aria-label="发送" onClick={submit}><Icon key="send" name="send" size={20}/></button>
           : <button className="round" title={recording?'结束模拟语音':'语音输入'} aria-label={recording?'结束模拟语音':'语音输入'} onClick={()=>{
             setRecording(!recording)
             if (recording) change({text:'帮我整理一下今天的会议记录。'})

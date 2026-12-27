@@ -30,6 +30,7 @@ export type Preferences = {
   folders:Record<string,string>
   status:Agent['status']
   color:string
+  teamColor?:string
   enterToSend:boolean
 }
 export type SettingsService = Source<Preferences> & {

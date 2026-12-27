@@ -5,9 +5,12 @@ import { useSession, useSnapshot } from '../data/session'
 import type { Preferences as Settings } from './model'
 import { Dialog, Icon } from '../ui'
 import './preferences.css'
+import { modeNames, type WorkMode } from './workMode'
 import { AppearanceOptions } from '../glass/controls'
 
 type PreferencesProps = {
+  mode: WorkMode
+  color: string
   close: () => void
   logout: () => void
   initialSection?: 'permissions'
@@ -33,7 +36,7 @@ const details = {
 }
 type Detail = keyof typeof details
 
-export function Preferences({close,logout,initialSection}:PreferencesProps) {
+export function Preferences({close,logout,initialSection,mode,color:modeColor}:PreferencesProps) {
   const {agent,settings,run} = useSession()
   const schedules = useSnapshot(agent).schedules.filter(task=>task.status!=='removed')
   const prefs = useSnapshot(settings)
@@ -82,15 +85,15 @@ export function Preferences({close,logout,initialSection}:PreferencesProps) {
     switch (page) {
       case 'general': return <>
         <div className="pref-group">
-          <Row label="演示账户" note="个人工作区" icon={<span className="pref-portrait">我</span>} onClick={()=>open('account')}/>
+          <Row label="演示账户" note={modeNames[mode]} icon={<span className="pref-portrait">我</span>} onClick={()=>open('account')}/>
         </div>
         <div className="pref-group">
           <AppearanceOptions/>
           <div className="pref-row pref-colors">
-            <span>主题颜色</span>
+            <span>{mode==='personal'?'个人':'协作'}主题颜色</span>
             <div role="group" aria-label="主题颜色">{colors.map(color=>
-              <button key={color} title={color} aria-label={color} aria-pressed={prefs.color===color}
-                data-pref-color={color} onClick={()=>change({color})}>{prefs.color===color && <Icon name="check" size={15}/>}</button>
+              <button key={color} title={color} aria-label={color} aria-pressed={modeColor===color}
+                data-pref-color={color} onClick={()=>change(mode==='team'?{teamColor:color}:{color})}>{modeColor===color && <Icon name="check" size={15}/>}</button>
             )}</div>
           </div>
         </div>
@@ -163,7 +166,7 @@ export function Preferences({close,logout,initialSection}:PreferencesProps) {
   function detailPage(page:Detail) {
     switch (page) {
       case 'account': return <>
-        <div className="pref-group"><Row label="身份" value="演示账户"/><Row label="工作区" value="个人工作区"/></div>
+        <div className="pref-group"><Row label="身份" value="演示账户"/><Row label="工作区" value={modeNames[mode]}/></div>
         <Example>此账户仅用于本地体验。退出后可以从欢迎页重新进入。</Example>
       </>
       case 'connectors': return sectionPage('connectors')
@@ -212,7 +215,7 @@ export function Preferences({close,logout,initialSection}:PreferencesProps) {
           choose={value=>change({taskRules:{...prefs.taskRules,[task.id]:value}})}/>
       </Group>
       case 'data': return <Group title="本地演示">
-        <Row label="主题颜色" value={prefs.color}/>
+        <Row label="主题颜色" value={modeColor}/>
         <Row label="浏览器模式" value={prefs.browser}/>
         <Row label="网页访问" value={prefs.web}/>
         {schedules.map(item=><Row key={item.id} label={item.title} value={prefs.taskRules[item.id] ?? '使用默认设置'}/>)}

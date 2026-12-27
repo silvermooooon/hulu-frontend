@@ -78,12 +78,8 @@
   .web-panel { background-color:var(--sheet); border:none; }
   [data-theme=glass] .web-panel { background-color:var(--paper); }
 }
-.app[data-browser=true] .chat .list-trigger { width:36px; height:36px; justify-content:center; padding:0; }
-.app[data-browser=true] .list-trigger span { display:none; }
 .chat .web-back { position:absolute; top:14px; left:12px; background:var(--glass-fill,white); box-shadow:var(--rim,var(--shadow)); z-index:3; }
-.chat .web-back + .list-trigger { left:52px; top:12px; }
 .app[data-browser=true] .stream { padding-inline:16px; }
 @container chat (max-width:360px) {
   .chat .web-back { display:none; }
-  .chat .web-back + .list-trigger { left:12px; }
 }

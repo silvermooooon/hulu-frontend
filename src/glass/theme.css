@@ -31,8 +31,6 @@
 .appearance-options [aria-pressed=true] { background: var(--raised); box-shadow: 0 1px 4px #0002; font-weight: 550; }
 
 @media (min-width:541px) and (max-height:690px) {
-  .app nav.rail { gap: clamp(2px,1dvh,8px); padding-top: 0; justify-content: center; }
-  .app .rail button { height: min(44px,9dvh); }
   .rail :is(.appearance-switch,.nav-settings) { position: relative; bottom: auto; }
   .rail .nav-settings { order: 1; }
   .appearance-switch span { display: none; }
@@ -65,14 +63,14 @@
     .app, .hulu-login { background: var(--wallpaper); }
     button:focus-visible, summary:focus-visible { outline: 3px solid #0071e392; outline-offset: 1px; }
     .lens-map { position: absolute; pointer-events: none; width: 0; height: 0; }
-    :is(.agent-trigger,.list-trigger,.composer,.latest,.thread-search,.message-actions,
+    :is(.list-trigger,.room-trigger,.composer,.latest,.thread-search,.message-actions,
       .ap-options,.ap-close,.ap-edit,.file-formats,.file-actions,.popover,dialog) {
       background: var(--glass-fill);
       box-shadow: var(--rim);
       -webkit-backdrop-filter: var(--glass-backdrop,var(--glass-blur));
       backdrop-filter: var(--glass-backdrop,var(--glass-blur) var(--lens, ));
     }
-    :is(.thread-search,.agent-trigger,.composer,.file-formats,.file-actions):hover {
+    :is(.thread-search,.composer,.file-formats,.file-actions):hover {
       background: radial-gradient(115px 46px at var(--light-at,25% 0%), var(--glint,#ffffff96), transparent),var(--glass-fill);
     }
     :is(.rail button,.agent-trigger,.list-trigger,.round,.thread-search,.file-toolbar button,.wp-add) {
@@ -108,17 +106,16 @@
       border-color: light-dark(#314c661a,var(--line));
     }
     .rail { background-color: light-dark(#ffffff73,#0a152998); gap: clamp(4px,1vh,12px); }
-    .rail button:hover { color: var(--ink); background: var(--hover,#fff7); }
-    .rail button[aria-current] {
-      color: var(--accent); background: var(--glass-fill); box-shadow: var(--rim);
-    }
+    .rail button:hover:not([aria-current]) { color: var(--ink); background: var(--hover,#fff7); }
+    .rail button[aria-current] { color: var(--accent); }
+    .rail .selection-mark { background: var(--glass-fill); box-shadow: var(--rim); }
     .rail button[aria-current].nav-chat svg { fill: currentColor; }
     .rail button svg { stroke-width: 1.8; width: 22px; }
     .rail .appearance-switch { color: var(--accent); }
     .rail hr { border-color: light-dark(#3554762e,var(--line)); }
     .thread-list { padding-block: 16px; }
     .app[data-drawer=true] .thread-list { background-color: light-dark(#f5faffbf,#152033ed); }
-    .thread-head { gap: 7px; margin-bottom: 16px; }
+    .thread-head { gap:7px; margin-bottom:12px; }
     .thread-search { color: var(--muted); border: 0; height: 34px; gap: 7px; }
     .thread { margin-bottom: 3px; }
     .thread:hover { background: var(--soft-fill); }

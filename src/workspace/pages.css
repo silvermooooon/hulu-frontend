@@ -81,7 +81,8 @@
   font-size: 13px;
 }
 .wp-filters button:hover { color: var(--ink); }
-.wp-filters button[aria-pressed=true], .wp-add {
+.wp-filters button[aria-pressed=true] { position:relative; isolation:isolate; color:var(--ink); }
+.wp-filters .selection-mark, .wp-add {
   background: var(--raised);
   color: var(--ink);
   box-shadow: var(--wp-shadow);
@@ -155,10 +156,9 @@ dialog.reading-dialog { width:min(480px,100% - 28px); }
   border-right:1px solid var(--line);
 }
 .app[data-paired=true][data-drawer=false] .thread-list { display:none; }
-.app[data-paired=true][data-drawer=false] .list-trigger { display:flex; }
+.app[data-paired=true] .list-trigger { display:flex; }
 .app[data-paired=true] .resize { z-index:5; }
 .app[data-paired=true]:has(.library) .pair-return { display:grid; }
-.app[data-paired=true] .room-trigger { max-width:calc(100% - 106px); }
 @container workspace (max-width:905px) {
   .app .page-wrap .workspace-page .wp-content { padding-top:22px; }
   .app .pair-toggle { left:auto; right:16px; top:24px; background:var(--surface,var(--paper)); box-shadow:var(--shadow); }
@@ -168,5 +168,4 @@ dialog.reading-dialog { width:min(480px,100% - 28px); }
   .app[data-paired=true] .page-wrap,.app[data-paired=true] .resize { display:none; }
   .app .pair-return { display:grid; }
   .app[data-paired=true] .web-back { display:none; }
-  .app[data-paired=true] .web-back + .list-trigger { left:12px; }
 }

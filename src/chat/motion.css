@@ -1,0 +1,41 @@
+.user .message { transform-origin: right bottom; }
+.agent .message { transform-origin: left bottom; }
+.reaction-badge { transform-origin: center top; }
+
+/* Keep the quoted text at full contrast. The outline remains visible without motion. */
+.row[data-located] .message::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -4px;
+  border-radius: 25px;
+  outline: 2px solid var(--accent,#356496);
+  animation: message-focus 940ms ease-out forwards;
+}
+@keyframes message-focus {
+  0%,48% { opacity:1; }
+  to { opacity:0; }
+}
+
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .draft-quote, .draft-files, .approval-card, .typing, .room-pending {
+    transition: translate var(--enter-time) var(--settle), opacity var(--fast-time);
+  }
+  .popover .emoji-list button {
+    transition: transform var(--enter-time) var(--move-ease), scale var(--enter-time) var(--move-ease);
+  }
+  .room-pending .typing { transition:none; }
+  @starting-style {
+    .draft-quote, .draft-files { translate:0 8px; opacity:0; }
+    .approval-card { translate:0 15px; opacity:0; }
+    .typing, .room-pending { translate:0 6px; opacity:0; }
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  /* Only move the action glyphs. Their hit targets stay aligned with the bubble. */
+  .user { --action-x:5px; }
+  .message:is(:hover,:focus-within) .message-actions svg {
+    animation: action-in var(--enter-time) var(--settle);
+  }
+  @keyframes action-in { from { translate:var(--action-x,-5px) 0; } }
+}

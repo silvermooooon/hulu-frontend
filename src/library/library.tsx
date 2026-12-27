@@ -148,7 +148,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
       </nav>
     </aside>
     <main ref={main} className="lib-main">
-      <div className="lib-content">
+      <div className="lib-content" key={active?.id ?? section}>
         {active && !selection && <button className="lib-back" onClick={()=>navigate(path.slice(0,-1))}>
           <Icon name="back" size={17}/>返回{data.items.find(item=>item.id===path.at(-2))?.name || (key?'搜索结果':section+'列表')}
         </button>}

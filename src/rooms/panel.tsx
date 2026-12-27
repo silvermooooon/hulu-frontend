@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSession } from '../data/session'
 import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
+import { SegmentMark } from '../motion/selection'
 import { RoomDialog, RoomFields } from './form'
 import { Face, RoomStack } from './identity'
 import { counts, participants, speaker } from './model'
@@ -29,6 +30,7 @@ export function RoomPanel({current,agentName,close,openFile,locate,archive}:Pane
       <button className="round" aria-label="关闭 Room 详情" onClick={close}><Icon name="close" size={18}/></button>
     </header>
     <div className="room-tabs" role="group" aria-label="Room 分页">
+      <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
       {tabs.map(label=><button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}
     </div>
     <div className="room-body" key={tab}>

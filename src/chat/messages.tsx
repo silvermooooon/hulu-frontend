@@ -19,6 +19,7 @@ export type MessageActions = {
 }
 
 type MessageProps = {
+  badgeRef: (badge:HTMLElement|null)=>void
   actions: MessageActions
   message: Message
   item?: WorkItem
@@ -31,7 +32,7 @@ type MessageProps = {
 
 const itemLabels = {task:'我的待办',approval:'待我审批',decision:'待我决策'}
 
-export const MessageRow = memo(function MessageRow({message, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
+export const MessageRow = memo(function MessageRow({message, badgeRef, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
@@ -74,8 +75,8 @@ export const MessageRow = memo(function MessageRow({message, directory, agentNam
           <span>{resultLabel(item) || itemLabels[item.kind]}</span><Icon name="chevronRight" size={12}/>
         </button>}
         {reaction && (mine
-          ? <span className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
-          : <button className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
+          ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
+          : <button key={reaction} ref={badgeRef} className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
         <div className="message-actions">
           {!mine && <button className="round" title="留下心情" aria-label="留下心情"
             onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
@@ -119,5 +120,6 @@ export function reveal(id:string, toast:(text:string)=>void) {
   const row = document.getElementById('message-'+id)
   if (!row) return toast('原消息已删除')
   row.scrollIntoView({block:'center'})
-  row.animate([{opacity:0.35},{opacity:1}],{duration:600})
+  row.dataset.located = ''
+  window.setTimeout(()=>delete row.dataset.located,950)
 }

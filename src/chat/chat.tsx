@@ -1,17 +1,18 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { Avatar } from '../agent/avatar'
-import { statusLabels, type Agent } from '../agent/model'
+import type { Agent } from '../agent/model'
 import { useSession } from '../data/session'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
+import { useMessageMotion, usePanelReturn } from './motion'
 import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
-import { Lens } from '../glass/lens'
-import { counts, speaker } from '../rooms/model'
+import './motion.css'
+import { speaker } from '../rooms/model'
 import { Face, RoomStack } from '../rooms/identity'
 import type { Work } from '../work/useWork'
+import type { WorkItem } from '../work/model'
 import { ApprovalCard } from '../requests/approval'
 import { QuestionCard } from '../requests/question'
 
@@ -26,11 +27,10 @@ type ChatProps = Pick<MessageActions,'toast'|'openDetail'|'remove'> & {
   panelVisible: boolean
   split: boolean
   backToMain?: ()=>void
-  showPanel: ()=>void
-  showThreads: ()=>void
+  approval?: Extract<WorkItem,{fromCard:true; kind:'approval'}>
 }
 
-export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,showPanel,showThreads,toast,openDetail,remove,work}:ChatProps) {
+export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,approval,toast,openDetail,remove,work}:ChatProps) {
   const {chat,directory,work:tasks,run} = useSession()
   const {id:threadId, messages, phase, room} = current
   const {open:openWork} = work
@@ -38,12 +38,12 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
   const links = useMemo(()=>new Map(work.items
     .filter(item=>item.threadId===threadId && item.messageId)
     .map(item=>[item.messageId,item])),[work.items,threadId])
-  const approval = Array.from(links.values())
-    .filter(item=>item.fromCard && item.kind==='approval').find(item=>!item.result)
   const hasRequests = messages.some(m=>m.card)
   const list = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const [away,setAway] = useState(false)
+  const badgeRef = useMessageMotion(messages,away)
+  usePanelReturn(list,panelVisible || split)
   const actions = useMemo<MessageActions>(()=>({
     toast, remove, openDetail,
     reply(quote) {
@@ -74,33 +74,16 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     observer.observe(dock.current!)
     return ()=>observer.disconnect()
   },[away])
+  const previousCount = useRef(messages.length)
   useLayoutEffect(()=>{
-    if (!away || phase==='thinking') toBottom()
+    const sent = messages.length>previousCount.current && messages.at(-1)?.role==='user'
+    previousCount.current = messages.length
+    if (!away || sent) toBottom()
   },[messages,phase,panelVisible,split,room?.pending])
 
   return <main className={room?'chat room-chat':'chat'} aria-label={current.title}>
     <div className="top-fade"/>
     {backToMain && <button className="round web-back" title="返回主要聊天" aria-label="返回主要聊天" onClick={backToMain}><Icon name="back"/></button>}
-    <button className="list-trigger" aria-label="打开聊天、旁聊和 Room" onClick={showThreads}>
-      <Icon name="list" size={19}/><span>聊天</span>
-    </button>
-    {room ? <button className="room-trigger" onClick={showPanel} aria-expanded={panelVisible}
-      aria-label={current.title+' · '+counts(room.members)+' · Room 详情'} title={current.title+' · Room 详情'}>
-      <RoomStack members={room.members}/>
-      <strong>{current.title}</strong><small>{counts(room.members)}</small>
-      <Icon name="chevronDown" size={15}/><Lens/>
-    </button> : !panelVisible && <button className="agent-trigger" onClick={showPanel} aria-label={'打开 '+agent.name+' 的 Agent 面板'}
-      title={agent.name+' · '+(approval?'需要批准':statusLabels[agent.status])}>
-      <Avatar status={agent.status} size={54}/>
-      <span>{agent.name}{approval && <small className="approval-label">
-        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-          <circle cx="6" cy="6" r="6" fill="currentColor"/>
-          <path d="M6 5.5v3.4M6 3.1v.1" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-        </svg>
-        需要批准
-      </small>}</span>
-      <Lens/>
-    </button>}
     <div className="messages" ref={list} onScroll={e=>{
       const el=e.currentTarget
       if(el.clientHeight) setAway(el.scrollHeight-el.scrollTop-el.clientHeight>40)
@@ -113,7 +96,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
         {messages.map((m,i)=>{
           const prev = messages[i-1], next = messages[i+1]
           const item = links.get(m.id)
-          return <MessageRow key={m.id} message={m} item={item} actions={actions} directory={directory} agentName={agent.name}
+          return <MessageRow key={m.id} message={m} badgeRef={badgeRef} item={item} actions={actions} directory={directory} agentName={agent.name}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
               paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             joinedTop={!m.divider && m.role===prev?.role && m.senderId===prev.senderId && !prev.reaction}

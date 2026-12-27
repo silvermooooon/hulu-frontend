@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Avatar } from '../agent/avatar'
 import type { StartDiscussion, Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
+import { useSelectionMark } from '../motion/selection'
 import { Library } from '../library/library'
 import { WorkPage } from '../work/work'
 import type { Work } from '../work/useWork'
@@ -77,6 +78,7 @@ function Ideas({onDraft}:{onDraft:StartDiscussion}) {
   const {workspace,run} = useSession()
   const {ideas:entries} = useSnapshot(workspace)
   const [saved,filter] = useState(false)
+  const selection = useSelectionMark()
   const [editing,edit] = useState<Idea>()
   const [draft,change] = useState<Omit<Idea,'id'>>()
   const visible = entries.filter(idea=>!saved || idea.marked)
@@ -87,8 +89,8 @@ function Ideas({onDraft}:{onDraft:StartDiscussion}) {
   return <>
     <div className="wp-actions">
       <div className="wp-filters" role="group" aria-label="分类筛选">
-        <button aria-pressed={!saved} onClick={()=>filter(false)}>全部</button>
-        <button aria-pressed={saved} onClick={()=>filter(true)}>已收藏</button>
+        <button aria-pressed={!saved} onClick={()=>filter(false)}>{!saved && selection}全部</button>
+        <button aria-pressed={saved} onClick={()=>filter(true)}>{saved && selection}已收藏</button>
       </div>
       <button className="wp-add" onClick={()=>start()}><Icon name="plus" size={16}/>记下点子</button>
     </div>

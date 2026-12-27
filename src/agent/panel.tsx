@@ -3,6 +3,7 @@ import { Avatar } from './avatar'
 import { statusLabels, type Activity, type Agent, type Profile as AgentProfile } from './model'
 import { useSession, useSnapshot } from '../data/session'
 import { Icon } from '../ui'
+import { SegmentMark } from '../motion/selection'
 import type { Work } from '../work/useWork'
 import { activityGroups, approvalGroups } from './history'
 import './panel.css'
@@ -37,6 +38,7 @@ export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps &
         <Profile agent={agent} />
         <div className="ap-switch">
           <div className="ap-tabs" role="group" aria-label="Agent 分页">
+            <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
             {tabs.map(label => (
               <button key={label} aria-label={label} title={label} aria-pressed={tab === label}
                 onClick={() => setTab(label)}>
@@ -45,12 +47,14 @@ export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps &
             ))}
           </div>
         </div>
-        {tab === '任务和活动' && <Tasks work={work} {...links} />}
-        {tab === '批准记录' && <Approvals work={work} />}
-        {tab === '身份' && <Identity toast={toast} />}
-        {tab === '收件箱' && (
-          <div className="ap-empty"><Glyph size={36}>{tabIcons.收件箱}</Glyph>收件箱为空</div>
-        )}
+        <div className="ap-content" key={tab}>
+          {tab === '任务和活动' && <Tasks work={work} {...links} />}
+          {tab === '批准记录' && <Approvals work={work} />}
+          {tab === '身份' && <Identity toast={toast} />}
+          {tab === '收件箱' && (
+            <div className="ap-empty"><Glyph size={36}>{tabIcons.收件箱}</Glyph>收件箱为空</div>
+          )}
+        </div>
       </div>
     </section>
   )

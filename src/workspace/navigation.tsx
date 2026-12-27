@@ -1,25 +1,28 @@
 import { useState } from 'react'
 import { Dialog, Icon, Popover } from '../ui'
+import { useSelectionMark } from '../motion/selection'
 import type { Thread } from '../chat/model'
 import type { Page, Visit } from './model'
 import { useSession } from '../data/session'
 import './navigation.css'
 import { AppearanceSwitch } from '../glass/controls'
 import { Lens } from '../glass/lens'
-import { RoomDialog } from '../rooms/form'
-import type { RoomInput } from '../rooms/model'
+import { counts } from '../rooms/model'
+import { modeNames } from './workMode'
 
 const routes = {chat:'聊天', search:'搜索', feed:'动态', ideas:'点子', goals:'我的事项', spaces:'资源库', settings:'设置'}
 export type Destination = keyof typeof routes
 
 export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; navigate:(key:Destination)=>void; pendingCount?:number}) {
+  const selection = useSelectionMark()
   function item(key:Destination) {
     const count = key==='goals' ? pendingCount : 0
     return <button key={key} className={'nav-'+key} aria-label={routes[key]} data-tip={routes[key]}
       aria-description={count ? count+' 项待处理' : undefined}
       aria-current={active===key?'page':undefined} onClick={() => navigate(key)}>
+      {active===key && selection}
       <Icon name={key==='settings'?'menu':key} size={24}/>
-      {count>0 && <span className="pending-count">{count}</span>}
+      {count>0 && <span key={count} className="pending-count">{count}</span>}
     </button>
   }
   return <nav className="rail" aria-label="功能">
@@ -35,30 +38,26 @@ type ThreadsProps = {
   threads: Thread[]
   visit: Visit
   search: ()=>void
-  agentName: string
+  createRoom: ()=>void
 }
 
-export function ThreadList({current,main,threads, visit, search, agentName}:ThreadsProps) {
+export function ThreadList({current,main,threads, visit, search, createRoom}:ThreadsProps) {
   const {chat,run} = useSession()
-  const [collapsed, setCollapsed] = useState(false)
-  const [roomsCollapsed, setRoomsCollapsed] = useState(false)
-  const [creating, setCreating] = useState(false)
+  const team = !!current.room
+  const mode = team?'team':'personal'
+  const [collapsed,setCollapsed] = useState({team:false,personal:false})
+  const createLabel = team?'新建 Room':'新旁聊'
   const [menu,setMenu] = useState<{anchor:HTMLButtonElement; thread?: Thread}>()
   const [editing, edit] = useState<Thread>()
   const [archived, showArchived] = useState(false)
   const chosen = menu?.thread
-  const active = threads.filter(t=>t!==main && !t.archived && !t.room)
-  const rooms = threads.filter(t=>t.room && !t.archived)
+  const active = threads.filter(t=>t!==main && !t.archived && !!t.room===team)
   const archive = threads.filter(t => t.archived)
 
-  function create(room?:RoomInput) {
-    run(chat.create(room),id=>{
-      if (room) {
-        setCreating(false)
-        setRoomsCollapsed(false)
-      } else setCollapsed(false)
-      visit(id)
-    })
+  function create() {
+    setCollapsed({...collapsed,[mode]:false})
+    if (team) return createRoom()
+    run(chat.create(),id=>visit(id))
   }
 
   function setArchive(thread:Thread, archived:boolean) {
@@ -71,7 +70,8 @@ export function ThreadList({current,main,threads, visit, search, agentName}:Thre
   function row(thread:Thread) {
     if (thread.room) return <div className="thread room-thread" key={thread.id} data-selected={thread.id===current.id}>
       <button className="thread-title" title={thread.title} onClick={()=>visit(thread.id)}>
-        <Icon name="room" size={17}/><span>{thread.title}</span>
+        <Icon name="room" size={19}/>
+        <span><strong>{thread.title}</strong><small aria-hidden="true">{counts(thread.room.members)}</small></span>
         {thread.room.unread && <i className="room-unread" role="img" aria-label="未读"/>}
       </button>
     </div>
@@ -84,29 +84,28 @@ export function ThreadList({current,main,threads, visit, search, agentName}:Thre
 
   return <aside className="thread-list" aria-label="聊天列表">
     <div className="thread-head">
-      <button className="thread-search" onClick={search}><Icon name="search" size={18}/>搜索<Lens/></button>
+      <h2>{modeNames[mode]}</h2>
       <button className="round" aria-label="聊天选项" title="聊天选项与已归档" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>
     </div>
-    {row(main)}
+    <button className="thread-search" onClick={search}><Icon name="search" size={18}/>搜索<Lens/></button>
+    {!team && row(main)}
     <div className="thread-heading">
-      <button aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>旁聊
-        <Icon name={collapsed?'chevronRight':'chevronDown'} size={14}/></button>
-      <button className="round" title="新旁聊" aria-label="新旁聊" onClick={()=>create()}><Icon name="plus" size={16}/></button>
+      <button aria-expanded={!collapsed[mode]} onClick={()=>setCollapsed({...collapsed,[mode]:!collapsed[mode]})}>
+        {team?'我的 Room':'旁聊'}<Icon name="chevronDown" size={14}/>
+      </button>
+      <button className="round" title={createLabel} aria-label={createLabel} onClick={create}>
+        <Icon name="plus" size={16}/>
+      </button>
     </div>
-    {!collapsed && <div className="thread-items">{active.map(row)}</div>}
-    <div className="thread-heading room-heading">
-      <button aria-expanded={!roomsCollapsed} onClick={()=>setRoomsCollapsed(!roomsCollapsed)}>Room
-        <Icon name={roomsCollapsed?'chevronRight':'chevronDown'} size={14}/></button>
-      <button className="round" title="新建 Room" aria-label="新建 Room" onClick={()=>setCreating(true)}><Icon name="plus" size={16}/></button>
-    </div>
-    {!roomsCollapsed && <div className="thread-items room-items">{rooms.map(row)}</div>}
-    {creating && <RoomDialog agentName={agentName} close={()=>setCreating(false)} create={create}/>}
+    {!collapsed[mode] && <div className={team?'thread-items room-items':'thread-items'}>
+      {active.map(row)}
+    </div>}
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)}>
       {chosen ? <>
         <button onClick={()=>{edit(chosen);setMenu(undefined)}}><Icon name="edit" size={17}/>重命名</button>
         <button onClick={()=>setArchive(chosen,true)}><Icon name="archive" size={17}/>归档聊天</button>
       </> : <>
-        <button onClick={()=>{setMenu(undefined);create()}}><Icon name="plus" size={17}/>新旁聊</button>
+        <button onClick={()=>{setMenu(undefined);create()}}><Icon name="plus" size={17}/>{createLabel}</button>
         <button onClick={()=>{setMenu(undefined);showArchived(true)}}><Icon name="archive" size={17}/>已归档</button>
       </>}
     </Popover>}
@@ -127,8 +126,7 @@ export function ThreadList({current,main,threads, visit, search, agentName}:Thre
       {archive.map(t=><div className="archive-row" key={t.id}>
         <span>{t.room?'Room · ':''}{t.title}</span><button onClick={()=>{
           setArchive(t,false)
-          if(t.room) setRoomsCollapsed(false)
-          else setCollapsed(false)
+          setCollapsed({...collapsed,[t.room?'team':'personal']:false})
         }}>{t.room?'恢复':'取消归档'}</button>
       </div>)}
     </Dialog>}

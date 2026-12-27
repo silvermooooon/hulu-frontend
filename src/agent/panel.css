@@ -133,9 +133,7 @@
 }
 .ap-tabs button:hover { color: var(--ink); }
 .ap-tabs button[aria-pressed=true] {
-  background: var(--raised);
   color: var(--ink);
-  box-shadow: 0 2px 12px #0002;
 }
 .ap-tabs [aria-pressed=false] + [aria-pressed=false]::before {
   content: '';

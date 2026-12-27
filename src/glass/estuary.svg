@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      stop { stop-color: var(--night); }
+      #wash stop { stop-opacity: .16; }
+      #gleam stop { stop-opacity: var(--shine, .03); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2=".92" y2="1">
+      <stop style="--night:#19584f" stop-color="#95dac7"/><stop style="--night:#0f342e" offset=".3" stop-color="#d3f4e9"/><stop style="--night:#0e1e1b" offset=".53" stop-color="#f7fffa"/>
+      <stop style="--night:#0e3733" offset=".8" stop-color="#c2eee4"/><stop style="--night:#14574d" offset="1" stop-color="#80cfc2"/>
+    </linearGradient>
+    <linearGradient id="haze" x1=".5" y1="0" x2=".5" y2="1">
+      <stop style="--night:#225d50" stop-color="#fff" stop-opacity=".8"/><stop style="--night:#123d34" offset=".32" stop-color="#dcfff2" stop-opacity=".32"/>
+      <stop style="--night:#11433f" offset="1" stop-color="#53b5ad" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="0" y1=".5" x2="1" y2=".3">
+      <stop style="--night:#0a443f" stop-color="#38b59d"/><stop style="--night:#186758" offset=".23" stop-color="#7cddc3"/><stop style="--night:#113f37" offset=".48" stop-color="#eaffee"/>
+      <stop style="--night:#144f40" offset=".68" stop-color="#b1efd2"/><stop style="--night:#287f6d" offset=".9" stop-color="#5ccdb5"/><stop style="--night:#155950" offset="1" stop-color="#4cbaa8"/>
+    </linearGradient>
+    <linearGradient id="jade" x1=".5" y1=".22" x2=".6" y2="1">
+      <stop style="--night:#54bf9c" stop-color="#b1ffdb"/><stop style="--night:#16866e" offset=".28" stop-color="#4ebfa0"/><stop style="--night:#10645e" offset=".58" stop-color="#139580"/>
+      <stop style="--night:#1c6466" offset=".98" stop-color="#82cfc7"/>
+    </linearGradient>
+    <linearGradient id="gleam" x1=".08" x2=".8" y2=".68">
+      <stop style="--night:#ffffff" stop-color="#fff" stop-opacity="0"/><stop style="--night:#a7ffcf" offset=".53" stop-color="#fff" stop-opacity=".06"/>
+      <stop style="--night:#a1ffde;--shine:.6" offset=".78" stop-color="#fff" stop-opacity=".88"/><stop style="--night:#99ecda" offset="1" stop-color="#eafff2" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="wash" cx=".57" cy=".36" r=".69">
+      <stop style="--night:#061510" stop-color="white" stop-opacity=".87"/><stop style="--night:#061915" offset=".54" stop-color="#fcfffc" stop-opacity=".64"/>
+      <stop style="--night:#0d2c26" offset=".83" stop-color="#effff7" stop-opacity=".18"/><stop style="--night:#347868" offset="1" stop-color="#fff" stop-opacity=".05"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V1000H0Z"/>
+  <path fill="url(#haze)" d="M0 320C420 190 877 646 1640 -94V1050H0Z"/>
+  <path fill="url(#haze)" d="M-30 426C650 216 1130 860 1630 164V1080H-30Z"/>
+  <path fill="url(#crest)" d="M-50 246C330 343 353 1020 998 824S1415 399 1660 301V1100H-50Z"/>
+  <path fill="url(#jade)" d="M-10 481C290 476 578 1127 1096 860S1430 462 1660 412V1080H-10Z"/>
+  <path fill="url(#gleam)" d="M-10 481C290 476 578 1127 1096 860S1430 462 1660 412C1300 480 1430 770 1012 873S393 483 -10 481"/>
+  <path fill="url(#crest)" d="M-50 527C623 601 814 1282 1625 664V1100H-50Z"/>
+  <path fill="url(#haze)" d="M-50 717C624 1130 1180 572 1660 1054V1080H-50Z"/>
+  <path fill="url(#wash)" d="M0 0H1600V1000H0Z"/>
+</svg>

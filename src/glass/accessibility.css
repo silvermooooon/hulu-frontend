@@ -1,8 +1,13 @@
-@media (prefers-reduced-motion:reduce) {
-  [data-theme=glass] *, [data-theme=glass] *::after {
-    transition: none !important; animation: none !important; scale: 1 !important;
+:root[data-reduce-motion=true] {
+  &, *, *::before, *::after, dialog::backdrop {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
-  [data-theme=glass] .agent-trigger:hover .avatar { transform: none; }
+  button:active { scale: none !important; }
+  .popover .emoji-list button:hover, .lib-tile .lib-open:hover .lib-paper {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
@@ -26,7 +31,6 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  [data-theme=glass] .agent-trigger, [data-theme=glass] .agent-trigger:hover { background: var(--surface); }
 }
 @media (forced-colors:active) {
   [data-theme=glass] :is(.composer,.bubble,.agent-trigger,.thread-search,.message-actions, .file-toolbar button) {

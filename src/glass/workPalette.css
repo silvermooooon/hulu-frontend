@@ -1,0 +1,65 @@
+@media screen {
+  /* Match the base theme specificity so a chosen accent in colors.css still wins. */
+  :root[data-work-mode=team][data-theme] {
+    --paper: #f5faf8;
+    --ink: light-dark(#112a26,#eefaf7);
+    --muted: light-dark(#425e59,#b2cdc7);
+    --line: light-dark(#123c351e,#b4e7db29);
+    --soft-fill: light-dark(#124b4210,#b4e7db14);
+    --bubble: light-dark(#e5efeb,#233632);
+    --sand: light-dark(#bae8da,#155349);
+    --accent: light-dark(#006858,#7be2cb);
+    --accent-soft: color-mix(in srgb,var(--accent) 12%,transparent);
+    --accent-fill: #007563;
+    --blue-fill: linear-gradient(170deg,#007b69,#006858);
+
+    &[data-mode=dark] {
+      --paper: #101f1d;
+      --sheet: #172925;
+      --surface: #1c302c;
+      --raised: #2e4540;
+    }
+    .pref-colors [data-pref-color=默认] { --pref-tint: linear-gradient(120deg,#006858,#248374); }
+    :is(button,summary):focus-visible { outline-color: var(--accent); }
+  }
+
+  :root[data-work-mode=team][data-theme=classic] {
+    .thread[data-selected=true] { color: var(--accent); background: var(--accent-soft); }
+    .rail button[aria-current] { color: var(--accent); }
+    .primary:not(.destructive) { background: var(--accent-fill); color: white; }
+    .primary:not(.destructive):hover { background: color-mix(in srgb,var(--accent-fill),black 10%); }
+  }
+
+  :root[data-work-mode=team][data-theme=glass] {
+    --wallpaper: light-dark(#e1f6ef,#0d211f) url('./estuary.svg') center / 100% 100% no-repeat;
+    --bubble: light-dark(#ffffffed,#223b37f2);
+    &[data-mode=dark] {
+      --glass-fill: linear-gradient(158deg,#416c618a,#1a4039d1 62%,#163a35b5);
+      --glint: #ceffed29;
+    }
+    .rail, .thread-list, .lib-side { background-color: light-dark(#f3fffa9c,#0c2521ab); }
+    .app[data-drawer=true] .thread-list { background-color: light-dark(#f4fffbd9,#122d28ed); }
+    .lib-main, .room-panel { background: linear-gradient(160deg,light-dark(#f6fffbad,#102d28ce),var(--surface) 62%); }
+    .file-view { background: light-dark(#f2faf8ba,#0d2421d9); }
+    .file-card, .reaction-badge { background-color: light-dark(#eaf6f2,#26423c); }
+    .top-fade, .chat-dock::before { background: light-dark(#effdf75c,#09201b70); }
+    .composer { --glass-fill: linear-gradient(164deg,light-dark(#ffffffbd,#396158c9),light-dark(#f3fffb87,#143831cc)); }
+    .input-line textarea::placeholder { color: var(--muted); }
+    dialog.preferences { background: linear-gradient(145deg,light-dark(#ffffffde,#203934e8),light-dark(#f2faf8df,#102420ef)); }
+    .popover, dialog { background-color: light-dark(#f4fcf9b3,#122620db); }
+    &[data-ripple=moving] {
+      .rail, .thread-list { background-color: light-dark(#effdf7cf,#14352fed); }
+      .top-fade, .composer { background-color: light-dark(#f3fdfad1,#142e29bb); }
+    }
+  }
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+  :root[data-work-mode=team][data-theme=glass][data-mode] {
+    --wallpaper: var(--paper);
+    --surface: light-dark(white,#132520);
+    --accent-fill: #00594d;
+    --accent: light-dark(#00594d,#acf3dc);
+    --blue-fill: var(--accent-fill);
+    .room-panel, .lib-main, .lib-side, .file-view { background: var(--surface); }
+  }
+}

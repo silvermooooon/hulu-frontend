@@ -45,7 +45,7 @@
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   :where([data-transition-trigger]) { position: relative; }
-  [data-transition-trigger]:active::before {
+  :root:not([data-reduce-motion=true]) [data-transition-trigger]:active::before {
     content: "";
     pointer-events: none;
     position: absolute;

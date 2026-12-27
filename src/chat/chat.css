@@ -2,58 +2,11 @@
 .top-fade {
   position:absolute;
   inset:0 0 auto;
-  height:100px;
+  height:106px;
   background:linear-gradient(var(--paper), #fbfbfb00);
   pointer-events:none;
   z-index:2;
 }
-.agent-trigger {
-  position:absolute;
-  z-index:3;
-  top:12px;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  filter:drop-shadow(0 3px 7px #12171f26) drop-shadow(0 0 20px #1d212915);
-}
-.agent-trigger .avatar {
-  position:relative;
-  z-index:1;
-  background:white;
-  transition:transform .22s;
-}
-.agent-trigger:hover .avatar { transform:translateY(-2px) scale(1.045); }
-.agent-trigger span {
-  background:var(--surface,white);
-  padding:6px 10px;
-  font-size:13px;
-  line-height:18px;
-  font-weight:500;
-  border-radius:18px;
-  margin-top:-3px;
-  max-width:130px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.list-trigger {
-  position:absolute;
-  z-index:3;
-  top:12px;
-  left:12px;
-  align-items:center;
-  padding:0 14px 0 12px;
-  gap:9px;
-  height:36px;
-  font-size:15px;
-  font-weight:500;
-  border-radius:20px;
-  box-shadow:var(--shadow);
-  background:var(--surface,#ffffffdb);
-}
-.list-trigger svg { color:var(--muted); }
 .messages {
   flex:1;
   min-height:0;
@@ -78,15 +31,7 @@
 .stream:is([data-requests=true],[data-web=true]) > * { flex-shrink:0; }
 .stream[data-requests=true] .user .message { width:fit-content; max-width:min(80%,520px); }
 #approval-hint { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.agent-trigger .approval-label {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  color:var(--accent,#2866be);
-  font-size:11px;
-  line-height:15px;
-}
+
 .stream .divider {
   height:72px;
   display:flex;
@@ -101,6 +46,16 @@
 .new-thread { text-align:center; padding-top:max(50px, 22dvh); color:var(--muted); overflow-wrap:anywhere; }
 .new-thread h2 { margin:12px 0 6px; color:var(--ink); font-size:18px; font-weight:550; }
 .new-thread p { margin:0; }
+/* Keep the tail measured for bottom alignment. Older rows need room for hover tools and focus rings. */
+@supports (content-visibility:auto) and (overflow-clip-margin:44px) {
+  .messages:has(.stream > :nth-child(41)) { overflow-anchor:auto; }
+  .stream .row:nth-last-child(n+41) {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 50px;
+    overflow-clip-margin:44px;
+  }
+  .stream .row:is(:hover,:focus-within) { position:relative; z-index:1; }
+}
 .row { display:flex; }
 .row.user { justify-content:flex-end; }
 .row + .row, .typing { margin-top:16px; }
@@ -171,8 +126,6 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
   .message-actions { flex-direction:column; top:calc(50% - 40px); padding:1px 6px; }
   .message-actions .round { width:26px; height:26px; }
   .user .message-actions { flex-direction:row-reverse; top:calc(50% - 14px); }
-  .agent-trigger { top:9px; }
-  .agent-trigger .avatar { width:45px; height:45px; }
   .top-fade { background:linear-gradient(var(--paper), light-dark(#fcfcfce0,#18191be0) 22%, transparent 92%); }
   .row + .row:not([data-joined=true]) { margin-top:12px; }
   .row[data-reacted=true] { padding-bottom:16px; }
@@ -182,11 +135,6 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
   .message { max-width:calc(100% - 37px); }
   .user .message { max-width:calc(100% - 58px); }
   .bubble .markdown { font-size:15px; }
-  .list-trigger { font-size:14px; height:32px; }
-}
-@container chat (max-width: 380px) {
-  .list-trigger span { display:none; }
-  .list-trigger { padding:0 7px; }
 }
 .menu-stamp { padding:6px 10px; color:var(--muted); font-size:12px; }
 .emoji-only { border-radius:24px; }
@@ -252,8 +200,5 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 @media (max-height: 780px) {
   .composer-area { margin-bottom:10px; }
   .stream { padding-bottom:22px; }
-  .top-fade { height:76px; }
-  .agent-trigger { top:8px; }
-  .agent-trigger .avatar { width:46px; height:46px; }
 }
 @media (prefers-reduced-motion: reduce) { .typing i { animation:none; } }

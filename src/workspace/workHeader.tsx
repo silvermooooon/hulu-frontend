@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyEvent } from 'react'
+import { Avatar } from '../agent/avatar'
+import { statusLabels, type Agent } from '../agent/model'
+import type { Thread } from '../chat/model'
+import { useSession } from '../data/session'
+import { Lens } from '../glass/lens'
+import { RoomStack } from '../rooms/identity'
+import { counts } from '../rooms/model'
+import { Icon } from '../ui'
+import { WorkModeSwitch, type WorkMode, type WorkPanel } from './workMode'
+import './workHeader.css'
+
+type HeaderProps = {
+  agent:Agent
+  thread?:Thread
+  needsApproval:boolean
+  panel?:WorkPanel
+  togglePanel:(next:WorkPanel)=>void
+  drawer:boolean
+  showThreads:()=>void
+  mode:WorkMode
+  unread:boolean
+  select:(next:WorkMode)=>void
+  resume?:()=>void
+}
+
+export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,showThreads,mode,unread,select,resume}:HeaderProps) {
+  const {directory} = useSession()
+  const room = thread?.room
+  const joined = room?.members.some(m=>m.id===directory.selfId && m.agent)
+  const status = room ? (joined?'已加入群聊':'未加入群聊') : statusLabels[agent.status]
+  const approval = !!thread && needsApproval
+  const [open,setOpen] = useState(false)
+  const anchor = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const timer = useRef<number>(undefined)
+
+  useEffect(()=>()=>{
+    window.clearTimeout(timer.current)
+  },[])
+
+  useEffect(()=>{
+    if (!open) return
+    function outside(e:Event) {
+      if (!anchor.current?.contains(e.target as Node)) setOpen(false)
+    }
+    function escape(e:KeyboardEvent) {
+      if (e.key!=='Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      if (anchor.current?.contains(document.activeElement)) trigger.current?.focus({preventScroll:true})
+      setOpen(false)
+    }
+    document.addEventListener('pointerdown',outside,true)
+    document.addEventListener('focusin',outside)
+    document.addEventListener('keydown',escape,true)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside,true)
+      document.removeEventListener('focusin',outside)
+      document.removeEventListener('keydown',escape,true)
+    }
+  },[open])
+
+  function keyboard(e:ReactKeyEvent) {
+    if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)) return
+    e.preventDefault()
+    setOpen(true)
+    requestAnimationFrame(()=>{
+      const options = anchor.current?.querySelectorAll<HTMLButtonElement>('.work-mode button')
+      if (!options) return
+      let index = e.key==='ArrowRight' || e.key==='ArrowUp' ? 1 : 0
+      if (e.key==='ArrowUp' || e.key==='ArrowDown') {
+        if (document.activeElement===options[0]) index = 1
+        if (document.activeElement===options[1]) index = 0
+      }
+      options[index]?.focus({preventScroll:true})
+    })
+  }
+
+  function choose(next:WorkMode) {
+    if (anchor.current?.contains(document.activeElement)) trigger.current?.focus({preventScroll:true})
+    setOpen(false)
+    if (next===mode) resume?.()
+    else select(next)
+  }
+
+  return <header className="work-header">
+    {thread && <button className="list-trigger" aria-label="聊天列表" aria-expanded={drawer} onClick={showThreads}>
+      <Icon name="list" size={19}/><span>聊天</span>
+    </button>}
+    <div className="agent-anchor" ref={anchor} onKeyDown={keyboard}
+      onPointerEnter={e=>{
+        window.clearTimeout(timer.current)
+        if (e.pointerType==='mouse') setOpen(true)
+      }}
+      onPointerLeave={e=>{
+        if (e.pointerType!=='mouse') return
+        timer.current=window.setTimeout(()=>{
+          if (!anchor.current?.querySelector('.work-mode:focus-within')) setOpen(false)
+        },150)
+      }}>
+      <button className="agent-trigger" ref={trigger} aria-expanded={panel==='agent'} data-transition-trigger=""
+        aria-label={'打开 '+agent.name+' 的 Agent 面板'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"
+        aria-description={(approval?'需要批准':status)+'。按左右方向键选择工作模式。'}
+        onClick={()=>{setOpen(false);togglePanel('agent')}}>
+        <Avatar status={agent.status} size={54}/>
+        <span>{agent.name}
+          {approval && <small className="approval-label">需要批准</small>}
+          {room && <small>{status}</small>}
+        </span>
+      </button>
+      <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}
+        onClick={()=>setOpen(!open)}><Icon name="chevronDown" size={16}/></button>
+      {open && <div className="mode-bridge">
+        <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
+      </div>}
+    </div>
+    {thread && room && <button className="room-trigger" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
+      aria-label={thread.title+' · '+counts(room.members)+' · Room 详情'} title={thread.title+' · Room 详情'}>
+      <RoomStack members={room.members}/>
+      <span><strong>{thread.title}</strong><small>{counts(room.members)}</small></span>
+      <Icon name="chevronDown" size={15}/>
+      <Lens/>
+    </button>}
+  </header>
+}

@@ -1,0 +1,27 @@
+.selection-mark, .segment-track {
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  inset: 0;
+}
+.selection-mark { z-index: -1; }
+.selection-mark[data-travel] { animation: mark-travel var(--move-time) var(--move-ease); }
+@keyframes mark-travel {
+  from { transform: translate(var(--from-x),var(--from-y)) scaleX(var(--from-width)); }
+}
+
+:is(.ap-tabs,.room-tabs) { position: relative; }
+.segment-track { inset: 4px; }
+.segment-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--raised);
+  box-shadow: 0 1px 5px #14284926;
+  transition: transform var(--move-time) var(--move-ease);
+}
+[data-theme=glass] .segment-track i {
+  background: var(--blue-fill);
+  box-shadow: inset 0 1px 1px #ffffff54, 0 2px 5px #0062bb30;
+}
+:is(.ap-tabs,.room-tabs) button { position: relative; transition: color var(--fast-time); }

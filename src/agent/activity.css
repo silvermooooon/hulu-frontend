@@ -137,7 +137,7 @@ dialog.sc-detail { width:min(420px,100% - 32px); }
   box-shadow:0 1px 2px #0001;
 }
 .sc-controls [aria-checked=true] i { background:var(--accent-fill,#265fc4); }
-.sc-controls [aria-checked=true] i::before { margin-left:auto; }
+.sc-controls [aria-checked=true] i::before { transform:translateX(14px); }
 .sc-history summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; }
 .sc-history summary::-webkit-details-marker { display:none; }
 .sc-history:not([open]) svg { transform:rotate(-90deg); }

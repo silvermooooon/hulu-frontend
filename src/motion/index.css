@@ -1,0 +1,98 @@
+@import './selection.css';
+
+/* Large surfaces settle without overshoot. Only small controls flex on release. */
+:root {
+  --fast-time: 115ms;
+  --enter-time: 155ms;
+  --move-time: 210ms;
+  --settle: cubic-bezier(.18,.78,.22,1);
+  --move-ease: cubic-bezier(.22,.78,.22,1);
+  --panel-offset: 22px;
+}
+:root[data-theme=glass] {
+  --fast-time: 135ms;
+  --enter-time: 185ms;
+  --move-time: 270ms;
+  --move-ease: cubic-bezier(.2,.82,.24,1.08);
+  --panel-offset: 34px;
+}
+
+/* Keep the glass ancestors opaque so the backdrop is sampled throughout entry. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .agent-wrap, .file-view, .web-panel, .app[data-drawer=true] .thread-list {
+    transition: translate var(--move-time) var(--settle);
+  }
+  .messages, .workspace-page:not(.work-page) > .wp-content, .lib-content, .web-panel .web-body,
+  .room-body, .ap-content, .pref-body, .approval-description dl, .goal-detail,
+  .work-group, .goals-view, .thread-items, .scrim, .hulu-login, .file-source {
+    transition: opacity var(--enter-time) ease-out;
+    @starting-style { opacity:0; }
+  }
+  @starting-style {
+    .agent-wrap, .file-view, .web-panel { translate: var(--panel-offset) 0; }
+    .app[data-drawer=true] .thread-list { translate: -48px 0; }
+  }
+  @media (max-width:730px) {
+    @starting-style {
+      .agent-wrap, .file-view, .web-panel { translate: 15% 0; }
+    }
+  }
+
+  dialog[open], .popover, .ap-options, .room-mentions, .toast {
+    transition: opacity var(--fast-time) ease-out, translate var(--enter-time) var(--settle),
+      scale var(--enter-time) var(--settle);
+  }
+  dialog[open]::backdrop { transition:opacity var(--enter-time); }
+  .ap-options { transform-origin: center top; }
+  .room-mentions { transform-origin: 24px bottom; }
+  @starting-style {
+    dialog[open] { opacity:0; translate:0 10px; scale:.975; }
+    dialog[open].search-dialog { translate:0 -7px; }
+    dialog[open]::backdrop { opacity:0; }
+    .popover, .ap-options, .room-mentions { opacity:0; scale:.90; }
+    .toast { opacity:0; translate:0 -12px; scale:.96; }
+  }
+
+  :is(.ap-group, .ap-approval, .sc-history) > summary > svg,
+  .approval-description button > svg, .wp-content summary svg:last-child,
+  .pref-row[role=switch] i::before, .sc-controls i::before {
+    transition: transform var(--enter-time) var(--settle);
+  }
+  .thread-heading button[aria-expanded] > svg {
+    transition: transform var(--enter-time) var(--settle), opacity var(--fast-time);
+  }
+  .pref-row[role=switch] i, .sc-controls i, .thread-actions, .thread-heading button svg {
+    transition: background-color var(--fast-time), opacity var(--fast-time);
+  }
+
+  :is(.primary,.web-take,.web-stop,.approval-card footer button,.ask-card button,.file-bubble,
+    .emoji-list button,.pref-poses button,.work-mark span,.goal-mark span,.lib-open,.wp-add,.ap-close),
+  [data-theme=classic] :is(.round,.rail button,.agent-trigger,.thread-search,.list-trigger,.file-toolbar button) {
+    transition: scale var(--move-time) var(--move-ease), background-color var(--fast-time), opacity var(--fast-time);
+  }
+  :root:not([data-reduce-motion=true]) :is(.primary,.web-take,.web-stop,.approval-card footer button,.ask-card button,
+    .file-bubble,.emoji-list button,.pref-poses button,.lib-open,.wp-add,.ap-close,.round,.thread-search,.list-trigger,
+    .rail button,.file-toolbar button):enabled:active {
+    scale: .96;
+    transition-duration: 65ms;
+  }
+  :root:not([data-reduce-motion=true]) :is(.file-bubble,.lib-open,.ask-card button):enabled:active { scale:.985; }
+  .wp-mark svg {
+    scale:.94;
+    transition: scale var(--move-time) cubic-bezier(.22,.84,.24,2.1), color var(--fast-time);
+  }
+  .wp-mark[aria-pressed=true] svg { scale:1.08; }
+  :root:not([data-reduce-motion=true]) :is(.wp-mark:active svg, .work-mark:active span, .goal-mark:active span) {
+    scale:.82;
+    transition-duration:65ms;
+  }
+  .thread, .wp-filters button {
+    transition: background-color var(--fast-time), color var(--fast-time);
+  }
+  .web-panel[data-phase=manual] .web-take svg, .pref-colors button svg,
+  .input-line > button.primary:last-child svg, .pending-count, .latest {
+    transition: scale var(--move-time) var(--move-ease), opacity var(--fast-time);
+    @starting-style { opacity:0; scale:.52; }
+  }
+}
+.thread-heading button[aria-expanded=false] > svg { transform:rotate(-90deg); }

@@ -10,6 +10,8 @@ import { RippleLayer } from './glass/ripple'
 import { Login } from './workspace/preferences'
 import './glass/theme.css'
 import './glass/colors.css'
+import './glass/workPalette.css'
+import './motion/index.css'
 import './glass/accessibility.css'
 
 function Root() {

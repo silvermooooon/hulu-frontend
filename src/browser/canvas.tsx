@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon, Popover, copyText } from '../ui'
 import { Globe } from './globe'
 import { DemoPage } from './pages'
@@ -23,6 +23,11 @@ export function Canvas({session,stopped,enabled,change,close,toast}:CanvasProps)
   const [address,setAddress] = useState<string>()
   const [version,reload] = useState(0)
   const [menu,setMenu] = useState<HTMLElement>()
+
+  useEffect(()=>{
+    // 用键盘选择「完成」不会触发菜单的外部指针事件。
+    if (!enabled) setMenu(undefined)
+  },[enabled])
 
   function patchTab(patch:Partial<BrowserTab>) {
     change({...session,tabs:tabs.map(item=>item===tab ? {...tab,...patch} : item)})

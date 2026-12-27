@@ -77,6 +77,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 - 消息卡片有独立的 `message.id` 和 `card.id`，卡片 ID 在卡片集合内唯一。`chat.answer` 分别接收会话 ID、消息 ID、卡片 ID、答案和可选备注。`work.resolve` 处理普通事项。工作项和卡片允许使用相同 ID，界面的 `work:`、`card:` 前缀只用于区分来源。
 - 审批提交 `{kind:'allow'}` 或 `{kind:'deny'}`，单选提交 `{kind:'choice', choiceId}`。选项显示文字可以更换。完成待办用 `{kind:'complete'}`，恢复待办时结果为 `undefined`。这些是前端命令，适配器负责映射成服务端操作。
 - 同一条消息在界面中关联一项事务。卡片内容、结果和备注更新在原消息上。输入框、我的事项、批准记录和活动列表共用它。`approval.provider`、`action`、`description` 和 `details` 按数据展示，邮件模板在 [模拟层](src/demo/requests.ts)。
+- [审批模型](src/requests/model.ts) 的 `approval.simulated` 标明模拟操作，`details[].preview` 标出需要直接展示的字段，其他字段放在可展开的详情里。聊天和事项共用审批文案。两个字段都可省略，接入时由适配层决定展示方式，服务端仍须独立校验授权并执行操作。
 - 待处理数、全局搜索、聊天附件和卡片历史当前只覆盖已加载的数据。如果服务按页返回，需要确认全量计数、跨页定位、搜索和去重采用哪一个数据源，避免把一页内容当成全部。
 
 ### 浏览器与文件
@@ -112,7 +113,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 | 审阅项 | 发现与调整 |
 | --- | --- |
-| 模块依赖 | 本轮检查 src 下 71 个 TypeScript 与 TSX 文件、250 条本地 TypeScript 静态导入，包含类型导入。未发现循环依赖或 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
+| 模块依赖 | 检查 src 下 TypeScript 与 TSX 的本地静态导入，包含类型导入。未发现循环依赖或 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
 | 动效隔离 | 在临时副本中移走水波层、过渡样式、Canvas 适配和水面计算四个文件，只调整入口。两份生产构建均通过。侧栏和设置切换四种组合的结果一致，紫色偏好、未发送草稿与 Markdown 分栏均保留 |
 | 水波对照 | 早期性能重构验证了 1,095 帧位移、遮罩和反光图片一致。后续为减少文字叠印，主动收窄了换色遮罩并调整高光。原有的 `data-transition-trigger` 控件仍可响应过渡中被根节点截获的点击。附件预览需带 `data-transition-replay="revealed"`，且点击位置已完全显现。发送、删除和审批不接受此类补发 |
 | 会话隔离 | 找到身份、预定任务、资源库、目标、设置五处模块级可变会话数据。已改为登录实例或组件持有。模拟层以外只有 `main.tsx` 直接导入 `src/demo` |

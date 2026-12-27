@@ -25,13 +25,15 @@ export function approvalGroups(items:WorkItem[],history:ByDate<ApprovalRow>) {
 export function activityGroups(items:WorkItem[],history:ByDate<Activity>) {
   return mergeCards<Activity>(items,history,item=>{
     const approval = item.kind==='approval'
+    const notice = approval && item.approval.simulated ? item.approval.description : undefined
+    const prompt = approval ? notice ?? '已向你请求此次操作的授权。' : item.choices.map(c=>'- '+c.label).join('\n')
     const waiting = item.result ? undefined : approval?'等待批准':'等待选择'
     return {
-      title:item.title,detail:item.request,time:item.resolvedAt || item.source,waiting,
+      title:item.title,detail:notice??item.request,time:item.resolvedAt || item.source,waiting,
       origin:[item.threadId,item.messageId],
       steps:[
         [approval?'核对请求':'整理选项',item.request],
-        [approval?'发起审批':'发出询问',approval?'已向你请求此次操作的授权。':item.choices.map(c=>'- '+c.label).join('\n')],
+        [approval?'发起审批':'发出询问',prompt],
       ],
       summary:waiting?'请求已发出，'+waiting+'。':'处理结果为「'+resultLabel(item)+'」。',
     }

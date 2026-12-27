@@ -2,9 +2,14 @@ export type Choice = {id:string; label:string; effect:string}
 export type ApprovalInfo = {
   provider: string
   icon?: 'gmail'
+  simulated?: boolean
   action: string
   description: string
-  details: {label:string; value:string}[]
+  details: {label:string; value:string; preview?:boolean}[]
+}
+
+export function approvalAction(approval:ApprovalInfo) {
+  return approval.simulated?'模拟批准':'允许'
 }
 
 export type Answer = {kind:'allow'|'deny'} | {kind:'choice'; choiceId:string}

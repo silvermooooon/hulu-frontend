@@ -142,14 +142,14 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     <div className="chat-dock" ref={dock}>
       {away && <button className="round latest" aria-label="回到最新消息" onClick={toBottom}><Icon name="down" size={18}/></button>}
       {approval && <>
-        <div id="approval-hint" role="status">需要批准。你可以继续输入，但发送功能会暂停，直到你允许或拒绝上方的请求。</div>
+        <div id="approval-hint" role="status">你可以继续输入，处理上方的审批请求后即可发送。</div>
         <ApprovalCard key={approval.id} agentName={agent.name}
-          approval={approval.approval} source={isMain?'主聊天':'旁聊“'+current.title+'”'}
+          card={approval} source={isMain?'主聊天':'旁聊“'+current.title+'”'}
           resolve={kind=>work.resolve(approval,{kind})}/>
       </>}
       <Composer {...{threadId,drafts,busy,input,enterToSend,toast}}
         send={draft=>run(chat.send(threadId,draft),()=>drafts.sent(threadId,draft))} stop={()=>run(chat.stop(threadId))}
-        paused={!!approval} placeholder={!isMain && hasRequests?'Message in '+current.title:undefined}
+        paused={!!approval} placeholder={!isMain && hasRequests?'在「'+current.title+'」中发消息':undefined}
         room={room && {title:current.title,members:room.members,agentName:agent.name}}/>
     </div>
   </main>

@@ -35,7 +35,7 @@
   font-size:13px;
   line-height:18px;
 }
-.approval-description button {
+.approval-description button, .approval-notice {
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
@@ -49,10 +49,20 @@
 .approval-description button:hover { color:var(--ink); }
 .approval-description svg { margin-top:2px; }
 .approval-description [aria-expanded=true] svg { transform:rotate(180deg); }
-.approval-description dl { padding:0 12px 12px; margin:0; }
-.approval-description dt { font-weight:500; }
-.approval-description dd { margin:2px 0 0; }
-.approval-description dd + dt { margin-top:12px; }
+.approval-description dl {
+  display:grid;
+  grid-template-columns:3em minmax(0,1fr);
+  gap:6px 12px;
+  padding:0 12px 12px;
+  margin:0;
+}
+.approval-description dd { color:var(--ink); margin:0; white-space:pre-wrap; }
+.approval-extra { display:grid; grid-template-rows:1fr; }
+.approval-extra[inert] { grid-template-rows:0fr; }
+.approval-extra > div { overflow:hidden; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .approval-extra { transition:grid-template-rows var(--enter-time) var(--settle); }
+}
 .approval-card footer { display:flex; gap:8px; }
 .approval-card footer button {
   width:100px;

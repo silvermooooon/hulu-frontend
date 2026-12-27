@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
+import { ApprovalDescription } from '../requests/approval'
+import { approvalAction } from '../requests/model'
 import { resultLabel, type Resolution, type WorkItem } from './model'
 import type { Work } from './useWork'
 import './work.css'
@@ -76,6 +78,7 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
   const [note, setNote] = useState('')
   const [choice, setChoice] = useState('')
   const {kind, title, result, source, threadId, messageId} = item
+  const approval = kind==='approval' && item.fromCard ? item.approval : undefined
   const thread = threads.find(t=>t.id===threadId)
   const message = thread?.messages.find(m=>m.id===messageId)
   const close = ()=>work.open(undefined)
@@ -90,7 +93,9 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
         </button> : <span>{source}{threadId && (thread?.archived?' · 已归档':' · 来源已删除')}</span>}
       {item.due && <span>{item.due} 截止</span>}
     </div>
-    {item.request && <p>{item.request}</p>}
+    {approval?.simulated && approval.details.some(field=>field.preview)
+      ? <ApprovalDescription approval={approval}/>
+      : item.request && <p>{item.request}</p>}
     {item.scope && <div className="work-scope">
       <b>分享范围</b>
       <p>{item.scope}</p>
@@ -118,7 +123,7 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
           {result?'恢复待办':'标为完成'}</button>}
         {kind==='approval' && <>
           <button className="work-reject" onClick={()=>submit({kind:'deny'})}>{item.fromCard?'拒绝':'驳回'}</button>
-          <button className="primary" onClick={()=>submit({kind:'allow'})}>{item.fromCard?'允许':'通过'}</button>
+          <button className="primary" onClick={()=>submit({kind:'allow'})}>{approval?approvalAction(approval):'通过'}</button>
         </>}
         {kind==='decision' && <button className="primary" disabled={!choice}
           onClick={()=>submit({kind:'choice',choiceId:choice})}>确认决策</button>}

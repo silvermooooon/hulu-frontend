@@ -5,6 +5,12 @@ const mail = {
   recipient:'林清', to:'demo@example.invalid', subject:'首屏复测周报',
   body:'周五对照两版首次创建的用时，另记小屏能否直接看到「新建」。',
 }
+const action = '发送周报给'+mail.recipient
+const preview = [
+  {label:'收件人',value:mail.recipient+'（'+mail.to+'）',preview:true},
+  {label:'主题',value:mail.subject,preview:true},
+  {label:'正文',value:mail.body,preview:true},
+]
 
 function prompt(kind:ChatRequest['kind'], time:string):Message {
   const id = crypto.randomUUID()
@@ -13,21 +19,19 @@ function prompt(kind:ChatRequest['kind'], time:string):Message {
     title:'周报用哪种格式？',
     request:'选一种方式向项目组介绍首屏走查结果和周五复测安排。',
     choices:[
-      {id:'brief',label:'简短摘要',effect:'只写上轮发现和周五的两项复测重点。'},
+      {id:'brief',label:'简短摘要',effect:'把上轮发现和周五要复测的两点写成一段，方便发给项目组。'},
       {id:'report',label:'详细报告',effect:'逐条列出参与者原话、对应的改动和验证方法。'},
       {id:'visual',label:'图文并茂',effect:'把两版首屏放在一起，标出「跳过」和「新建」的位置。'},
     ],
   } : {
     id,kind,
-    title:'向'+mail.recipient+'发送「'+mail.subject+'」',
-    request:mail.body+'\n收件人 '+mail.recipient+'（'+mail.to+'）\n仅模拟审批，不会发送邮件。',
+    title:'模拟审批 · '+action,
+    request:preview.map(field=>field.label+'　'+field.value).join('\n'),
     approval:{
-      provider:'Gmail',icon:'gmail',
-      action:'给'+mail.recipient+'发送周报',
-      description:'向'+mail.recipient+'发送「'+mail.subject+'」。仅模拟审批，不会发送邮件',
+      provider:'Gmail',icon:'gmail',simulated:true,action,
+      description:'只记录审批结果，不会发送邮件。',
       details:[
-        {label:'收件人',value:mail.recipient+'（'+mail.to+'）'},
-        {label:'正文',value:mail.body},
+        ...preview,
         {label:'主机',value:'gmail'},
         {label:'方法',value:'users.messages.send'},
         {label:'路径',value:'/users.messages.send?target='+mail.to},
@@ -36,7 +40,7 @@ function prompt(kind:ChatRequest['kind'], time:string):Message {
     },
   }
   return {id:crypto.randomUUID(),role:'agent',time,card,
-    text:card.kind==='decision' ? card.title : '我来发起邮件预审批，只申请，不发送。'}
+    text:card.kind==='decision' ? card.title : '周报已拟好，请核对收件人和正文。'}
 }
 
 export const requestDemos:Thread[] = [
@@ -62,6 +66,12 @@ export function requestFor(text:string,time:string) {
 }
 
 export function receipt(card:ChatRequest, result:Answer) {
-  if (card.kind==='decision') return '好的，选了「'+answerLabel(result,card.choices)+'」。'
-  return (result.kind==='allow' ? '已获允许' : '已收到拒绝')+'。'+card.title+'的审批结果已记录。\n\n本次演示没有发送邮件或更改权限。'
+  if (card.kind==='decision' && result.kind==='choice') {
+    const choice = card.choices.find(option=>option.id===result.choiceId)
+    return choice ? '我会'+choice.effect : '已记录你的选择。'
+  }
+  if (card.kind==='approval' && card.approval.simulated) {
+    return result.kind==='allow' ? '已模拟批准，邮件未发送。' : '已拒绝，邮件未发送。'
+  }
+  return answerLabel(result,card.choices)+'。'
 }

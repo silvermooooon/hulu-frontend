@@ -1,20 +1,43 @@
 import { Fragment, useState } from 'react'
 import { Icon } from '../ui'
-import type { ApprovalInfo } from './model'
+import { approvalAction, type ApprovalInfo, type ChatRequest } from './model'
 import './approval.css'
 
 type ApprovalProps = {
   agentName: string
   source: string
-  approval: ApprovalInfo
+  card: Extract<ChatRequest,{kind:'approval'}>
   resolve: (result:'allow'|'deny') => void
 }
 
-export function ApprovalCard({agentName, source, approval, resolve}: ApprovalProps) {
+export function ApprovalDescription({approval, description=approval.description}:{
+  approval:ApprovalInfo; description?:string
+}) {
   const [expanded, setExpanded] = useState(false)
   const toggle = expanded ? '隐藏详情' : '查看详情'
-  const description = `${agentName} 想${approval.description}。此任务来自${source}。`
-  return <section className="approval-card" aria-label={approval.provider+' 的批准请求'}>
+  const preview = approval.details.filter(field=>field.preview)
+  const details = approval.details.filter(field=>!field.preview)
+  function fields(rows:ApprovalInfo['details']) {
+    return <dl>{rows.map(({label,value})=><Fragment key={label}>
+      <dt>{label}</dt><dd>{value}</dd>
+    </Fragment>)}</dl>
+  }
+  return <div className="approval-description">
+    {details.length ? <button aria-expanded={expanded} aria-label={description+' '+toggle} title={toggle}
+      onClick={()=>setExpanded(!expanded)}>
+      {description}<Icon name="chevronDown" size={14}/>
+    </button> : <div className="approval-notice">{description}</div>}
+    {!!preview.length && fields(preview)}
+    {!!details.length && <div className="approval-extra" inert={!expanded}>
+      <div>{fields(details)}</div>
+    </div>}
+  </div>
+}
+
+export function ApprovalCard({agentName, source, card, resolve}: ApprovalProps) {
+  const {approval} = card
+  const description = approval.simulated ? approval.description : `${agentName} 想${approval.description}。此任务来自${source}。`
+  return <section className="approval-card" aria-label={approval.provider+(approval.simulated?' 的模拟审批':' 的批准请求')}>
     <header>
       {approval.icon==='gmail' ? <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285f4" d="M2 7v11q0 1.5 1.5 1.5H6V7Z"/>
@@ -23,21 +46,11 @@ export function ApprovalCard({agentName, source, approval, resolve}: ApprovalPro
         <path fill="#c5221f" d="M2 7a2.5 2.5 0 0 1 4-2v5Z"/>
         <path fill="#fbbc04" d="M22 7a2.5 2.5 0 0 0-4-2v5Z"/>
       </svg> : <Icon name="check" size={24}/>}
-      允许{agentName}稍后在此任务中{approval.action}？
+      {approval.simulated ? card.title : `允许${agentName}稍后在此任务中${approval.action}？`}
     </header>
-    <div className="approval-description">
-      <button aria-expanded={expanded} aria-label={description+' '+toggle} title={toggle}
-        onClick={()=>setExpanded(!expanded)}>
-        {description}<Icon name="chevronDown" size={14}/>
-      </button>
-      {expanded && <dl>
-        {approval.details.map(({label,value})=><Fragment key={label}>
-          <dt>{label}</dt><dd>{value}</dd>
-        </Fragment>)}
-      </dl>}
-    </div>
+    <ApprovalDescription approval={approval} description={description}/>
     <footer>
-      <button className="primary" onClick={()=>resolve('allow')}>允许</button>
+      <button className="primary" onClick={()=>resolve('allow')}>{approvalAction(approval)}</button>
       <button onClick={()=>resolve('deny')}>拒绝</button>
     </footer>
   </section>

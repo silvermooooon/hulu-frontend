@@ -58,9 +58,11 @@ export function workItems(threads:Thread[], entries:WorkEntry[]):WorkItem[] {
   }))
 }
 
-export function resultLabel({result,choices,fromCard}:WorkItem) {
+export function resultLabel(item:WorkItem) {
+  const {result,choices,fromCard} = item
   if (!result) return ''
   if (result.kind==='complete') return '已完成'
+  if (fromCard && item.kind==='approval' && item.approval.simulated && result.kind==='allow') return '已批准'
   if (fromCard || result.kind==='choice') return answerLabel(result,choices)
   return result.kind==='allow'?'已通过':'已驳回'
 }

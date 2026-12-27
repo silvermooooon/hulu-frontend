@@ -77,12 +77,12 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
       })}
     </Dialog>}
     {current && <Dialog title={current.title} className="sc-detail" close={()=>select(undefined)}>
-      <span className="sc-status">已定时</span>
+      <span className="sc-status">{enabled?'已启用':'已暂停'}</span>
       <p>{current.interval}</p>
       <div className="sc-controls">
-        <button role="switch" aria-label="已启用" aria-checked={enabled}
+        <button role="switch" aria-label="按计划运行" aria-checked={enabled}
           onClick={()=>run(agent.schedule(current.id,enabled?'paused':'enabled'))}>
-          <span>已启用<small>{enabled?'已开启。仅在本次演示中生效。':'已暂停。直到你重新开启才会运行。'}</small></span>
+          <span>按计划运行<small>仅作演示，任务不会实际运行。</small></span>
           <i/>
         </button>
         <button onClick={()=>{select(undefined);onPermissions()}}>权限<Icon name="chevronRight" size={15}/></button>

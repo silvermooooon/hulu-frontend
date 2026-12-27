@@ -36,6 +36,11 @@
   background:var(--ink);
   color:var(--on-ink);
 }
+[data-theme=glass] .ask-card button[aria-pressed=false] {
+  border:1px solid var(--line);
+  background:color-mix(in srgb,var(--accent) 5%,var(--sheet));
+  box-shadow:inset 0 1px 0 light-dark(#fffa,#ffffff12);
+}
 [data-theme=glass] .ask-card button:enabled:hover { border-color:var(--accent); background:var(--accent-soft,#eaf3ff); }
 [data-theme=glass] .ask-card button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft,#eaf3ff); }
 [data-theme=glass] .ask-card i { background:var(--accent); }

@@ -12,17 +12,40 @@ const preview = [
   {label:'正文',value:mail.body,preview:true},
 ]
 
+const formats = [
+  {
+    id:'brief',label:'简短摘要',effect:'用一段话概括上轮发现和周五的复测安排。',
+    body:'上轮走查中，5 人里有 3 人在欢迎页寻找「跳过」。小屏上还得往下滑才能看到「新建」。周五会用同一个任务对比两版的首次创建用时，重点看大家能否自己找到右上角的「跳过」，以及小屏能否直接看到「新建」。',
+  },
+  {
+    id:'report',label:'详细报告',effect:'逐条列出参与者原话、对应的改动和验证方法。',
+    body:`**首屏走查与周五复测**
+
+1. **引导入口**　5 人里有 3 人在找「跳过」。03 号问「介绍一定要看完吗？」林清计划把入口移到右上角。复测时不提示位置，记录第一次点击。
+2. **小屏布局**　05 号说「我往下滑了一下，才看到新建。」陈竹负责调整布局。复测时先看按钮是否在首屏，再记下是否需要滚动。
+
+两版都请参与者创建一条明天读模型发布说明的待办，附上原文链接。从欢迎页出现开始计时，到 \`task_created\` 触发为止。`,
+  },
+  {
+    id:'visual',label:'图文并茂',effect:'用流程和对照表标出两个停顿点，列出复测方法。',
+    body:`**欢迎页 → 跳过引导 → 新建待办**
+
+| 入口 | 上轮走查 | 周五复测 |
+| --- | --- | --- |
+| 跳过 | 5 人中有 3 人寻找入口 | 观察能否主动找到右上角的入口 |
+| 新建 | 05 号往下滑后才看到按钮 | 检查小屏首屏能否显示按钮 |
+
+旧版和新版各记一行，填入首次点击位置、创建用时和停顿时的原话。`,
+  },
+]
+
 function prompt(kind:ChatRequest['kind'], time:string):Message {
   const id = crypto.randomUUID()
   const card:ChatRequest = kind==='decision' ? {
     id,kind,
     title:'周报用哪种格式？',
     request:'选一种方式向项目组介绍首屏走查结果和周五复测安排。',
-    choices:[
-      {id:'brief',label:'简短摘要',effect:'把上轮发现和周五要复测的两点写成一段，方便发给项目组。'},
-      {id:'report',label:'详细报告',effect:'逐条列出参与者原话、对应的改动和验证方法。'},
-      {id:'visual',label:'图文并茂',effect:'把两版首屏放在一起，标出「跳过」和「新建」的位置。'},
-    ],
+    choices:formats.map(({id,label,effect})=>({id,label,effect})),
   } : {
     id,kind,
     title:'模拟审批 · '+action,
@@ -68,8 +91,7 @@ export function requestFor(text:string,time:string) {
 
 export function receipt(card:ChatRequest, result:Answer) {
   if (card.kind==='decision' && result.kind==='choice') {
-    const choice = card.choices.find(option=>option.id===result.choiceId)
-    return choice ? '我会'+choice.effect : '已记录你的选择。'
+    return formats.find(option=>option.id===result.choiceId)?.body ?? '已记录你的选择。'
   }
   if (card.kind==='approval' && result.kind!=='choice' && card.approval.receipts) {
     return card.approval.receipts[result.kind]

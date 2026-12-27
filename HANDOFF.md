@@ -81,7 +81,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 ### 浏览器与文件
 
-- 浏览器会话只有 `id / title / url / phase`。`controlBrowser(threadId, sessionId, action)` 接收 `take / release / stop`。标签、页面历史和会议室表单只在 [本地画布](src/browser/surface.tsx) 内共享，退出重置。真实预览、输入转发、控制权确认和断开恢复需要单独提供画面与控制协议。当前不会访问演示网址或控制本机浏览器。
+- 浏览器会话只有 `id / title / url / phase`。同一次登录内，每个独立浏览器会话的 `session.id` 必须唯一。它用于共享标签页和表单，与只在聊天内唯一的消息 ID 分开。`controlBrowser(threadId, sessionId, action)` 接收 `take / release / stop`。标签、页面历史和会议室表单只在 [本地画布](src/browser/surface.tsx) 内共享，退出重置。真实预览、输入转发、控制权确认和断开恢复需要单独提供画面与控制协议。当前不会访问演示网址或控制本机浏览器。
 - [文件模型](src/files/model.ts) 支持本地 `File`、文本和可选文件标识。资源库带入旁聊的是副本。下载和编辑使用浏览器本地内容。接入时需明确上传后返回的标识、预览与下载方式、保存版本和权限。日期排序使用数值，示例数据的排序值仅用于演示。
 - 页面权限、成员身份限制和登录均为演示。生产接入还要确认真实认证、操作授权、错误类型以及重复提交的处理方式。
 
@@ -96,6 +96,8 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 | 工作模式 | [workMode.tsx](src/workspace/workMode.tsx) 记住各模式最近的会话、分栏与面板种类。当前会话有 `room` 就进入团队协作。搜索与事项共用完整数据。模式按钮复用换肤的 `TransitionButton`。[workPalette.css](src/glass/workPalette.css) 只覆盖团队配色。 |
 | 头像与工作模式菜单 | [workHeader.tsx](src/workspace/workHeader.tsx) 负责居中的头像、二级菜单和独立的 Room 入口。它与消息视图并列，切换当前对话时不跟随消息列表重建。个人资料来自当前会话服务的 `agent.profile`，参与状态由 `directory.selfId` 对应的 `room.members[].agent` 决定。切换时不修改成员。Agent 面板与 Room 详情共用一处侧栏，选择由 App 管理。 |
 | 日常交互 | [motion](src/motion) 集中控制面板、弹窗、选中标记和时长。[聊天动效](src/chat/motion.ts) 只观察已提交的消息快照。不要在服务端协议或模拟数据里添加播放标记。参数和测量见 [MOTION.md](MOTION.md)。 |
+| 桌面分栏 | [SlidingPane](src/motion/pane.tsx) 只处理布局位置。文件、浏览器分栏以会话 ID 隔离组件状态。服务端的消息 ID 只需在该会话内唯一，预览和保存时同时携带会话 ID。 |
+| 聊天留白与菜单 | [conversation.css](src/glass/conversation.css) 使用聊天区实测的 `--dock-height`。审批描述、草稿和引用只影响布局。[Popover](src/ui.tsx) 通过可选的 `bottomBoundary` 避让输入区。接口无需提供屏幕坐标或控件尺寸。 |
 | 减少动态效果 | [preference.ts](src/motion/preference.ts) 提供系统偏好及原生动画判断。手动选择由外观层持有，系统偏好优先。保存偏好时只保存用户的手动选择。 |
 | 调整或关闭水波 | [main.tsx](src/main.tsx) 单独挂载 `RippleLayer`。移除其包裹和导入，保留 `Appearance` 即可关闭。更换动效时，新的 `TransitionContext` 实现接收视口坐标和提交回调，每次选择调用一次回调。 |
 | 持续时间、连续点击、减少动态效果 | [ripple.tsx](src/glass/ripple.tsx) 处理快照、打断和清理。`duration` 的单位是毫秒，`settleAt` 是恢复玻璃的进度。[ripple.css](src/glass/ripple.css) 只负责过渡层和按压效果。 |
@@ -110,9 +112,9 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 | 审阅项 | 发现与调整 |
 | --- | --- |
-| 模块依赖 | 本轮复查 src 下 70 个 TypeScript 与 TSX 文件、248 条本地 TypeScript 静态导入。运行时依赖与包含类型的依赖均未发现循环，没有 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
+| 模块依赖 | 本轮检查 src 下 71 个 TypeScript 与 TSX 文件、250 条本地 TypeScript 静态导入，包含类型导入。未发现循环依赖或 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
 | 动效隔离 | 在临时副本中移走水波层、过渡样式、Canvas 适配和水面计算四个文件，只调整入口。两份生产构建均通过。侧栏和设置切换四种组合的结果一致，紫色偏好、未发送草稿与 Markdown 分栏均保留 |
-| 水波对照 | 在五种视口各选三个触点，固定相位，每组采样 73 帧。共 1,095 帧的位移、遮罩和反光图片与重构前一致。另在无浏览器的环境用 35 组输入核对起点、终点、折射和重复采样。此对照只覆盖水波图层，实际流畅度仍受浏览器和设备影响 |
+| 水波对照 | 早期性能重构验证了 1,095 帧位移、遮罩和反光图片一致。后续为减少文字叠印，主动收窄了换色遮罩并调整高光。原有的 `data-transition-trigger` 控件仍可响应过渡中被根节点截获的点击。附件预览需带 `data-transition-replay="revealed"`，且点击位置已完全显现。发送、删除和审批不接受此类补发 |
 | 会话隔离 | 找到身份、预定任务、资源库、目标、设置五处模块级可变会话数据。已改为登录实例或组件持有。模拟层以外只有 `main.tsx` 直接导入 `src/demo` |
 | 替换数据源 | 临时用另一组数据运行原页面，主聊天在第二位，替换人员和助手 ID、日历审批、选项代码及多个预定任务。检查了首次加载失败后重试、建房与发消息失败后输入保留、审批失败后再次提交、不同来源同 ID 的事项分别打开。检查入口已移除 |
 | 交互验证 | 在页面上走过 Room 双助手提及、单独停止、未读切换、批准记录回写聊天、询问及待办、目标讨论、文档转旁聊、附件置顶、浏览器接管与重开、退出重登。另用两个独立实例验证订阅取消、历史分组、附件引用和后台回复终止 |

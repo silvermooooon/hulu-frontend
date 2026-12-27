@@ -1,7 +1,7 @@
 /* Clip at the outer workspace edges only. The right pane follows the live chat width. */
 .app .work-area[data-arranging] {
   overflow: clip;
-  > .thread-list { flex: none; }
+  > :is(.thread-list,.chat-wrap) { flex: none; }
   &[data-arranging=list] > .thread-list { display: flex; }
   > :is(.agent-wrap,.file-wrap) {
     flex: 1 0 var(--detail-width);

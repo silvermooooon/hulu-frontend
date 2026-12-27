@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 const icons = {
@@ -50,23 +50,40 @@ export function Icon({name, size=20}: {name: IconName; size?: number}) {
 
 type OverlayProps = {close: () => void; children: ReactNode; className?: string}
 
-export function Popover({anchor, close, children, className=''}: OverlayProps & {anchor: HTMLElement}) {
+type PopoverProps = OverlayProps & {anchor:HTMLElement; bottomBoundary?:RefObject<HTMLElement|null>}
+
+export function Popover({anchor, bottomBoundary, close, children, className=''}: PopoverProps) {
   const menu = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const node = menu.current!
+    const boundary = bottomBoundary?.current
     function position() {
       const r = anchor.getBoundingClientRect()
-      const top = r.bottom + 6 + node.offsetHeight < innerHeight
-        ? r.bottom + 6 : Math.max(8, r.top - node.offsetHeight - 6)
+      const bottom = Math.min(innerHeight, boundary?.getBoundingClientRect().top ?? innerHeight) - 8
+      const above = Math.min(bottom, r.top - 6) - 8
+      const below = bottom - r.bottom - 6
+      // Only clamp when neither side fits so the observer sees expansions.
+      const height = node.scrollHeight
+      const down = below >= height || (boundary && below > above)
+      const top = down ? r.bottom + 6 : 8 + Math.max(0, above - height)
       const left = Math.max(8, Math.min(innerWidth - node.offsetWidth - 8, r.left + (r.width - node.offsetWidth) / 2))
       const origin = r.left+r.width/2-left
+      if (boundary) {
+        const space = Math.max(0,above,below)
+        node.style.maxHeight = height > space ? space+'px' : ''
+      }
       Object.assign(node.style, {left:left+'px',top:top+'px',transformOrigin:origin+'px '+(top>=r.bottom?'top':'bottom')})
     }
     position()
     const observer = new ResizeObserver(position)
     observer.observe(node)
-    return () => observer.disconnect()
-  }, [anchor])
+    if (boundary) observer.observe(boundary)
+    window.addEventListener('resize',position)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize',position)
+    }
+  }, [anchor,bottomBoundary])
   useEffect(() => {
     function dismiss(event: Event) {
       const target = event.target as Node

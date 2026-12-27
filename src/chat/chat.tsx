@@ -95,7 +95,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
         {messages.map((m,i)=>{
           const prev = messages[i-1], next = messages[i+1]
           const item = links.get(m.id)
-          return <MessageRow key={m.id} message={m} badgeRef={badgeRef} item={item} actions={actions} directory={directory} agentName={agent.name}
+          return <MessageRow key={m.id} message={m} badgeRef={badgeRef} dock={dock} item={item} actions={actions} directory={directory} agentName={agent.name}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
               paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             joinedTop={!m.divider && m.role===prev?.role && m.senderId===prev.senderId && !prev.reaction}

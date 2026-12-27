@@ -1,4 +1,4 @@
-import { memo, useState, type ReactNode } from 'react'
+import { memo, useState, type ReactNode, type RefObject } from 'react'
 import { messageTitle, type Message, type Quote } from './model'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
@@ -20,6 +20,7 @@ export type MessageActions = {
 
 type MessageProps = {
   badgeRef: (badge:HTMLElement|null)=>void
+  dock: RefObject<HTMLElement|null>
   actions: MessageActions
   message: Message
   item?: WorkItem
@@ -32,7 +33,7 @@ type MessageProps = {
 
 const itemLabels = {task:'我的待办',approval:'待我审批',decision:'待我决策'}
 
-export const MessageRow = memo(function MessageRow({message, badgeRef, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
+export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
@@ -86,7 +87,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, directory
         </div>
       </div>
     </div>
-    {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} close={()=>setMenu(undefined)}>
+    {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       {menu.kind==='more' && <div className="menu-stamp">{message.day ?? '今天'} {message.time}</div>}
       {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
       {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>

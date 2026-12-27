@@ -106,6 +106,12 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     if (pinnedTop.current!==null || sent) toBottom()
   },[messages,phase,room?.pending])
 
+  function joinedAt(index:number) {
+    const prev = messages[index-1], next = messages[index]
+    return !!prev && !!next && !next.divider && prev.role===next.role && prev.senderId===next.senderId
+      && (!!room || !prev.reaction)
+  }
+
   return <main className={room?'chat room-chat':'chat'} aria-label={current.title}>
     <div className="top-fade"/>
     {backToMain && <button className="round web-back" title="返回主要聊天" aria-label="返回主要聊天" onClick={backToMain}><Icon name="back"/></button>}
@@ -116,13 +122,11 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           <p>{room.goal || '和成员一起开始讨论吧'}</p>
         </div> : <div className="new-thread"><Icon name="chat" size={28}/><h2>{current.title}</h2><p>和 {agent.name} 开始一段单独的对话</p></div>)}
         {messages.map((m,i)=>{
-          const prev = messages[i-1], next = messages[i+1]
           const item = links.get(m.id)
           return <MessageRow key={m.id} message={m} badgeRef={badgeRef} dock={dock} item={item} actions={actions} directory={directory} agentName={agent.name}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
               paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
-            joinedTop={!m.divider && m.role===prev?.role && m.senderId===prev.senderId && !prev.reaction}
-            joinedBottom={!next?.divider && m.role===next?.role && m.senderId===next.senderId && !m.reaction}/>
+            joinedTop={joinedAt(i)} joinedBottom={joinedAt(i+1)}/>
         })}
         {room?.pending.map(p=>{
           const author = speaker(directory,p.senderId,agent.name)

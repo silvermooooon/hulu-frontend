@@ -62,12 +62,23 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
   // 编辑时保留浏览器的光标和撤销历史，工具栏变化不重新渲染正文。
   const [initial] = useState(file.text ?? '')
   const [draft, setDraft] = useState(initial)
+  const dirty = useRef(false)
+
+  // 编辑中的文本由浏览器持有。只有保存或打开文件操作菜单时才需要完整的 Markdown。
+  function readDraft() {
+    if (!dirty.current) return draft
+    const text = toMarkdown(article.current!).trim()
+    dirty.current = false
+    setDraft(text)
+    return text
+  }
 
   function refreshFormat() {
     const block = document.queryCommandValue('formatBlock').toLowerCase()
-    setActive(formats.map(item => item.command).filter(command =>
+    const next = formats.map(item => item.command).filter(command =>
       command.startsWith('h') ? block === command : document.queryCommandState(command)
-    ))
+    )
+    setActive(current => current.length === next.length && current.every((value,i) => value === next[i]) ? current : next)
   }
 
   function applyFormat(command: string) {
@@ -99,7 +110,10 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
         <Lens/>
       </div>}
       <div className="file-actions">
-        <button aria-expanded={!!menu} title="更多" onClick={event => setMenu(menu ? null : event.currentTarget)}>
+        <button aria-expanded={!!menu} title="更多" onClick={event => {
+          readDraft()
+          setMenu(menu ? null : event.currentTarget)
+        }}>
           <Icon name="more" size={22} />
         </button>
         <button title="关闭文件" onClick={close}><Icon name="close" size={20} /></button>
@@ -126,12 +140,13 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
           document.execCommand('insertText', false, event.clipboardData.getData('text/plain'))
         }}
         onDrop={event => event.preventDefault()}
-        onInput={event => {
-          setDraft(toMarkdown(event.currentTarget).trim())
+        onInput={() => {
+          dirty.current = true
           refreshFormat()
         }}
         onBlur={() => {
-          if (draft !== file.text) onEdit?.(draft)
+          const text = readDraft()
+          if (text !== file.text) onEdit?.(text)
         }}
       />}
       {hasText && (!editable || raw) && <div className="file-source">
@@ -155,7 +170,7 @@ function ImagePreview({ blob }: { blob: File }) {
   return <img className="file-image" src={src} alt={blob.name} />
 }
 
-function toMarkdown(node: Node): string {
+function toMarkdown(node: Node, index = 0): string {
   if (!(node instanceof HTMLElement)) return node.textContent ?? ''
   if (node instanceof HTMLTableElement) {
     const rows = Array.from(node.rows, row => Array.from(row.cells, cell =>
@@ -164,7 +179,11 @@ function toMarkdown(node: Node): string {
     rows.splice(1, 0, Array.from(node.querySelectorAll('th'), cell => cell.dataset.marker || '---'))
     return rows.map(row => '| ' + row.join(' | ') + ' |').join('\n')
   }
-  const inner = Array.from(node.childNodes, toMarkdown).join('')
+  // 编号只计算元素兄弟，忽略列表项之间的空白文本。
+  let position = 0
+  const inner = Array.from(node.childNodes, child =>
+    toMarkdown(child, child instanceof Element ? position++ : 0)
+  ).join('')
   switch (node.tagName) {
     case 'H1': case 'H2': case 'H3': case 'H4': case 'H5': case 'H6':
       return '#'.repeat(Number(node.tagName.slice(1))) + ' ' + inner + '\n\n'
@@ -185,7 +204,7 @@ function toMarkdown(node: Node): string {
     case 'LI': {
       const list = node.parentElement
       const prefix = list instanceof HTMLOListElement
-        ? list.start + Array.from(list.children).indexOf(node) + '. '
+        ? list.start + index + '. '
         : '- '
       return prefix + inner + '\n'
     }

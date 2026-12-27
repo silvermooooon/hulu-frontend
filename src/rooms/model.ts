@@ -18,17 +18,35 @@ export type Room = {
   pending: Pending[]
 }
 
+// 通讯录在会话内固定。自己的 Agent 昵称可以随时修改，显示名和提及名仍按调用时的值计算。
+const indexes = new WeakMap<Directory,{byId:Map<string,Person>; names:Set<string>}>()
+
+function directoryIndex(directory:Directory) {
+  const cached = indexes.get(directory)
+  if (cached) return cached
+  const byId = new Map<string,Person>()
+  const names = new Set<string>()
+  for (const person of directory.people) {
+    byId.set(person.id,person)
+    byId.set(person.agentId,person)
+    names.add(person.name)
+    names.add(person.name+'的'+person.agentName)
+  }
+  const index = {byId,names}
+  indexes.set(directory,index)
+  return index
+}
+
 export function speaker(directory:Directory, id:string, agentName:string) {
-  const {selfId,people} = directory
-  const person = people.find(p=>p.id===id || p.agentId===id)!
+  const {byId,names} = directoryIndex(directory)
+  const person = byId.get(id)!
   const ai = id===person.agentId
-  const mine = person.id===selfId
+  const mine = person.id===directory.selfId
   const name = ai ? person.name+'的'+(mine ? agentName : person.agentName) : person.name
-  const reserved = people.some(p=>p.name===agentName || p.name+'的'+p.agentName===agentName)
   return {
     id, name, ai, owner:person.id,
     tone: ai ? 'ai' : person.tone,
-    mention: ai && mine && !reserved ? agentName : name,
+    mention: ai && mine && !names.has(agentName) ? agentName : name,
     detail: ai ? person.name+'的 Agent' : person.job,
   }
 }
@@ -36,12 +54,13 @@ export function speaker(directory:Directory, id:string, agentName:string) {
 export type Speaker = ReturnType<typeof speaker>
 
 export function participants(directory:Directory, members:Member[], agentName:string) {
-  return members.flatMap(({id, agent})=>{
-    const person = speaker(directory,id,agentName)
-    if (!agent) return [person]
-    const {agentId} = directory.people.find(p=>p.id===id)!
-    return [person, speaker(directory,agentId,agentName)]
-  })
+  const {byId} = directoryIndex(directory)
+  const entries:Speaker[] = []
+  for (const {id,agent} of members) {
+    entries.push(speaker(directory,id,agentName))
+    if (agent) entries.push(speaker(directory,byId.get(id)!.agentId,agentName))
+  }
+  return entries
 }
 
 export function counts(members:Member[]) {

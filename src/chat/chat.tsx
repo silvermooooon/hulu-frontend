@@ -4,7 +4,7 @@ import { statusLabels, type Agent } from '../agent/model'
 import { useSession } from '../data/session'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
-import { MessageRow } from './messages'
+import { MessageRow, type MessageActions } from './messages'
 import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
@@ -15,7 +15,7 @@ import type { Work } from '../work/useWork'
 import { ApprovalCard } from '../requests/approval'
 import { QuestionCard } from '../requests/question'
 
-type ChatProps = {
+type ChatProps = Pick<MessageActions,'toast'|'openDetail'|'remove'> & {
   agent: Agent
   work: Pick<Work,'items'|'open'|'resolve'>
   current: Thread
@@ -28,24 +28,37 @@ type ChatProps = {
   backToMain?: ()=>void
   showPanel: ()=>void
   showThreads: ()=>void
-  toast: (text:string)=>void
-  openDetail: (id:string)=>void
-  remove: (id:string)=>void
 }
 
 export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,showPanel,showThreads,toast,openDetail,remove,work}:ChatProps) {
   const {chat,directory,work:tasks,run} = useSession()
-  const {messages, phase, room} = current
+  const {id:threadId, messages, phase, room} = current
+  const {open:openWork} = work
   const busy = phase==='thinking' || phase==='working'
   const links = useMemo(()=>new Map(work.items
-    .filter(item=>item.threadId===current.id && item.messageId)
-    .map(item=>[item.messageId,item])),[work.items,current.id])
+    .filter(item=>item.threadId===threadId && item.messageId)
+    .map(item=>[item.messageId,item])),[work.items,threadId])
   const approval = Array.from(links.values())
     .filter(item=>item.fromCard && item.kind==='approval').find(item=>!item.result)
   const hasRequests = messages.some(m=>m.card)
   const list = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const [away,setAway] = useState(false)
+  const actions = useMemo<MessageActions>(()=>({
+    toast, remove, openDetail,
+    reply(quote) {
+      drafts.change(threadId,{quote})
+      input.current?.focus()
+    },
+    react(id,reaction) {
+      run(chat.react(threadId,id,reaction))
+    },
+    onWork(message,item,author) {
+      if (item) return openWork(item.key)
+      run(tasks.add({threadId,messageId:message.id,title:messageTitle(message),author}),
+        ()=>toast('已加入我的待办'))
+    },
+  }),[toast,remove,openDetail,drafts,threadId,input,run,chat,openWork,tasks])
 
   function toBottom() {
     const el = list.current!
@@ -92,31 +105,19 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
       const el=e.currentTarget
       if(el.clientHeight) setAway(el.scrollHeight-el.scrollTop-el.clientHeight>40)
     }}>
-      <div className="stream" role="log" aria-label="聊天消息" data-requests={hasRequests}>
+      <div className="stream" role="log" aria-label="聊天消息" data-requests={hasRequests} data-web={messages.some(m=>m.browser)}>
         {!messages.length && (room ? <div className="new-thread">
           <RoomStack members={room.members}/><h2>{current.title}</h2>
           <p>{room.goal || '和成员一起开始讨论吧'}</p>
         </div> : <div className="new-thread"><Icon name="chat" size={28}/><h2>{current.title}</h2><p>和 {agent.name} 开始一段单独的对话</p></div>)}
         {messages.map((m,i)=>{
-          const sender = m.senderId ? speaker(directory,m.senderId,agent.name) : undefined
           const prev = messages[i-1], next = messages[i+1]
           const item = links.get(m.id)
-          return <MessageRow key={m.id} message={m} sender={sender}
+          return <MessageRow key={m.id} message={m} item={item} actions={actions} directory={directory} agentName={agent.name}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
               paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
-            item={item} onWork={()=>{
-              if (item) return work.open(item.key)
-              run(tasks.add({threadId:current.id,messageId:m.id,title:messageTitle(m),author:sender?.name}),
-                ()=>toast('已加入我的待办'))
-            }}
-            author={sender?.name ?? (m.role==='user'?'你':agent.name)}
             joinedTop={!m.divider && m.role===prev?.role && m.senderId===prev.senderId && !prev.reaction}
-            joinedBottom={!next?.divider && m.role===next?.role && m.senderId===next.senderId && !m.reaction}
-            reply={quote=>{drafts.change(current.id,{quote});input.current?.focus()}}
-            react={reaction=>run(chat.react(current.id,m.id,reaction))}
-            remove={()=>remove(m.id)}
-            openDetail={()=>openDetail(m.id)}
-            toast={toast}/>
+            joinedBottom={!next?.divider && m.role===next?.role && m.senderId===next.senderId && !m.reaction}/>
         })}
         {room?.pending.map(p=>{
           const author = speaker(directory,p.senderId,agent.name)
@@ -126,7 +127,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
             <Face person={author} thinking/><span>{author.name}</span><span className="room-ai">AI</span>
             <div className="typing" aria-label="正在生成"><i/><i/><i/></div>
             <button className="round" aria-label={'停止 '+author.name+' 生成'} title={'停止 '+author.name+' 生成'}
-              onClick={()=>run(chat.stop(current.id,p.id))}><Icon name="stop" size={15}/></button>
+              onClick={()=>run(chat.stop(threadId,p.id))}><Icon name="stop" size={15}/></button>
             {question && <small title={question}>{question}</small>}
           </div>
         })}
@@ -141,8 +142,8 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           approval={approval.approval} source={isMain?'主聊天':'旁聊“'+current.title+'”'}
           resolve={kind=>work.resolve(approval,{kind})}/>
       </>}
-      <Composer threadId={current.id} {...{drafts,busy,input,enterToSend,toast}}
-        send={draft=>run(chat.send(current.id,draft),()=>drafts.sent(current.id,draft))} stop={()=>run(chat.stop(current.id))}
+      <Composer {...{threadId,drafts,busy,input,enterToSend,toast}}
+        send={draft=>run(chat.send(threadId,draft),()=>drafts.sent(threadId,draft))} stop={()=>run(chat.stop(threadId))}
         paused={!!approval} placeholder={!isMain && hasRequests?'Message in '+current.title:undefined}
         room={room && {title:current.title,members:room.members,agentName:agent.name}}/>
     </div>

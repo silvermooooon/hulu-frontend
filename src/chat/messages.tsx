@@ -1,41 +1,48 @@
-import { useState, type ReactNode } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { messageTitle, type Message, type Quote } from './model'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
 import { BrowserCard } from '../browser/card'
 import { Markdown } from '../files/markdown'
 import { Face } from '../rooms/identity'
-import type { Speaker } from '../rooms/model'
+import { speaker, type Directory } from '../rooms/model'
 import { resultLabel, type WorkItem } from '../work/model'
 import '../work/message.css'
 
-type MessageActions = {
+export type MessageActions = {
   reply: (quote: Quote)=>void
-  react: (reaction?: string)=>void
-  remove: ()=>void
-  openDetail: ()=>void
+  react: (id:string,reaction?:string)=>void
+  remove: (id:string)=>void
+  openDetail: (id:string,isBrowser?:boolean)=>void
+  onWork: (message:Message,item?:WorkItem,author?:string)=>void
   toast: (text:string)=>void
 }
 
-type MessageProps = MessageActions & {
+type MessageProps = {
+  actions: MessageActions
   message: Message
   item?: WorkItem
   question?: ReactNode
-  onWork: ()=>void
-  author: string
-  sender?: Speaker
+  directory: Directory
+  agentName: string
   joinedTop: boolean
   joinedBottom: boolean
 }
 
 const itemLabels = {task:'我的待办',approval:'待我审批',decision:'待我决策'}
 
-export function MessageRow({message, author, sender, joinedTop, joinedBottom, reply, react, remove, openDetail, toast, item, onWork,question}:MessageProps) {
+export const MessageRow = memo(function MessageRow({message, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
   const {id,file,reaction,quote} = message
+  const {reply,react,remove,openDetail,toast} = actions
+  const sender = message.senderId ? speaker(directory,message.senderId,agentName) : undefined
+  const author = sender?.name ?? (mine?'你':agentName)
   const excerpt = messageTitle(message)
+  function onWork() {
+    actions.onWork(message,item,sender?.name)
+  }
   function respond() {
     setMenu(undefined)
     reply({id,author,excerpt})
@@ -57,8 +64,8 @@ export function MessageRow({message, author, sender, joinedTop, joinedBottom, re
         {quote && <button className="quote-link" onClick={()=>reveal(quote.id,toast)}>
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
-        {question || (message.browser ? <BrowserCard session={message.browser} open={openDetail}/> :
-        file ? <button className="file-bubble" aria-label={'打开 '+file.name} onClick={openDetail}>
+        {question || (message.browser ? <BrowserCard session={message.browser} open={()=>openDetail(id,true)}/> :
+        file ? <button className="file-bubble" aria-label={'打开 '+file.name} onClick={()=>openDetail(id)}>
           <FileCard file={file} preview={!mine && !sender}/>
         </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
@@ -68,7 +75,7 @@ export function MessageRow({message, author, sender, joinedTop, joinedBottom, re
         </button>}
         {reaction && (mine
           ? <span className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
-          : <button className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react()}>{reaction}</button>)}
+          : <button className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
         <div className="message-actions">
           {!mine && <button className="round" title="留下心情" aria-label="留下心情"
             onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
@@ -80,12 +87,12 @@ export function MessageRow({message, author, sender, joinedTop, joinedBottom, re
     </div>
     {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} close={()=>setMenu(undefined)}>
       {menu.kind==='more' && <div className="menu-stamp">{message.day ?? '今天'} {message.time}</div>}
-      {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(emoji===reaction?undefined:emoji)}}/>}
+      {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
       {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
         <button onClick={respond}><Icon name="reply" size={17}/>回复</button>
         <button onClick={onWork}><Icon name="goals" size={17}/>{item?'查看事项':'加入我的待办'}</button>
         <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>复制</button>
-        {mine ? <button className="danger" onClick={remove}><Icon name="trash" size={17}/>删除</button>
+        {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>删除</button>
           : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>共享页面</button>}
       </div>}
     </Popover>}
@@ -95,7 +102,7 @@ export function MessageRow({message, author, sender, joinedTop, joinedBottom, re
       <footer><button className="primary" onClick={()=>{copyText(file?.text??excerpt,toast);setShare(false)}}>复制内容</button></footer>
     </Dialog>}
   </>
-}
+})
 
 const favorites = ['👍','❤️','😂','😮','😢','🙏']
 const emojis = ['👏','👌','🎉','🔥','💡','👀','🚀','✅','🙌','🤝','💪','✌️','🤔','🫡','😅','😊','🥳','🤩','😍','👎','💯','⭐️','🌹','☕️']

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 const icons = {
@@ -104,6 +104,33 @@ export function Dialog({title, close, children, className=''}: OverlayProps & {t
       {children}
     </div>
   </dialog>, document.body)
+}
+
+export function SplitHandle({label,onResize}:{label:string; onResize:(width?:number)=>void}) {
+  function resize(event:PointerEvent<HTMLDivElement>) {
+    const separator = event.currentTarget
+    const pane = separator.previousElementSibling as HTMLElement
+    const start = separator.getBoundingClientRect().left - pane.getBoundingClientRect().width
+    let width:number | undefined
+    separator.setPointerCapture(event.pointerId)
+    // 拖动时只改当前分栏，松手后再保存两种布局共用的宽度。
+    separator.onpointermove = e=>{
+      width = Math.max(0,e.clientX - start)
+      pane.style.width = width+'px'
+    }
+    separator.onlostpointercapture = ()=>{
+      separator.onpointermove = null
+      if (width!==undefined) onResize(width)
+    }
+  }
+
+  function resetWidth(event:MouseEvent<HTMLDivElement>) {
+    const pane = event.currentTarget.previousElementSibling as HTMLElement
+    pane.style.removeProperty('width')
+    onResize()
+  }
+
+  return <div className="resize" role="separator" aria-label={label} onPointerDown={resize} onDoubleClick={resetWidth}/>
 }
 
 export async function copyText(text: string, toast: (message:string)=>void) {

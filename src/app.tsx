@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession, useSnapshot } from './data/session'
 import { useConversations } from './chat/conversations'
 import { Chat } from './chat/chat'
@@ -16,7 +16,7 @@ import { WorkspacePage } from './workspace/pages'
 import { useWork } from './work/useWork'
 import { WorkDialog } from './work/work'
 import { Preferences } from './workspace/preferences'
-import { Dialog, Icon } from './ui'
+import { Dialog, Icon, SplitHandle } from './ui'
 
 export function App({logout}:{logout:()=>void}) {
   const {chat:chats,agent:agentData,settings,run} = useSession()
@@ -31,7 +31,7 @@ export function App({logout}:{logout:()=>void}) {
   const [workspace,setWorkspace] = useState<Page>('feed')
   const [inChat,setInChat] = useState(true)
   const [sideChat,setSideChat] = useState(false)
-  const [recent,setRecent] = useState<string[]>([])
+  const [recent,setRecent] = useState([current.id])
   const [modal,setModal] = useState<'search'|'settings'|'permissions'|'delete'>()
   const [opened,setOpened] = useState<string>()
   const [expanded,setExpanded] = useState(false)
@@ -40,7 +40,7 @@ export function App({logout}:{logout:()=>void}) {
   const [notice,setNotice] = useState('')
   const timer = useRef<number>(undefined)
   const composer = useRef<HTMLTextAreaElement>(null)
-  const openedMessage = current.messages.find(m=>m.id===opened)
+  const openedMessage = opened===undefined ? undefined : current.messages.find(m=>m.id===opened)
   const file = openedMessage?.file
   const browser = openedMessage?.browser
   const split = !!(file || browser)
@@ -49,7 +49,7 @@ export function App({logout}:{logout:()=>void}) {
   const paired = sideChat && !chat
   const panelVisible = chat && panel && !split
   useEffect(()=>{
-    setRecent(ids=>[current.id,...ids.filter(id=>id!==current.id)].slice(0,15))
+    setRecent(ids=>ids[0]===current.id ? ids : [current.id,...ids.filter(id=>id!==current.id)].slice(0,15))
   },[current.id])
 
   useEffect(()=>{
@@ -58,25 +58,26 @@ export function App({logout}:{logout:()=>void}) {
   },[color])
   useEffect(()=>()=>window.clearTimeout(timer.current),[])
 
-  function toast(text:string) {
+  const toast = useCallback((text:string)=>{
     window.clearTimeout(timer.current)
     setNotice(text)
     timer.current=window.setTimeout(()=>setNotice(''),2000)
-  }
+  },[])
 
-  function closeDetail() {
+  const closeDetail = useCallback(()=>{
     if (split && document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (browser?.phase==='manual') run(chats.controlBrowser(current.id,browser.id,'release'))
     setOpened(undefined)
     setExpanded(false)
-  }
+  },[split,browser,run,chats,current.id])
 
-  function openDetail(id:string) {
+  const inRoom = !!current.room
+  const openDetail = useCallback((id:string,isBrowser=false)=>{
     if (id!==opened) closeDetail()
-    if (current.room || current.messages.find(m=>m.id===id)?.browser) setPanel(false)
+    if (inRoom || isBrowser) setPanel(false)
     setOpened(id)
     setExpanded(false)
-  }
+  },[opened,closeDetail,inRoom])
 
   function visit(id:string, message?:string, keepPage=false) {
     if (message && !threads.some(t=>t.id===id && !t.archived)) return toast('原会话已归档或暂不可用')
@@ -117,18 +118,10 @@ export function App({logout}:{logout:()=>void}) {
     if (key!=='chat') setWorkspace(key)
   }
 
-  function confirmRemove(id:string) {
+  const confirmRemove = useCallback((id:string)=>{
     setDeleting(id)
     setModal('delete')
-  }
-
-  function resize(event:PointerEvent<HTMLDivElement>) {
-    const separator = event.currentTarget
-    const start = separator.getBoundingClientRect().left - separator.previousElementSibling!.getBoundingClientRect().width
-    separator.setPointerCapture(event.pointerId)
-    separator.onpointermove = e=>setChatSize(e.clientX - start)
-    separator.onlostpointercapture = ()=>{separator.onpointermove=null}
-  }
+  },[])
 
   useEffect(()=>{
     function keyboard(e:KeyboardEvent) {
@@ -150,19 +143,18 @@ export function App({logout}:{logout:()=>void}) {
 
   return <div className="app" data-split={split} data-browser={!!browser || paired} data-panel={panelVisible} data-drawer={drawer} data-wide={expanded} data-paired={paired}>
     <Rail active={inChat?'chat':workspace} navigate={navigate} pendingCount={work.pendingCount}/>
-    <div className="work-area" hidden={!chat&&!paired} style={paired&&chatSize?{width:chatSize}:undefined}>
+    <div className="work-area" hidden={!chat&&!paired} style={paired?{width:chatSize}:undefined}>
       {paired && <button className="round pair-return" aria-label="返回内容页" onClick={()=>setSideChat(false)}><Icon name="close" size={18}/></button>}
       {drawer && <button className="scrim" aria-label="收起聊天列表" onClick={()=>setDrawer(false)}/>}
       <ThreadList {...{current,main,threads}} agentName={account.name} visit={id=>visit(id,undefined,paired)} search={()=>setModal('search')}/>
-      <div className="chat-wrap" style={split&&chatSize?{width:chatSize}:undefined}>
+      <div className="chat-wrap" style={split?{width:chatSize}:undefined}>
         <Chat key={current.id} input={composer} isMain={current===main} {...{agent,current,drafts,enterToSend,toast,panelVisible,work,split}}
           backToMain={(browser || paired) && !current.room && current!==main?()=>visit(main.id,undefined,paired):undefined}
           showThreads={()=>setDrawer(!drawer)} showPanel={()=>{closeDetail();setPanel(!panelVisible)}}
           openDetail={openDetail} remove={confirmRemove}/>
       </div>
       {split && <>
-        <div className="resize" role="separator" aria-label={browser?'调整浏览器宽度':'调整文件宽度'} onPointerDown={resize}
-          onDoubleClick={()=>setChatSize(undefined)}/>
+        <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
         <div className="file-wrap">
           {browser && <BrowserPanel key={opened} session={browser} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
             close={closeDetail} toast={toast}/>}
@@ -180,7 +172,7 @@ export function App({logout}:{logout:()=>void}) {
             close={()=>setPanel(false)} toast={toast}/>}
       </aside>}
     </div>
-    {paired && <div className="resize" role="separator" aria-label="调整并排聊天宽度" onPointerDown={resize} onDoubleClick={()=>setChatSize(undefined)}/>}
+    {paired && <SplitHandle label="调整并排聊天宽度" onResize={setChatSize}/>}
     <div className="page-wrap" hidden={chat}>
       {workspace!=='spaces' && <button className="round pair-toggle" title={paired?'最大化':'打开并排聊天'}
         aria-label={paired?'最大化':'打开并排聊天'} aria-pressed={paired} onClick={()=>{setDrawer(false);setSideChat(!paired)}}>

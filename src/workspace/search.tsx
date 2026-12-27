@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Drafts } from '../chat/conversations'
 import { messageTitle, type Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
@@ -14,23 +14,27 @@ type Hit = {
   stamp:string
 }
 
-function matches(thread:Thread,key:string,draft:string):Hit[] {
-  const reversed = thread.messages.slice().reverse()
-  const last = reversed[0]
-  const match = reversed.find(m=>(m.text || m.card?.title)?.toLowerCase().includes(key))
-  const excerpt = match || last
+function matches(thread:Thread,key:string,texts?:(string|undefined)[]):Hit[] {
+  const {messages} = thread
   const rows:Hit[] = []
-  if (!key || thread.title.toLowerCase().includes(key) || match) {
-    rows.push({
-      thread,message:key ? match?.id : undefined,name:thread.title,
-      preview:(excerpt && messageTitle(excerpt).replace(/[#*`]/g,'')) || thread.room?.goal || draft || '新对话',
-      stamp:excerpt?.day || excerpt?.time || '',
-    })
-  }
-  if (key) for (const m of reversed) {
-    if (m.file && (m.file.name.toLowerCase().includes(key) || m.file.text?.toLowerCase().includes(key))) {
+  let match
+  // 会话只定位最近一条文字命中，附件则全部列出。
+  for (let i=messages.length-1;i>=0;i--) {
+    const m = messages[i]
+    const text = texts ? texts[i] : m.text || m.card?.title
+    if (!match && text?.includes(key)) match = m
+    if (!key && match) break
+    if (key && m.file && (m.file.name.toLowerCase().includes(key) || m.file.text?.toLowerCase().includes(key))) {
       rows.push({thread,message:m.id,file:true,name:m.file.name,preview:thread.title,stamp:m.day||m.time})
     }
+  }
+  if (!key || thread.title.toLowerCase().includes(key) || match) {
+    const excerpt = match || messages.at(-1)
+    rows.unshift({
+      thread,message:key ? match?.id : undefined,name:thread.title,
+      preview:(excerpt && messageTitle(excerpt).replace(/[#*`]/g,'')) || thread.room?.goal || '',
+      stamp:excerpt?.day || excerpt?.time || '',
+    })
   }
   return rows
 }
@@ -48,10 +52,21 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const key = query.trim().toLowerCase()
-  const active = threads.filter(t=>!t.archived)
-  const ordered = recent.flatMap(id=>active.filter(t=>t.id===id)).concat(active.filter(t=>!recent.includes(t.id)))
-  const hits = ordered.flatMap(t=>matches(t,key,drafts.read(t.id).text))
-  if (key) hits.sort((a,b)=>Number(b.name.toLowerCase().includes(key))-Number(a.name.toLowerCase().includes(key)))
+  const searching = !!key
+  const ordered = useMemo(()=>{
+    const active = threads.filter(t=>!t.archived)
+    const sorted = recent.flatMap(id=>active.filter(t=>t.id===id)).concat(active.filter(t=>!recent.includes(t.id)))
+    // 输入首个关键词才建立文本索引，清空或关闭搜索即释放。
+    return sorted.map(thread=>({
+      thread,
+      texts:searching ? thread.messages.map(m=>(m.text || m.card?.title)?.toLowerCase()) : undefined,
+    }))
+  },[threads,recent,searching])
+  const hits = useMemo(()=>{
+    const results = ordered.flatMap(({thread,texts})=>matches(thread,key,texts))
+    if (key) results.sort((a,b)=>Number(b.name.toLowerCase().includes(key))-Number(a.name.toLowerCase().includes(key)))
+    return results
+  },[ordered,key])
 
   useLayoutEffect(()=>{
     list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'})
@@ -89,7 +104,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
       {hits.map((hit,i)=><button id={'hit-'+i} key={hit.thread.id+'/'+(hit.file?hit.message:'chat')} role="option"
         aria-selected={i===index} tabIndex={-1} onMouseMove={()=>choose(i)} onClick={()=>open(hit)}>
         <Icon name={hit.file?'file':hit.thread.room?'room':'chat'} size={18}/>
-        <span><strong>{hit.name}</strong><small>{hit.preview}</small></span>
+        <span><strong>{hit.name}</strong><small>{hit.file ? hit.preview : hit.preview || drafts.read(hit.thread.id).text || '新对话'}</small></span>
         <time>{hit.stamp}</time>
       </button>)}
       {!hits.length && <p className="empty-note">找不到结果</p>}

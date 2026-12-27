@@ -20,11 +20,11 @@ export function prepareWater(origin:{x:number; y:number}, {surface,map,mask,lens
   }
 
   return (progress:number)=>{
-    lake.draw(progress)
+    const maskChanged = lake.draw(progress)
     // Highlights stay visible even when a browser cannot refract the backdrop.
     highlights.paint()
     map.setAttribute('href',displacement.url())
-    mask.setAttribute('href',wash.url())
+    if (maskChanged) mask.setAttribute('href',wash.url())
   }
 
   function texture(pixels:Uint8ClampedArray<ArrayBuffer>,canvas=document.createElement('canvas')) {

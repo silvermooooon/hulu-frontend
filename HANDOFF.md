@@ -63,6 +63,9 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 ### 会话和消息
 
+- 适配器发布不可变快照。只改一条消息时，替换消息、所在会话和外层会话数组，其余对象保持原引用。原地修改可能导致消息行、事项卡片和搜索预览显示旧内容。每次都重建全部对象会降低复用收益。主聊天、Room 与旁聊使用同一规则。
+- 成员目录按对象建立人员与 Agent 索引，换目录时请传新对象。当前用户的 Agent 名称单独取自资料，可以直接改名。分栏拖动由 [SplitHandle](src/ui.tsx) 处理，紧跟需要调整宽度的面板放置，松手时同步共享宽度。
+
 - 首次快照里 `mainId` 和 `selected` 都指向现有会话，主聊天不可归档。`select` 同步修改当前选择。创建会话先发布包含新会话的快照，再返回 ID。切换聊天、搜索定位和从文档发起讨论都依赖这一顺序。
 - 标识视为不透明字符串。目录里 `selfId` 对应人员 ID，`agentId` 独立。Room 成员以人员 ID 关联，`agent` 表示是否带上该人的助手。历史发送者离开 Room 后，目录仍需要提供可显示的身份。当前一个人对应一个 Agent。
 - `send(threadId, draft)` 在消息被接受时完成。之后的思考、执行、内容增量和完成状态通过新快照推送。切到另一会话后原会话仍可更新。个人聊天用 `stop(threadId)`，Room 用 `stop(threadId, replyId)`。`pending.id` 是待生成回复的标识，`requestId` 指向发起消息。
@@ -98,6 +101,8 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 手动回归时，在「设置 → 通用」再点一次已选明暗选项，观察色点与弹窗边框的变形和复位。再打开聊天中的 Markdown 文件，输入一条草稿，交替点击明暗和外观，检查最后的选中项、分栏与草稿。窄屏从底栏重复检查。
 
 ## 审阅与验证结果
+
+后续优化的对照数据及局限见[性能实测](PERFORMANCE.md)。所有计时和压力数据均在独立副本内运行，常规应用入口保持不变。
 
 | 审阅项 | 发现与调整 |
 | --- | --- |

@@ -31,14 +31,29 @@ export type WorkService = Source<WorkEntry[]> & {
   resolve: (id:string, result?:Resolution, note?:string)=>Promise<void>
 }
 
+// 快照用新对象表示改动。以会话为键，改名、答复或删除都会更新对应卡片。
+const cardsByThread = new WeakMap<Thread,WorkItem[]>()
+
+function threadCards(thread:Thread) {
+  const cached = cardsByThread.get(thread)
+  if (cached) return cached
+  const cards:WorkItem[] = []
+  for (const message of thread.messages) {
+    if (message.card) cards.push({
+      ...message.card,key:'card:'+message.card.id,fromCard:true,source:thread.title,
+      threadId:thread.id,messageId:message.id,day:message.day??'今天',
+    })
+  }
+  cardsByThread.set(thread,cards)
+  return cards
+}
+
 export function workItems(threads:Thread[], entries:WorkEntry[]):WorkItem[] {
-  const cards:WorkItem[] = threads.flatMap(thread=>thread.messages.flatMap(message=>message.card ? [{
-    ...message.card,key:'card:'+message.card.id,fromCard:true as const,source:thread.title,
-    threadId:thread.id,messageId:message.id,day:message.day??'今天',
-  }] : []))
+  const cards = threads.flatMap(threadCards)
+  const titles = new Map(threads.map(t=>[t.id,t.title]))
   return cards.concat(entries.map(entry=>{
-    const origin = threads.find(t=>t.id===entry.threadId)
-    const source = origin ? [origin.title,entry.author].filter(Boolean).join(' · ') : '个人待办'
+    const title = entry.threadId===undefined ? undefined : titles.get(entry.threadId)
+    const source = title!==undefined ? [title,entry.author].filter(Boolean).join(' · ') : '个人待办'
     return {...entry,source,key:'work:'+entry.id,fromCard:false as const}
   }))
 }

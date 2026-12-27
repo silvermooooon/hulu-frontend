@@ -23,17 +23,27 @@ export function createLake(input:LakeInput) {
   for (let p=3;p<displacement.length;p+=4) displacement[p] = 255
   const mask = new Uint8ClampedArray(w*h*4).fill(255)
   const reflections = new Uint8ClampedArray(w*h*4)
+  const colors = new Uint32Array(reflections.buffer)
+  const foam = rgba(222,243,255,0), shade = rgba(5,35,66,0)
   const {radius,dx,dy,wind,samples} = surfaceGeometry(input,w,h,unit)
   const profile = waveProfile(reach,unit,samples)
 
   return {width:w,height:h,depth:wave.refractionDepth*unit,displacement,mask,reflections,draw}
 
   function draw(t:number) {
+    // At rest both pressure and release are zero for every radius.
+    if (t===0) {
+      new Uint32Array(displacement.buffer).fill(rgba(128,128,128,255))
+      new Uint32Array(mask.buffer).fill(rgba(255,255,255,0))
+      colors.fill(shade)
+      return true
+    }
     const {offset,light,blend} = profile(t)
     const drift = Math.sin(4.5*t)
     const current = wave.colorDrift*Math.cos(6*t)
     const azimuth = .78+.3*Math.sin(5*t)
     const left = Math.sin(azimuth), up = Math.cos(azimuth)
+    let maskChanged = false
     for (let i=0;i<radius.length;i++) {
       const r = radius[i]+drift*wind[i]
       const k = Math.floor(r), f = r-k
@@ -45,12 +55,16 @@ export function createLake(input:LakeInput) {
       const p = i*4
       displacement[p] = 128+122*bend*dx[i]
       displacement[p+1] = 128+122*bend*dy[i]
-      reflections[p] = reflection>0?222:5
-      reflections[p+1] = reflection>0?243:35
-      reflections[p+2] = reflection>0?255:66
+      colors[i] = reflection>0?foam:shade
       reflections[p+3] = Math.abs(reflection)*(reflection>0?89:125)
-      mask[p+3] = blend[Math.round(r+current*wind[i])]
+      // Round non-negative sample distances exactly, including values just below a half.
+      const distance = r+current*wind[i]
+      const low = Math.floor(distance)
+      const alpha = blend[low+Number(distance>=low+.5)]
+      maskChanged ||= mask[p+3]!==alpha
+      mask[p+3] = alpha
     }
+    return maskChanged
   }
 }
 
@@ -79,7 +93,8 @@ function waveProfile(reach:number,unit:number,size:number) {
   const height = new Float32Array(size)
   const offset = new Float32Array(size)
   const light = new Float32Array(size)
-  const blend = new Float32Array(size)
+  // Quantise once per radius, retaining Float32 rounding before byte clamping.
+  const blend = new Uint8ClampedArray(size)
   return (t:number)=>{
     const front = (reach+95*unit)*1.43*(t-.075*(1-Math.exp(-t/.075)))
     const spacing = wave.initialSpacing*unit+wave.spacingGrowth*front
@@ -100,7 +115,7 @@ function waveProfile(reach:number,unit:number,size:number) {
       // The leading wave passes through the existing colours before the new palette arrives.
       const mix = Math.min(1,Math.max(0,(q-lag)/1.39))
       const refraction = .52*mix*(1-mix)*crest+.08*(1-mix)*packet*Math.max(0,crest)
-      blend[r] = 255*color*(mix*mix*(3-2*mix)+refraction*release)
+      blend[r] = Math.fround(255*color*(mix*mix*(3-2*mix)+refraction*release))
       const glint = Math.max(0,Math.cos(phase-.1))**42
       const shade = Math.max(0,Math.cos(phase+.58))**6
       const rim = pressure*Math.exp(-(((r/unit-24-120*t)/6)**2))
@@ -113,6 +128,10 @@ function waveProfile(reach:number,unit:number,size:number) {
     }
     return {offset,light,blend}
   }
+}
+
+function rgba(r:number,g:number,b:number,a:number) {
+  return new Uint32Array(Uint8Array.of(r,g,b,a).buffer)[0]
 }
 
 function smooth(x:number) {

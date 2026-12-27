@@ -14,6 +14,7 @@ export function RoomDialog(props:DialogProps) {
   const {people,selfId} = directory
   const creating = 'create' in props
   const [members,setMembers] = useState<Member[]>(creating?[{id:selfId,agent:false}]:props.members)
+  const selected = new Map(members.map(member=>[member.id,member]))
   const [title,setTitle] = useState('')
   const [goal,setGoal] = useState('')
   return <Dialog className="room-dialog" title={creating?'新建 Room':'管理成员'} close={props.close}>
@@ -27,7 +28,7 @@ export function RoomDialog(props:DialogProps) {
       <div className="room-people">
         {people.map(person=>{
           const {id} = person
-          const member = members.find(m=>m.id===id)
+          const member = selected.get(id)
           const agent = speaker(directory,person.agentId,props.agentName)
           return <div className="room-person" key={id}>
             <label className="room-human">

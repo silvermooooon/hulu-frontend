@@ -45,7 +45,7 @@ export const initialThreads: Thread[] = [
     messages: [
       {id:'brief', day:'昨天', role:'user', time:'19:03', divider:'昨天 19:03', text:'周五复测首屏，怎么开场才不会提醒大家去点「跳过」？'},
       {id:'agenda', day:'昨天', role:'agent', time:'19:04', text:
-        '## 开场就说这一句\n\n> 你想明天读这篇模型发布说明。请给自己建条待办，顺手附上链接。\n\n然后等对方自己操作，先记下**第一次点击**。\n\n1. 在欢迎页停了多久？\n2. 有没有往下滑才找到「新建」？\n3. 创建成功后，能找到刚才那条待办吗？\n\n两版都用 `task_created` 作为计时终点。\n\n```ts\nconsole.log("task_created", Date.now())\n```\n\n给参与者的原文链接\nhttps://www.businesswire.com/news/home/20261225944009/en/Ant-Group-Open-Sources-Ling-3.3-flash-with-Major-Agentic-Gains-and-Up-to-2.75x-Throughput-at-the-Same-Model-Scale'},
+        '## 开场就说这一句\n\n> 你想明天读这篇模型发布说明。请给自己建条待办，顺手附上链接。\n\n然后等对方自己操作，先记下**第一次点击**。\n\n1. 在欢迎页停了多久？\n2. 有没有往下滑才找到「新建」？\n3. 创建成功后，能找到刚才那条待办吗？\n\n两版都用 `task_created` 作为计时终点。\n\n```ts\nconsole.log("task_created", Date.now())\n```\n\n给参与者的原文链接 [Ling 3.3 Flash 发布说明](https://www.businesswire.com/news/home/20261225944009/en/Ant-Group-Open-Sources-Ling-3.3-flash-with-Major-Agentic-Gains-and-Up-to-2.75x-Throughput-at-the-Same-Model-Scale)'},
       {id:'ask', role:'user', time:'9:40', divider:'9:40', text:'做张周五现场用的记录单吧，两版放一起看。'},
       {id:'reply', role:'agent', time:'9:40', text:'旧版和新版各留了一行，最后一栏记原话。'},
       {id:'sample', role:'agent', time:'9:40', file:{...sampleMd,createdAt:5}},

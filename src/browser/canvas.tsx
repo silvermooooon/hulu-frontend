@@ -84,7 +84,8 @@ export function Canvas({session,stopped,enabled,change,close,toast}:CanvasProps)
             onBlur={()=>setAddress(undefined)}
             onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();e.currentTarget.blur()}}}/>
         </form>
-        <button className="round" title="浏览器菜单" aria-label="浏览器菜单" onClick={e=>setMenu(e.currentTarget)}><Icon name="list" size={20}/></button>
+        <button className="round" title="浏览器菜单" aria-label="浏览器菜单" aria-expanded={enabled && !!menu}
+          onClick={e=>setMenu(menu ? undefined : e.currentTarget)}><Icon name="list" size={20}/></button>
       </div>
       <div className="web-body" key={active+'-'+tab.position+'-'+version}>
         <DemoPage tab={tab} visit={visit} book={booking=>patchTab({booking})}/>

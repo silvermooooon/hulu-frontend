@@ -67,16 +67,19 @@ function WorkRow({item, work}:{item:WorkItem; work:Work}) {
   </div>
 }
 
-type DetailProps = {work:Work; visit:(thread:string, message:string)=>void; threads:Thread[]}
+type DetailProps = {work:Work; visit:(thread:string, message:string)=>void; threads:Thread[]; toast:(text:string)=>void}
 
 export function WorkDialog(props:DetailProps) {
   const {active} = props.work
   return active && <WorkDetail key={active.key} {...props} item={active}/>
 }
 
-function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) {
+function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {item:WorkItem}) {
   const [note, setNote] = useState('')
   const [choice, setChoice] = useState('')
+  // The list may publish the result before the browser captures the outgoing form.
+  const [submitted,setSubmitted] = useState<WorkItem>()
+  const item = submitted ?? current
   const {kind, title, result, source, threadId, messageId} = item
   const approval = kind==='approval' && item.fromCard ? item.approval : undefined
   const thread = threads.find(t=>t.id===threadId)
@@ -84,7 +87,16 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
   const dismissRef = useRef<(()=>void)|null>(null)
   const close = ()=>work.open(undefined)
   const dismiss = ()=>dismissRef.current?.()
-  const submit = (value?:Resolution)=>work.resolve(item,value,note,dismiss)
+  function submit(value?:Resolution) {
+    if (submitted) return
+    setSubmitted(item)
+    work.resolve(item,value,note,()=>{
+      dismiss()
+      if (!value || value.kind==='complete') return
+      const label = resultLabel({...item,result:value})
+      toast(value.kind==='choice' ? '已选择「'+label+'」。' : approval?.receipts?.[value.kind] ?? label+'。')
+    }).catch(()=>setSubmitted(undefined))
+  }
   const group = groups.find(g=>g.kind===kind)!
   return <Dialog title={group.label+'详情'} className="work-detail" close={close} dismissRef={dismissRef}>
     <h3>{title}</h3>
@@ -103,7 +115,7 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
       <p>{item.scope}</p>
       <small>仅记录本次演示的审批结果，不会更改文件权限。</small>
     </div>}
-    {item.choices && !result && <fieldset className="work-choices">
+    {item.choices && !result && <fieldset className="work-choices" inert={!!submitted}>
       <legend>选择方案</legend>
       {item.choices.map(option=><label key={option.id}>
         <input type="radio" name="choice" checked={choice===option.id} onChange={()=>setChoice(option.id)}/>
@@ -115,10 +127,10 @@ function WorkDetail({work, visit, threads, item}:DetailProps & {item:WorkItem}) 
       {result.kind==='choice' && <p>{item.choices?.find(option=>option.id===result.choiceId)?.effect}</p>}
       {item.note && <p><b>备注</b>　{item.note}</p>}
     </div> : kind!=='task' && <label className="work-note">备注（选填）
-      <textarea className="field" rows={2} value={note} onChange={event=>setNote(event.target.value)}
+      <textarea className="field" rows={2} value={note} readOnly={!!submitted} onChange={event=>setNote(event.target.value)}
         placeholder={kind==='approval' ? '补充审批意见' : '记录选择理由'}/>
     </label>}
-    <footer>
+    <footer aria-busy={!!submitted}>
       {result && kind!=='task' ? <button className="primary" onClick={dismiss}>关闭</button> : <>
         <button onClick={dismiss}>取消</button>
         {kind==='task' && <button className="primary" onClick={()=>submit(result ? undefined : {kind:'complete'})}>

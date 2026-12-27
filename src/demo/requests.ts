@@ -30,6 +30,7 @@ function prompt(kind:ChatRequest['kind'], time:string):Message {
     approval:{
       provider:'Gmail',icon:'gmail',simulated:true,action,
       description:'只记录审批结果，不会发送邮件。',
+      receipts:{allow:'已模拟批准，邮件未发送。',deny:'已拒绝，邮件未发送。'},
       details:[
         ...preview,
         {label:'主机',value:'gmail'},
@@ -70,8 +71,8 @@ export function receipt(card:ChatRequest, result:Answer) {
     const choice = card.choices.find(option=>option.id===result.choiceId)
     return choice ? '我会'+choice.effect : '已记录你的选择。'
   }
-  if (card.kind==='approval' && card.approval.simulated) {
-    return result.kind==='allow' ? '已模拟批准，邮件未发送。' : '已拒绝，邮件未发送。'
+  if (card.kind==='approval' && result.kind!=='choice' && card.approval.receipts) {
+    return card.approval.receipts[result.kind]
   }
   return answerLabel(result,card.choices)+'。'
 }

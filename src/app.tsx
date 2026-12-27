@@ -224,7 +224,7 @@ export function App({logout}:{logout:()=>void}) {
     </div>
     {modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
       create={room=>run(chats.create(room),id=>visit(id,undefined,paired))}/>}
-    <WorkDialog work={work} visit={visit} threads={threads}/>
+    <WorkDialog work={work} visit={visit} threads={threads} toast={toast}/>
     {modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||modal==='permissions') && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}

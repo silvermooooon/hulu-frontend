@@ -16,6 +16,7 @@ export function useWork(threads:Thread[]) {
       ? chat.answer(item.threadId,item.messageId,item.id,result,note?.trim())
       : work.resolve(item.id,result,note?.trim())
     run(request,onSuccess)
+    return request
   }
 
   return {items,pendingCount,active,open,resolve}

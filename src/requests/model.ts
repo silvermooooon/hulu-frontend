@@ -3,6 +3,7 @@ export type ApprovalInfo = {
   provider: string
   icon?: 'gmail'
   simulated?: boolean
+  receipts?: Record<'allow'|'deny',string>
   action: string
   description: string
   details: {label:string; value:string; preview?:boolean}[]

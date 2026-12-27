@@ -105,10 +105,16 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       </div>
     </div>
     {thread && room && <button className="room-trigger" data-pane-edge="" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
-      aria-label={thread.title+' · '+counts(room.members)+' · Room 详情'} title={thread.title+' · Room 详情'}>
-      <RoomStack members={room.members}/>
-      <span><strong>{thread.title}</strong><small>{counts(room.members)}</small></span>
-      <Icon name="chevronDown" size={15}/>
+      aria-label={(panel==='room'?'收起详情 · ':'')+thread.title+' · '+counts(room.members)+' · Room 详情'}
+      title={panel==='room'?'收起 Room 详情':thread.title+' · Room 详情'}>
+      {panel==='room' ? <>
+        <span>收起详情</span>
+        <Icon name="chevronRight" size={16}/>
+      </> : <>
+        <RoomStack members={room.members}/>
+        <span><strong>{thread.title}</strong><small>{counts(room.members)}</small></span>
+        <Icon name="chevronDown" size={15}/>
+      </>}
       <Lens/>
     </button>}
   </header>

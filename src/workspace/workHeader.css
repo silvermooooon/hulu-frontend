@@ -70,7 +70,14 @@
 .room-trigger strong { font-size:14px; font-weight:600; }
 .room-trigger small { color:var(--muted); font-size:12px; }
 .room-trigger .room-face { --size:28px; }
-.room-trigger[aria-expanded=true] > svg { rotate:180deg; }
+.room-trigger[aria-expanded=true] {
+  gap:4px;
+  min-height:38px;
+  color:var(--muted);
+  font-size:13px;
+  white-space:nowrap;
+}
+.room-trigger[aria-expanded=true] > svg:not(.lens-map) { display:block; color:inherit; }
 .room-trigger:hover, .list-trigger:hover { color:var(--accent,var(--ink)); }
 .app[data-browser=true] .list-trigger { width:36px; height:36px; justify-content:center; padding:0; }
 .app[data-browser=true] .list-trigger span { display:none; }

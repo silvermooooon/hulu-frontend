@@ -99,7 +99,7 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
       }}>在聊天中编辑</button>
       <button className="sc-delete" onClick={()=>confirmDelete(true)}>删除</button>
     </Dialog>}
-    {deleting && current && <Dialog title="删除预定任务？" close={()=>confirmDelete(false)}>
+    {deleting && current && <Dialog title="删除预定任务？" className="sc-confirm" close={()=>confirmDelete(false)}>
       <p>{current.simulated?'这会从本次演示中移除':'这会移除预定任务'}「{current.title}」。</p>
       <footer>
         <button onClick={()=>confirmDelete(false)}>取消</button>

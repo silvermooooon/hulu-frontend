@@ -6,4 +6,4 @@ export type BrowserSession = {
 }
 export type BrowserAction = 'take' | 'release' | 'stop'
 
-export const status = {working:'正在工作',manual:'已暂停',done:'已完成',stopped:'已停止'}
+export const status = {working:'正在工作',manual:'你正在控制浏览器',done:'已完成',stopped:'已停止'}

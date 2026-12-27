@@ -61,6 +61,7 @@
   background:var(--glass-fill); box-shadow:var(--rim); backdrop-filter:var(--glass-blur);
 }
 [data-theme=glass] .web-windows { background:light-dark(#dce7f494,#0e1929a8); }
+[data-theme=glass] .web-windows:has(> [role=tab]:only-child) { display:none; }
 [data-theme=glass] .web-windows [role=tab] { background:var(--surface); border-color:var(--line); }
 @container web (max-width:610px) {
   .web-toolbar form { margin:0 5px; padding:0 8px; }

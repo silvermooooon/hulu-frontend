@@ -14,6 +14,6 @@ export const browserDemo:Thread = {
     {id:'web-request',role:'user',time:'10:25',divider:'今天 10:25',text:'周五复测前，我想先试一次接管。用内置浏览器打开 example.com，停在首页就好。'},
     {id:'web-start',role:'agent',time:'10:25',text:'我会用本地示例页演示，停在首页等你接手。'},
     browserMessage('10:25','example','done'),
-    {id:'web-ready',role:'agent',time:'10:25',text:'页面已打开。点「打开预览」，再点「控制浏览器」就可以操作了。'},
+    {id:'web-ready',role:'agent',time:'10:25',text:'页面已停在首页。接管后可以切换标签页，点「完成」就能把控制权交还给我。'},
   ],
 }

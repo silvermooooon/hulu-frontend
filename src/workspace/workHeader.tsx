@@ -33,11 +33,6 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   const [open,setOpen] = useState(false)
   const anchor = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const timer = useRef<number>(undefined)
-
-  useEffect(()=>()=>{
-    window.clearTimeout(timer.current)
-  },[])
 
   useEffect(()=>{
     if (!open) return
@@ -89,15 +84,9 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       <Icon name="list" size={19}/><span>聊天</span>
     </button>}
     <div className="agent-anchor" ref={anchor} onKeyDown={keyboard}
-      onPointerEnter={e=>{
-        window.clearTimeout(timer.current)
-        if (e.pointerType==='mouse') setOpen(true)
-      }}
+      onPointerEnter={e=>{if (e.pointerType==='mouse') setOpen(true)}}
       onPointerLeave={e=>{
-        if (e.pointerType!=='mouse') return
-        timer.current=window.setTimeout(()=>{
-          if (!anchor.current?.querySelector('.work-mode:focus-within')) setOpen(false)
-        },150)
+        if (e.pointerType==='mouse' && !e.currentTarget.querySelector('.work-mode:focus-within')) setOpen(false)
       }}>
       <button className="agent-trigger" ref={trigger} aria-expanded={panel==='agent'} data-transition-trigger=""
         aria-label={'打开 '+agent.name+' 的 Agent 面板'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"

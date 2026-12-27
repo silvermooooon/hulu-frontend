@@ -12,7 +12,7 @@
 .mode-bridge::before {
   content:"";
   position:absolute;
-  inset:-56px 0 100%;
+  inset:-86px 0 100%;
   clip-path:polygon(calc(50% - 26px) 0,calc(50% + 26px) 0,100% 100%,0 100%);
 }
 .work-mode {

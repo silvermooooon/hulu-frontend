@@ -24,7 +24,7 @@ const initialIdeas:Idea[] = [
 
 export function demoWorkspace():WorkspaceService {
   const state = createSource({
-    posts,ideas:initialIdeas,featured:{threadId:'main',messageId:'sample',date:'今天 0:40',text:'测试文件来了，看看展示效果如何。'},
+    posts,ideas:initialIdeas,featured:{threadId:'main',messageId:'sample',date:'今天 9:40',text:'周五复测首屏时，用这张表对比两版的首次点击、完成用时和参与者原话。'},
   })
   return {
     ...state,

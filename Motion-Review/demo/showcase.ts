@@ -35,8 +35,8 @@ const steps:Cue[] = [
     document.querySelector(message)!.removeAttribute('data-show-actions')
   }],
   [700,()=>typeText('.input-line textarea','再发一份')],
-  [400,()=>typeText('.input-line textarea','再发一份测试文件')],
-  [300,()=>typeText('.input-line textarea','再发一份测试文件吧。')],
+  [400,()=>typeText('.input-line textarea','再发一份复测文件')],
+  [300,()=>typeText('.input-line textarea','再发一份复测文件，我先填旧版。')],
   [650,()=>tap('.input-line [aria-label="发送"]')],
   [4450,()=>{
     label('文件分栏',true)

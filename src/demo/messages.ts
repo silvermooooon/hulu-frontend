@@ -3,57 +3,61 @@ import { browserDemo, browserMessage } from './browser'
 import { requestDemos, requestFor } from './requests'
 
 const sampleMd = {
-  name: '测试文件.md',
-  text: `# 测试文件
+  name: '首屏复测记录单.md',
+  text: `# 周五首屏复测
 
-这是一个用于观察对话中文件展示效果的测试文件。
+请参与者给自己建一条明天读模型发布说明的待办，附上原文链接。
 
-- 发送时间：2026-12-27 00:40 CST
-- 格式：Markdown
-- 用途：检查文件卡片的预览、打开和下载效果
+- 记录**第一次点击**的位置和停顿时的原话。
+- 用**小屏手机**确认「新建」是否需要滚动才能看到。
+- 两版使用同一个任务，开始前清空上次的引导记录。
 
-## 一小段正文
+## 现场记录
 
-如果你能看到这段文字的渲染，说明 Markdown 预览正常。标题、列表、粗体 **测试**、代码 \`inline code\` 都应该能正确显示。
+| 版本 | 首次点击 | 用时 | 参与者原话 |
+| --- | --- | --- | --- |
+| 旧版 |  |  |  |
+| 新版 |  |  |  |
 
-\`\`\`python
-print("hello, 米糊")
+从欢迎页出现开始计时，在 \`task_created\` 事件触发时停止。
+
+\`\`\`ts
+const seconds = (createdAt - openedAt) / 1000
 \`\`\`
 
-> 引用块测试：文件展示效果观察中。`
+> 如果对方停住了，先问「你在找什么？」别提示「跳过」在哪儿。`
 }
 
 const sampleRtf = {
-  name: 'Muse.rtf',
+  name: '首屏走查摘录.rtf',
   text: String.raw`{\rtf1\ansi\ansicpg1252\cocoartf2761
 {\fonttbl\f0\fswiss\fcharset0 Helvetica;}
 {\colortbl;\red255\green255\blue255;}
 \paperw11900\paperh16840\margl1440\margr1440
 \pard\tx720\tx1440\tx2160\pardirnatural\partightenfactor0
-\f0\fs24 \cf0 Muse \uc0\u23545 \u-29731 \u19978 \u20256 \u27979 \u-29739 \
-\
-\u-28711 \u26159 \u19968 \u20221 \u29992 \u20110 \u-30270 \u23519 \u25991 \u20214 \u19978 \u20256 \u21644 \u23545 \u-29731 \u23637 \u31034 \u30340 \u27979 \u-29739 \u25991 \u26723 \u12290 }`
+\f0\fs24 \cf0 \uc0 03 \u21495 \u12288 \u20171 \u32461 \u19968 \u23450 \u-30335 \u30475 \u23436 \u21527 \u-225 \par
+05 \u21495 \u12288 \u25105 \u24448 \u19979 \u28369 \u20102 \u19968 \u19979 \u-244 \u25165 \u30475 \u21040 \u26032 \u24314 \u12290 }`
 }
 
 export const initialThreads: Thread[] = [
   {
     id: 'main', title: '主聊天',
     messages: [
-      {id:'brief', day:'昨天', role:'user', time:'19:03', divider:'12月26日 19:03', text:'明天的模型评审，帮我列几个需要确认的问题。'},
+      {id:'brief', day:'昨天', role:'user', time:'19:03', divider:'昨天 19:03', text:'周五复测首屏，怎么开场才不会提醒大家去点「跳过」？'},
       {id:'agenda', day:'昨天', role:'agent', time:'19:04', text:
-        '## 评审提纲\n\n建议先对齐**评估条件**，再讨论模型表现。\n\n1. 两次测试是否使用同一份样本？\n2. 响应时间包含排队时间吗？\n3. 长文档的成本和准确率如何比较？\n\n> 每组数据都要标明硬件配置和上下文长度。\n\n记录里可以用 `sample_id` 关联样本和结果。\n\n```python\nprint("ready")\n```\n\n一手来源：\nhttps://www.businesswire.com/news/home/20261225944009/en/Ant-Group-Open-Sources-Ling-3.3-flash-with-Major-Agentic-Gains-and-Up-to-2.75x-Throughput-at-the-Same-Model-Scale'},
-      {id:'ask', role:'user', time:'0:40', divider:'0:40', text:'请给我发送一个测试文件，用于观察对话中的文件展示效果。'},
-      {id:'reply', role:'agent', time:'0:40', text:'测试文件来了，看看展示效果如何。'},
-      {id:'sample', role:'agent', time:'0:40', file:{...sampleMd,createdAt:5}},
-      {id:'rich-text', role:'user', time:'0:41', file:{...sampleRtf,createdAt:6}},
-      {id:'read', role:'user', time:'0:41', text:'请查看这个测试文件。'},
-      {id:'result', role:'agent', time:'0:41', reaction:'👍', text:'看到了，内容是：\n\n「Muse 对话上传测试\n\n这是一份用于观察文件上传和对话展示的测试文档。」\n\nRTF 格式我这边能正常读取。'},
-      {id:'like', role:'user', time:'0:42', reaction:'👍', text:'请给这条消息点个赞，用于观察消息反应在对话中的展示。'},
-      {id:'liked', role:'agent', time:'0:42', text:'点好了，看看展示效果。'},
+        '## 开场就说这一句\n\n> 你想明天读这篇模型发布说明。请给自己建条待办，顺手附上链接。\n\n然后等对方自己操作，先记下**第一次点击**。\n\n1. 在欢迎页停了多久？\n2. 有没有往下滑才找到「新建」？\n3. 创建成功后，能找到刚才那条待办吗？\n\n两版都用 `task_created` 作为计时终点。\n\n```ts\nconsole.log("task_created", Date.now())\n```\n\n给参与者的原文链接\nhttps://www.businesswire.com/news/home/20261225944009/en/Ant-Group-Open-Sources-Ling-3.3-flash-with-Major-Agentic-Gains-and-Up-to-2.75x-Throughput-at-the-Same-Model-Scale'},
+      {id:'ask', role:'user', time:'9:40', divider:'9:40', text:'做张周五现场用的记录单吧，两版放一起看。'},
+      {id:'reply', role:'agent', time:'9:40', text:'旧版和新版各留了一行，最后一栏记原话。'},
+      {id:'sample', role:'agent', time:'9:40', file:{...sampleMd,createdAt:5}},
+      {id:'rich-text', role:'user', time:'9:41', file:{...sampleRtf,createdAt:6}},
+      {id:'read', role:'user', time:'9:41', text:'上轮这两条反馈，能合在一起记吗？'},
+      {id:'result', role:'agent', time:'9:41', reaction:'👍', text:'建议分开记。\n\n03 号问「介绍一定要看完吗？」可能没看到**跳过**。\n\n05 号说「我往下滑了一下，才看到新建。」这条要看**小屏布局**。'},
+      {id:'like', role:'user', time:'9:42', reaction:'👍', text:'那我找林清看入口，和陈竹一起验小屏。先别发到群里。'},
+      {id:'liked', role:'agent', time:'9:42', text:'好，记录单先留在这里。等你准备好再带去「产品体验评审」。'},
     ],
   },
   {
-    id:'design', title:'文生图测试',
+    id:'design', title:'封面构图',
     messages:[
       {id:'prompt', day:'昨天', role:'user', time:'16:30', divider:'昨天 16:30', text:'想给内部分享会做张封面。先给我一个文生图提示词，简洁一些。'},
       {id:'concept', day:'昨天', role:'agent', time:'16:30', text:'## 分享会封面\n\n> 两片半透明的玻璃在午后阳光里交叠，折射出一小束柔和的蓝光。浅灰背景，画面左侧留白。\n\n- **比例**　16:9，适合投屏\n- **构图**　主体放在右下方\n- **文字**　生成时不放标题，后续排版时再加\n\n如果要做竖版海报，可以把比例换成 `3:4`。'},
@@ -105,9 +109,9 @@ export function response(draft: Draft, time: string): Message[] {
       '我会用本地示例页演示浏览器接管。打开浏览器后，你可以随时控制页面。'),
       browserMessage(time,rooms?'rooms':'example','working')]
   }
-  if (requestsLike.test(draft.text)) return [reply('点好了，看看展示效果。')]
+  if (requestsLike.test(draft.text)) return [reply('已给这条消息点了赞。')]
   if (/发.*文件|测试文件|生成.*文档/.test(draft.text)) {
-    return [reply('测试文件来了，看看展示效果如何。'),
+    return [reply('这是周五的首屏复测记录单，两版的记录在同一张表里。'),
       {id:crypto.randomUUID(), role:'agent', time, file:{...sampleMd,createdAt:Date.now()}}]
   }
   if (/markdown|代码|排版/i.test(draft.text)) {

@@ -77,12 +77,14 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 - 消息卡片有独立的 `message.id` 和 `card.id`，卡片 ID 在卡片集合内唯一。`chat.answer` 分别接收会话 ID、消息 ID、卡片 ID、答案和可选备注。`work.resolve` 处理普通事项。工作项和卡片允许使用相同 ID，界面的 `work:`、`card:` 前缀只用于区分来源。
 - 审批提交 `{kind:'allow'}` 或 `{kind:'deny'}`，单选提交 `{kind:'choice', choiceId}`。选项显示文字可以更换。完成待办用 `{kind:'complete'}`，恢复待办时结果为 `undefined`。这些是前端命令，适配器负责映射成服务端操作。
 - 同一条消息在界面中关联一项事务。卡片内容、结果和备注更新在原消息上。输入框、我的事项、批准记录和活动列表共用它。`approval.provider`、`action`、`description` 和 `details` 按数据展示，邮件模板在 [模拟层](src/demo/requests.ts)。
-- [审批模型](src/requests/model.ts) 的 `approval.simulated` 标明模拟操作，`details[].preview` 标出需要直接展示的字段，其他字段放在可展开的详情里。聊天和事项共用审批文案。两个字段都可省略，接入时由适配层决定展示方式，服务端仍须独立校验授权并执行操作。
+- [审批模型](src/requests/model.ts) 的 `approval.simulated` 标明模拟操作。`details[].preview` 决定哪些字段直接出现在聊天卡上，其他字段放在可展开的详情里。事项详情仅在模拟审批且有预览字段时复用该预览，其他情况显示 `card.request`。可选的 `approval.receipts` 可提供 `allow`、`deny` 两种成功文案，未提供时事项页沿用通用结果。三个标记或配置都可省略。服务端仍须独立校验授权并执行操作。真实聊天回执由消息快照推送。
+- [事项详情](src/work/work.tsx) 在提交期间保留当前表单，服务先推来结果也不会闪出另一个窗口。成功时仅关闭此次操作的详情，失败时恢复编辑并保留备注与勾选。列表勾选和聊天答复的回执不会关闭稍后打开的其他事项。适配器无需等待界面退场。
 - 待处理数、全局搜索、聊天附件和卡片历史当前只覆盖已加载的数据。如果服务按页返回，需要确认全量计数、跨页定位、搜索和去重采用哪一个数据源，避免把一页内容当成全部。
 
 ### 浏览器与文件
 
-- 浏览器会话只有 `id / title / url / phase`。同一次登录内，每个独立浏览器会话的 `session.id` 必须唯一。它用于共享标签页和表单，与只在聊天内唯一的消息 ID 分开。`controlBrowser(threadId, sessionId, action)` 接收 `take / release / stop`。标签、页面历史和会议室表单只在 [本地画布](src/browser/surface.tsx) 内共享，退出重置。真实预览、输入转发、控制权确认和断开恢复需要单独提供画面与控制协议。当前不会访问演示网址或控制本机浏览器。
+- [浏览器快照](src/browser/session.ts) 需要 `id / title / url / phase`。可选的 `returned` 用于区分刚归还控制权和一般完成，只有 `phase === 'done'` 才显示交还状态。不提供时沿用原来的完成状态。原始任务标题和网址不随切换标签而被改写。
+- 同一次登录内，每个独立浏览器会话的 `session.id` 必须唯一。它用于共享标签页和表单，与只在聊天内唯一的消息 ID 分开。`controlBrowser(threadId, sessionId, action)` 接收 `take / release / stop`。标签、页面历史和会议室表单只在[本地画布](src/browser/surface.tsx)内共享，退出重置。真实预览、输入转发、控制权确认和断开恢复需要单独提供画面与控制协议。当前不会访问演示网址或控制本机浏览器。
 - [文件模型](src/files/model.ts) 支持本地 `File`、文本和可选文件标识。资源库带入旁聊的是副本。下载和编辑使用浏览器本地内容。接入时需明确上传后返回的标识、预览与下载方式、保存版本和权限。日期排序使用数值，示例数据的排序值仅用于演示。
 - 页面权限、成员身份限制和登录均为演示。生产接入还要确认真实认证、操作授权、错误类型以及重复提交的处理方式。
 

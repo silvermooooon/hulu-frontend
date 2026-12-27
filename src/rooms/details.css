@@ -97,7 +97,6 @@ dialog.room-dialog { width:min(480px,100% - 28px); max-height:92dvh; }
 [data-theme=glass] :is(.room-panel header .round, .room-tabs) {
   background:var(--room-control); box-shadow:var(--room-rim); backdrop-filter:var(--glass-blur);
 }
-[data-theme=glass] .room-tabs button[aria-pressed=true] { color:white; }
 @media (max-width:540px) {
   .room-dialog .dialog-body { padding:15px 16px 18px; }
   .room-form { gap:12px; }

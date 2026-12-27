@@ -20,7 +20,7 @@
       backdrop-filter: var(--glass-blur);
     }
     .ap-tabs button { border-radius: 18px; }
-    .ap-tabs button[aria-pressed=true] { color: white; }
+    .ap-tabs button[aria-pressed=true] { font-weight: 600; }
     .ap-identity button[type=submit] {
       color: white;
       background: var(--accent-fill);

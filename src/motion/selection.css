@@ -20,8 +20,9 @@
   box-shadow: 0 1px 5px #14284926;
 }
 [data-theme=glass] .segment-track i {
-  background: var(--blue-fill);
-  box-shadow: inset 0 1px 1px #ffffff54, 0 2px 5px #0062bb30;
+  background: color-mix(in srgb,var(--accent) 16%,var(--sheet));
+  box-shadow: inset 0 1px 1px light-dark(#ffffffc4,#ffffff36),
+    inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent), 0 2px 5px #112f511a;
 }
 :is(.ap-tabs,.room-tabs) button { position: relative; }
 

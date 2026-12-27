@@ -8,7 +8,8 @@ const wave = {
   touchDepth: 27,
   initialSpacing: 60,
   spacingGrowth: .115,
-  colorLag: .38,
+  colorLag: .84,
+  maxBlendWidth: 22,
   colorDrift: 2.1,
 }
 
@@ -93,7 +94,7 @@ function waveProfile(reach:number,unit:number,size:number) {
   const height = new Float32Array(size)
   const offset = new Float32Array(size)
   const light = new Float32Array(size)
-  // Quantise once per radius, retaining Float32 rounding before byte clamping.
+  // Quantise once per radius rather than per texture pixel.
   const blend = new Uint8ClampedArray(size)
   return (t:number)=>{
     const front = (reach+95*unit)*1.43*(t-.075*(1-Math.exp(-t/.075)))
@@ -102,24 +103,23 @@ function waveProfile(reach:number,unit:number,size:number) {
     const release = smooth(t/.095)*(1-smooth((t-.74)/.26))
     const amplitude = (.38+.42*smooth((spacing/unit-wave.initialSpacing)/94))*(1-.42*smooth((t-.42)/.5))*release
     const advance = 1.45*t+.23*(1-Math.exp(-6*t))
-    const color = smooth((t-.04)/.115)
     const lag = wave.colorLag*(1-smooth((t-.62)/.36))
+    const boundary = front-lag*spacing
+    const blendWidth = Math.min(wave.maxBlendWidth*unit,.18*spacing)
     for (let r=0;r<size;r++) {
       // Shorter ripples lag the long front. Their spacing and height fall off across the wave train.
       const q = (front-r)/spacing
       const phase = 2*Math.PI*(q+.092*q*q+advance)
-      const packet = Math.exp(-.59*q-.14*q*q-6.2*Math.min(0,q)**2)
+      const packet = Math.exp(-.59*q-.14*q*q-6.2*Math.min(0,q)**2-1.4*Math.max(0,q-.85)**2)
       const dimple = -wave.touchDepth*unit*pressure*Math.exp(-((r/(28*unit))**2))
       const crest = Math.cos(phase)+.095*Math.cos(2*phase+.4)
       height[r] = dimple+amplitude*spacing/(2*Math.PI)*packet*crest*smooth(r/(44*unit))
-      // The leading wave passes through the existing colours before the new palette arrives.
-      const mix = Math.min(1,Math.max(0,(q-lag)/1.39))
-      const refraction = .52*mix*(1-mix)*crest+.08*(1-mix)*packet*Math.max(0,crest)
-      blend[r] = Math.fround(255*color*(mix*mix*(3-2*mix)+refraction*release))
+      // Reflections and refraction move independently of the single narrow text handoff.
+      blend[r] = 255*smooth(.5+(boundary-r)/blendWidth)
       const glint = Math.max(0,Math.cos(phase-.1))**42
       const shade = Math.max(0,Math.cos(phase+.58))**6
       const rim = pressure*Math.exp(-(((r/unit-24-120*t)/6)**2))
-      light[r] = rim+packet*release*(1.07*glint-.45*shade+.075*crest)
+      light[r] = rim+packet*release*(.9*glint-.36*shade+.055*crest)
     }
     // Slope shifts the image. Curvature concentrates light at the moving crests.
     for (let i=1;i<size-1;i++) {

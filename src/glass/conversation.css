@@ -18,10 +18,17 @@
       --dock-top: calc(100% - var(--dock-height,80px));
       scroll-padding-block: var(--read-start) var(--read-end);
       /* Keep a hint of colour beneath the blur, but fade glyphs before the controls. */
-      mask-image: linear-gradient(
+      --stream-mask: linear-gradient(
         transparent, var(--through-glass) calc(var(--read-start) - 28px), black var(--read-start),
         black calc(100% - var(--read-end)), var(--through-glass) var(--dock-top),
         transparent calc(var(--dock-top) + 48px));
+      mask-image: var(--stream-mask);
+    }
+    /* Fade only the area under the open switch, without moving the conversation. */
+    .work-header:has(.mode-bridge:not([inert])) + .chat .messages {
+      mask-image: var(--stream-mask), radial-gradient(
+        ellipse 96px 23px at 50% calc(var(--read-start) + 15px), transparent 76%, black);
+      mask-composite: intersect;
     }
     .messages .stream { padding-block: var(--read-start) var(--read-end); }
     @media (min-width:731px) and (hover:hover) and (pointer:fine) {

@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Canvas, type CanvasControls } from './canvas'
 import { currentPage, newTab, pages, type BrowserWindow, type PageKey } from './local'
 import { DemoPage } from './pages'
-import type { BrowserSession } from './session'
+import { status, type BrowserSession } from './session'
 
 type Surfaces = {
   windows:Map<string,BrowserWindow>
@@ -19,14 +19,19 @@ export function BrowserSurfaces({children}:{children:ReactNode}) {
   return <SurfaceContext.Provider value={{windows,change}}>{children}</SurfaceContext.Provider>
 }
 
-export function useBrowserSurface(session:BrowserSession) {
+export function useBrowserSurface(session:BrowserSession, agentName:string) {
   const surfaces = useContext(SurfaceContext)
   if (!surfaces) throw new Error('浏览器预览需要 BrowserSurfaces')
   const key = (Object.keys(pages) as PageKey[]).find(key=>pages[key].url===session.url)
-  const view = surfaces.windows.get(session.id) ?? {active:0,tabs:[newTab(key??'start')]}
+  const local = surfaces.windows.get(session.id)
+  const view = local ?? {active:0,tabs:[newTab(key??'start')]}
   const tab = view.tabs[view.active]
+  const page = pages[currentPage(tab)]
+  const returned = session.phase==='done' && session.returned
   return {
-    page:pages[currentPage(tab)],
+    page,
+    title:(local || key) && (returned || session.phase==='manual') ? page.title : session.title,
+    label:returned ? '已交还 '+agentName : status[session.phase],
     thumbnail:<DemoPage tab={tab} visit={()=>{}} book={()=>{}}/>,
     render:(controls:CanvasControls)=><Canvas {...controls} session={view} stopped={session.phase==='stopped'}
       change={value=>surfaces.change(session.id,value)}/>,

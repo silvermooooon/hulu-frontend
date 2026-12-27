@@ -192,7 +192,7 @@ export function App({logout}:{logout:()=>void}) {
       {split && <>
         <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
         <div className="file-wrap" key={current.id}>
-          {browser && <BrowserPanel key={opened} session={browser} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
+          {browser && <BrowserPanel key={opened} session={browser} agentName={agent.name} control={action=>run(chats.controlBrowser(current.id,browser.id,action))}
             close={dismissDetail} toast={toast}/>}
           {file && <FileView key={opened} file={file} close={dismissDetail} toast={toast}
             toggleChat={()=>{setExpanded(!expanded);return !expanded}}

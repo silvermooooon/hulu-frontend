@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react'
 import { Icon, copyText } from '../ui'
 import { Globe } from './globe'
 import { useBrowserSurface } from './surface'
-import { status, type BrowserAction, type BrowserSession } from './session'
+import type { BrowserAction, BrowserSession } from './session'
 import './panel.css'
 
 type PanelProps = {
   session:BrowserSession
+  agentName:string
   control:(action:BrowserAction)=>void
   close:()=>void
   toast:(text:string)=>void
 }
 
-export function BrowserPanel({session,control,close,toast}:PanelProps) {
-  const {phase,title} = session
+export function BrowserPanel({session,agentName,control,close,toast}:PanelProps) {
+  const {phase} = session
   const manual = phase==='manual'
-  const {page,render} = useBrowserSurface(session)
+  const {page,title,label,render} = useBrowserSurface(session,agentName)
   const [pending,setPending] = useState<'opening'|'taking'|'returning'|'ready'>('opening')
   const loading = pending!=='ready'
   useEffect(()=>{
@@ -32,7 +33,7 @@ export function BrowserPanel({session,control,close,toast}:PanelProps) {
       <div className="web-heading">
         <strong>{manual?'全由你掌控':title}</strong>
         <div>
-          {!manual && <span>{status[phase]} · </span>}
+          {!manual && <span title={label}>{label} · </span>}
           <span title={page.url}>{page.domain}</span>
           {page.url && <button title="复制链接" aria-label="复制链接" onClick={()=>copyText(page.url,toast)}>
             <Icon name="copy" size={12}/>

@@ -3,6 +3,7 @@ export type BrowserSession = {
   title:string
   url:string
   phase:'working'|'manual'|'done'|'stopped'
+  returned?:boolean
 }
 export type BrowserAction = 'take' | 'release' | 'stop'
 

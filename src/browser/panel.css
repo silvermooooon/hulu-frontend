@@ -4,12 +4,12 @@
 }
 .web-header { display:flex; align-items:center; gap:12px; min-height:59px; padding:8px 12px; border-bottom:1px solid light-dark(#e2e3e5,var(--line)); }
 .web-heading { min-width:0; flex:1; }
-.web-heading strong, .web-heading span:nth-last-of-type(1), .web-windows span:last-of-type, .web-tabs span {
+.web-heading strong, .web-heading span, .web-windows span:last-of-type, .web-tabs span {
   white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
 }
 .web-heading strong { display:block; font-size:16px; font-weight:600; line-height:22px; }
 .web-heading > div { display:flex; align-items:center; gap:4px; color:light-dark(#686a70,var(--muted)); font-size:14px; line-height:20px; }
-.web-heading > div span:first-child:not(:last-of-type) { flex:none; }
+.web-heading > div span:first-child:not(:last-of-type) { flex:none; max-width:65%; }
 .web-heading button { padding:3px 5px; }
 .web-heading button:hover { color:light-dark(#101114,var(--ink)); }
 .web-header .round { color:light-dark(#676a70,var(--muted)); }

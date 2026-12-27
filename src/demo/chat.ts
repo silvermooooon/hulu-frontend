@@ -173,7 +173,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     async controlBrowser(id,sessionId,action) {
       const phase = action==='take'?'manual':action==='release'?'done':'stopped'
       update(id,t=>({...t,messages:t.messages.map(m=>m.browser?.id===sessionId
-        ? {...m,browser:{...m.browser,phase}} : m)}))
+        ? {...m,browser:{...m.browser,phase,returned:action==='release'}} : m)}))
     },
   }
 }

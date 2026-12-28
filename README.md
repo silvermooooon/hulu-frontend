@@ -27,18 +27,25 @@ npm run dev
 | --- | --- |
 | [默认 Demo](http://127.0.0.1:5173/) | 主聊天、旁聊、Room、审批、目标、资源库和本地浏览器。会话一次加载，所选文件直接在浏览器内读取。 |
 | [集成示例](http://127.0.0.1:5173/integration.html) | 独立登录、个人工作区、多任务追踪、历史分页和文件服务。查看[示例入口](src/example/main.tsx)和[本地服务](src/example/session.ts)。 |
-| [失败与重试](http://127.0.0.1:5173/integration.html?retry=1) | 同一集成示例，每次登录后分别模拟一次历史加载、文件预览和上传失败。 |
+| [失败与重试](http://127.0.0.1:5173/integration.html?retry=1) | 集成示例增加一条失败消息，每次登录后还会分别模拟一次历史加载、文件预览和上传失败。 |
 
 ## 体验集成示例
 
-进入 `/integration.html`，点击 `Open sample workspace`。这里只显示个人工作区，已关闭旁聊和团队入口。以下操作都在本地完成。
+本地开发和构建预览使用 `/integration.html`。支持省略 HTML 后缀的公网部署可用 `/integration`，重试示例对应 `/integration?retry=1`。点击 `Open sample workspace` 进入个人工作区。这里已关闭旁聊和团队入口，以下操作都在浏览器内模拟。
 
-1. **同一聊天追踪多项工作**。在 `Main chat` 输入 `Keep my draft`，先不发送。从 `Recent work` 打开 `Friday onboarding review`。对第一项点 `Pause`，等 `Request accepted.` 变成 `Change applied.` 后点 `Resume`。对第二项点 `Answer`，输入 `Use a 390 px viewport.` 并提交。第三项依次用 `Check again` 和 `Confirm result`。展开 `Activity` 检查结果。点 `Follow up in chat` 会把工作标题追加到原草稿中，等待自行发送。
+1. **同一聊天追踪多项工作**。在 `Main chat` 输入 `Keep my draft`，先不发送。从 `Recent work` 打开 `Friday onboarding review`。对第一项点 `Pause`，等 `Request accepted.` 变成 `Change applied.` 后点 `Resume`。对第二项点 `Answer`，输入 `Use a 390 px viewport.` 并提交。第三项依次用 `Check again` 和 `Confirm result`。展开 `Activity` 检查结果。
+   点 `Follow up in chat`，在 `Update your draft?` 中选 `Link draft`。输入框显示 `Linked to Friday onboarding review`，原正文保持 `Keep my draft`，等待自行发送。点标签旁的关闭按钮只移除关联。空草稿可直接关联，标签本身不能发送。
 2. **从引用定位到页外原文**。主聊天先展示最新 10 条。点击 `Should we mark a pause as a failure?` 上方的引用，或在刚才的工作详情点 `View original message`。看到高亮原文后向上滚动加载更早的消息，阅读位置应保持稳定。向下滚动加载较新的消息，或用 `Jump to latest message` 回到末尾。也可在 `Search` 搜索 `Start with a baseline`，定位到没有时间标记的消息。
 3. **同一条消息的两份附件**。在末尾附近打开 `Friday retest plan`，从 `More → Download` 下载只读原件。再打开 `Observer notes`，菜单中可用 `Save a copy` 将副本保存到 `Library`，原件禁止下载。
-4. **带正文发送附件**。点 `Attach file` 选择两份本地 Markdown 文件，输入 `Compare these notes.`。上传完成后发送，逐一打开附件。对其中一个用 `More → Delete` 并确认，检查另一个文件和正文仍在。
+4. **带正文发送附件**。点 `Attach file` 选择两份本地 Markdown 文件，将正文改为 `Compare these notes.`。上传完成后发送，逐一打开附件。对其中一个用 `More → Delete` 并确认，检查另一个文件和正文仍在。
+5. **撤回排队消息**。先复制 `Check the timing.`。等上一轮结束后发送 `Show an approval card`，立即粘贴并发送刚才复制的内容。审批卡约 3 秒后出现，先不处理，第二条会停在 `Queued`。在第二条的 `More options → Withdraw` 撤回，原文保留并显示 `Withdrawn`。处理审批后这条消息不会继续执行。
+6. **主动退出**。点 `Settings → Sign out`，按钮短暂显示 `Signing out…`，随后回到登录页。重新进入时草稿和本地示例已重置。
 
-要检查错误恢复，改用 `/integration.html?retry=1` 登录。首次点击页外引用会显示 `Retry` 和 `Cancel`，重试可回到原文。用 `Jump to latest message` 回到末尾，打开 `Friday retest plan` 后用 `Retry preview` 再加载。附加两份文件，其中一份会提示 `Upload failed`，点该文件的 `Retry` 或移除它，另一份与正文保留。
+用 `/integration.html?retry=1` 登录，可分别检查以下重试操作。
+
+- 最后一条消息显示 `Document request failed`。点该条的 `More options → Retry`，原消息会显示 `Processing…`，完成后可在 `More options` 查看 `Reply complete`。若想检查禁用状态，先触发审批，再打开失败消息菜单，审批完成前 `Retry` 暂时禁用。
+- 首次点击页外引用会显示 `Retry` 和 `Cancel`，重试可回到原文。用 `Jump to latest message` 回到末尾。
+- 打开 `Friday retest plan` 后用 `Retry preview` 再加载。附加两份文件，其中一份会提示 `Upload failed`，点该文件的 `Retry` 或移除它，另一份与正文保留。
 
 ## 审批和询问卡片
 

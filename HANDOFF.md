@@ -18,6 +18,7 @@ Hulu 提供可嵌入的 React 应用。接手团队在自己的入口组装会�
 复制以下代码到与 [src/example/main.tsx](src/example/main.tsx) 同级的自有 TSX 入口，在 HTML 中提供 `<div id="root"></div>` 并引用该入口。已有的 [integration.html](integration.html) 可直接运行，包含更完整的追踪示例。两种接法都不需要改 [默认入口](src/main.tsx)。
 
 ```tsx
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HuluRoot, type HuluExtensions } from '../root'
 import { openDemo } from '../demo'
@@ -27,20 +28,29 @@ function Login({login}:{login:()=>void}) {
 }
 
 const extensions: HuluExtensions = {
-  recentWork({main, followUp}) {
-    return <button onClick={()=>followUp('Continue the review')}>
-      Follow up in {main.title}
+  recentWork({followUp}) {
+    const review = {id:'review', label:'Onboarding review', kind:'work'}
+    return <button onClick={()=>followUp('', review)}>
+      Follow up on {review.label}
     </button>
   },
 }
 
-createRoot(document.getElementById('root')!).render(
-  <HuluRoot open={openDemo} initiallyLoggedIn={false} Login={Login}
+function Workspace() {
+  const [loggedIn, setLoggedIn] = useState(false)
+  return <HuluRoot open={openDemo} Login={Login}
+    loggedIn={loggedIn} onLoggedInChange={setLoggedIn}
+    onLogout={()=>new Promise<void>(resolve=>setTimeout(resolve,450))}
     features={{rooms:false, sideChats:false}} extensions={extensions}/>
-)
+}
+
+createRoot(document.getElementById('root')!).render(<Workspace/>)
 ```
 
-`open` 是唯一必填参数。`initiallyLoggedIn` 默认为 `true`，只决定首次挂载是否打开工作区。设为 `false` 时由 `Login` 完成登录流程后调用 `login()`。登录组件在会话外，不能调用 `useSession()`。
+`open` 是唯一必填参数。上例由父组件管理登录状态，`onLogout` 只模拟等待。自定义 `Login` 在会话外，完成登录后调用 `login()`，不能调用 `useSession()`。
+
+- **受控登录**。传入 `loggedIn` 和 `onLoggedInChange(next)`。登录请求传 `true`，主动退出成功后传 `false`。父组件回传新值才会切换界面。外部登录过期时直接将 `loggedIn` 设为 `false`。
+- **兼容原入口**。省略 `loggedIn` 时由 Hulu 管理状态，`initiallyLoggedIn` 默认为 `true`，只决定首次挂载是否打开工作区。仍可选用 `onLoggedInChange` 接收通知。
 
 ### 会话生命周期
 
@@ -48,11 +58,11 @@ createRoot(document.getElementById('root')!).render(
 
 | 操作 | 会话行为 |
 | --- | --- |
-| 同一账号重新渲染、更新 `features` | 保持 `open` 的函数引用稳定，可用模块级函数或 `useCallback`。单独更改开关不会重启会话。示例入口只调用一次 `createRoot(...).render(...)`，在反复渲染的父组件中请避免内联创建工厂。 |
+| 同一账号重新渲染、更新 `features` | 保持 `open` 的函数引用稳定，可用模块级函数或 `useCallback`。单独更改开关不会重启会话。示例使用模块级工厂，父组件重新渲染时复用同一个函数。 |
 | 切换账号 | 传入新的 `open` 函数或重新挂载 `HuluRoot`。更换工厂会卸载旧工作区并清空草稿，再加载新会话。仅修改同一函数读取的账号变量不会触发重载。 |
-| `Sign out` | 卸载工作区，释放本次会话的草稿和本地浏览器状态，回到登录页。当前主题和明暗模式保留。 |
+| `Sign out` | 仅用户主动退出时调用可选的 `onLogout(): void \| Promise<void>`。等待期间显示 `Signing out…`。成功后请求切换到未登录状态。抛错或 Promise 拒绝时显示 `Action not completed`，保留工作区和草稿，可再次退出。 |
 
-重试、退出、卸载或更换工厂时，旧的 `AbortSignal` 会中止。适配器应据此取消订阅、请求和定时器。接入方负责外部授权的生命周期，须在会话清理时自行处理凭据、外部登录状态及控制权释放。刷新页面或退出 Hulu 不会撤销已持久化的写入或删除。
+切到未登录状态会卸载工作区，清空本次草稿和本地浏览器状态，保留当前主题和明暗模式。重试加载、切换工厂、卸载或外部登录过期都不会调用 `onLogout`。这些操作和主动退出后的会话清理都会中止旧的 `AbortSignal`。适配器应据此取消订阅、请求和定时器。需要用户主动注销外部账号时，在 `onLogout` 中处理。刷新页面或退出 Hulu 不会撤销已持久化的操作。
 
 在外部数据入口校验并转换响应。业务 ID、显示时间和 UI 枚举的转换集中在适配器。`getSnapshot()` 在内容未变时返回同一引用。更新时创建新快照并通知订阅者。`subscribe` 返回取消订阅函数。现有状态库满足这个约定即可对接 [useSyncExternalStore](src/data/session.ts)。
 
@@ -78,7 +88,7 @@ createRoot(document.getElementById('root')!).render(
 | --- | --- |
 | `workPage` | 接管 `My work`。`children` 是默认页面，`goals` 随能力配置提供。 |
 | `workDetail` | 替换详情弹窗内部。可只处理特定类型，其余返回 `children`，保留原审批和决策。 |
-| `recentWork` | 关闭旁聊后显示在个人主聊天下方。`work.open(item.key)` 打开详情。`visit` 定位会话，`followUp(text)` 追加到主聊天草稿并聚焦，保留已有内容，等待用户发送。 |
+| `recentWork` | 关闭旁聊后显示在个人主聊天下方。`work.open(item.key)` 打开详情。`visit` 定位会话。它与 `workDetail` 都能用 `followUp(text, context?)` 准备主聊天草稿。 |
 | `libraryPage`、`fileViewer` | 分别替换资源库页面和分栏文件预览器。预览器使用传入的关闭和展开回调。 |
 | `agentPanel` | 替换个人 Agent 侧栏。Room 详情仍独立显示。 |
 | `browserPanel` | 替换整个浏览器分栏。仅提供面板时，卡片以目标标识占位，避免误用本地模拟画面。 |
@@ -142,11 +152,24 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 - 成员目录按对象建立人员与 Agent 索引，换目录时请传新对象。当前用户的 Agent 名称单独取自资料，可以直接改名。分栏拖动由 [SplitHandle](src/ui.tsx) 处理，紧跟需要调整宽度的面板放置，松手时同步共享宽度。
 - 首次快照里 `mainId` 和 `selected` 都指向现有会话，主聊天不可归档。`select` 同步修改当前选择。创建会话先发布包含新会话的快照，再返回 ID。切换聊天、搜索定位和从文档发起讨论都依赖这一顺序。
 - 标识视为不透明字符串。目录里 `selfId` 对应人员 ID，`agentId` 独立。Room 成员以人员 ID 关联，`agent` 表示是否带上该人的助手。历史发送者离开 Room 后，目录仍需要提供可显示的身份。当前一个人对应一个 Agent。
-- `send(threadId, draft)` 在消息被接受时完成。之后的思考、执行、内容增量和完成状态通过新快照推送。切到另一会话后原会话仍可更新。个人聊天用 `stop(threadId)`，Room 用 `stop(threadId, replyId)`。`pending.id` 是待生成回复的标识，`requestId` 指向发起消息。
+- `send(threadId, draft)` 在消息被接受时完成。之后的思考、执行、内容增量和完成状态通过新快照推送。切到另一会话后原会话仍可更新。
 - [Thread.controls](src/chat/model.ts) 可单独提供 `canSend`、`canStop`、`sending`、`stopping`。`phase` 的 `thinking` 和 `working` 表示 Agent 在处理。允许继续发送时设 `canSend: true`，有草稿时发送与停止可以并列。待审批仍会暂停发送。未提供控制字段时沿用旧行为，个人会话处理中只能停止。提交中按会话和动作防止重复操作。
-- `Message.delivery` 可选值为 `sending`、`saved`、`queued`、`processing`、`completed`、`stopped`、`failed`。适配器负责提供消息回执。`saved` 和 `completed` 可在 `More options` 中查看。默认 Demo 逐条处理个人消息，停止只取消当前一条，队列遇到审批时等待答复。
-- [草稿](src/chat/conversations.ts) 属于本次登录，按会话独立保存。发送失败保留草稿，成功只清除本次提交的版本。输入期间不向聊天服务写入。登录退出会清空草稿。
+- `Message.delivery` 可选值为 `sending`、`saved`、`queued`、`processing`、`completed`、`stopped`、`failed`。可用 `deliveryLabel` 覆盖状态文案或单独显示回执。`saved` 和 `completed` 仅在 `More options` 中显示。默认 Demo 逐条处理个人消息，队列遇到审批时等待答复。
 - 所有异步写入失败应 reject。`run` 只在成功后执行成功回调，失败时提示 `Action not completed`。建房、发送和处理审批等表单保留输入。文件编辑在失焦时提交，手动接管关闭时发出归还指令。这两种关闭操作不会等待网络回执，正式接入要确定失败后的恢复和重试体验。
+
+### 跟进工作与草稿关联
+
+[followUp(text, context?)](src/chat/followUp.tsx) 将非空正文追加到主聊天草稿并聚焦输入框，等待用户发送。传入 `DraftContext` 时，`id` 和可选的 `kind` 标识关联对象，`label` 用于显示。三个字段通过 `draft.context` 原样交给 `chat.send`，接入方负责解释。示例的 `Follow up in chat` 传入空正文和关联对象，标题仅作为标签显示。仅有标签时还需输入正文或添加附件才能发送。
+
+- 已有正文、附件、引用或关联时，改变关联对象会先询问。`Link draft` 保留草稿并绑定新对象，`Cancel` 不改草稿。旧调用 `followUp(text)` 仍可使用，遇到已关联草稿时先询问是否 `Remove link`。输入框也能单独移除标签，保留其他内容。
+- [草稿](src/chat/conversations.ts) 在本次登录中按会话保存。切换聊天保留关联。发送失败保留整份草稿，成功只清除本次提交的版本，等待期间新编辑的内容继续保留。
+
+### 消息操作与停止目标
+
+- 在 [Message](src/chat/model.ts) 提供 `actions?: MessageAction[]`，每项包含 `id`、`label` 和可选的 `disabled`。同时实现 `chat.performMessageAction(threadId, messageId, actionId): Promise<void>` 后，`More options` 按数组顺序显示这些操作。缺少任一项时保留原菜单。禁用项仍可见，提交期间同一条消息的扩展操作暂时禁用。服务应按 ID 校验当前可用性，并通过快照更新状态和菜单。
+- 集成示例中，`Withdraw` 只撤回排队消息，保留原文并显示 `Withdrawn`。`Retry` 重新处理原失败消息。`Delete` 删除消息，`Stop generating` 停止正在处理的回复，`Cancel task` 取消工作项中的指定子任务。
+- 个人聊天可为每轮生成提供独立的 `ChatControls.stopTarget?: string`。用户点击停止时，界面调用 `chat.stop(threadId, undefined, stopTarget)`，传入该按钮所对应的轮次。服务必须核对目标，已过期时忽略或拒绝，让新一轮继续。新一轮开始时更新目标，结束时清除。省略目标时，界面沿用 `chat.stop(threadId, undefined)`，已有服务仍可只接收会话 ID。
+- Room 沿用 `chat.stop(threadId, replyId)`，`replyId` 来自 `pending.id`，`requestId` 指向发起消息。每个助手可单独停止。
 
 ### 历史分页、索引与原文定位
 
@@ -192,7 +215,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 | `saveCopy(file: ChatFile): Promise<void>` | 由实现方决定保存位置并更新相应快照。示例在 `Library` 创建副本。 |
 | `upload(file: File, signal: AbortSignal, progress: (percent: number) => void): Promise<Attachment>` | 上报 0 到 100 的进度，成功时返回带稳定 ID 的附件。未提供时在浏览器内读取所选文件。 |
 
-- [上传](src/chat/uploads.ts) 保留选择顺序。切换聊天后继续，移除待上传文件或退出会话会中止上传。服务需同时遵守会话与单文件的取消信号。有未完成或失败的附件时暂停发送。失败项可单独重试或移除。`chat.send` 接收正文、准备好的 `Draft.files` 和可选引用。
+- [上传](src/chat/uploads.ts) 保留选择顺序。切换聊天后继续，移除待上传文件或退出会话会中止上传。服务需同时遵守会话与单文件的取消信号。有未完成或失败的附件时暂停发送。失败项可单独重试或移除。`chat.send` 接收正文、准备好的 `Draft.files`、可选引用及草稿关联。
 - `kind` 省略或为 `workspace` 时可按权限修改。`delivery` 和 `snapshot` 始终只读。`permissions.edit / delete / download` 可单独关闭对应操作。`saveCopy` 要求服务提供同名方法，默认只对 `snapshot` 开放，可用 `permissions.saveCopy` 覆盖。下载也需要可用的原件或服务方法。日期排序使用数值字段 `createdAt` 和 `modifiedAt`。
 - [附件操作](src/chat/attachmentActions.ts) 使用 `chat.editAttachment(target, text)` 和 `chat.removeAttachment(target)`，其中 `target` 是 `AttachmentRef`。移除单个附件时保留正文和其他附件。缺少这些方法时，仅旧 `file` 可回退到 `editFile`，也只有旧文件独占消息时才可回退到删除整条消息。内置编辑器仅编辑 Markdown。Room 中修改他人文件需要对应的显式权限。
 
@@ -234,7 +257,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 
 1. 用接入工程原有配置和适配器运行 TypeScript 检查。核对 `HuluRootProps`、`HuluExtensionProps`、服务模型和组件回调。新加的可选项可以分批启用。切换 `features` 时确认主聊天草稿保留，更换 `open` 时确认旧草稿清空。
 2. 执行 `npm run build` 和 `npm run preview`，使用同一端口分别打开 `/` 与 `/integration.html`。前者应保留两种工作模式，后者先出现独立登录页，进入后有 `Recent work`，没有旁聊和团队菜单。
-3. 按 [README](README.md#体验集成示例) 核对追踪任务受理与结果、跨页定位、附件权限和 `/integration.html?retry=1` 的重试。回到默认 Demo 检查连续发送、停止、Room 单独回复和审批回写。退出再进入，确认上次订阅已取消、草稿已重置。
+3. 按 [README](README.md#体验集成示例) 核对任务回执、草稿关联、跨页定位、附件权限、撤回和 `/integration.html?retry=1` 的重试。回到默认 Demo 检查连续发送、停止、Room 单独回复和审批回写。退出再进入，确认上次订阅已取消、草稿已重置。
 4. 若更改了默认 Demo，运行 `node Motion-Review/demo/build.mjs` 重新生成独立导览。打开生成的 [单文件导览](Motion-Review/Hulu-Motion.html) 检查播放。
 
 ## 历史审阅与验证结果

@@ -34,6 +34,7 @@ export type StartDiscussion = (title:string, text:string, file?:ChatFile)=>void
 export type ChatControls = {
   canSend?: boolean
   canStop?: boolean
+  stopTarget?: string
   sending?: boolean
   stopping?: boolean
 }
@@ -68,7 +69,7 @@ export type ChatService = Source<ChatState> & {
   archive: (threadId:string, archived:boolean)=>Promise<void>
   send: (threadId:string, draft:Draft)=>Promise<void>
   performMessageAction?: (threadId:string, messageId:string, actionId:string)=>Promise<void>
-  stop: (threadId:string, replyId?:string)=>Promise<void>
+  stop: (threadId:string, replyId?:string, stopTarget?:string)=>Promise<void>
   answer: (threadId:string, messageId:string, requestId:string, result:Answer, note?:string)=>Promise<void>
   remove: (threadId:string, messageId:string)=>Promise<void>
   react: (threadId:string, messageId:string, reaction?:string)=>Promise<void>

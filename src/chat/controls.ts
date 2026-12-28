@@ -20,7 +20,8 @@ export function useChatControls(thread:Thread, drafts:Drafts, paused:boolean) {
   const processing = phase==='thinking' || phase==='working'
   const canSend = !paused && (controls?.canSend ?? !processing)
   const canStop = controls?.canStop ?? (processing || !!thread.room)
-  const stopKey = (replyId?:string)=>JSON.stringify([id,'stop',replyId])
+  const stopTarget = thread.room ? undefined : controls?.stopTarget
+  const stopKey = (replyId?:string)=>JSON.stringify([id,'stop',replyId,stopTarget])
   const stopping = (replyId?:string)=>!!controls?.stopping || active.has(stopKey(replyId))
 
   const submit = useCallback((key:string, request:()=>Promise<void>, accepted?:()=>void)=>{
@@ -50,10 +51,10 @@ export function useChatControls(thread:Thread, drafts:Drafts, paused:boolean) {
 
   function stop(replyId?:string) {
     if (!canStop || stopping(replyId)) return
-    submit(stopKey(replyId),()=>chat.stop(id,replyId))
+    submit(stopKey(replyId),()=>stopTarget===undefined ? chat.stop(id,replyId) : chat.stop(id,replyId,stopTarget))
   }
 
-  return {processing,canSend,canStop,sending,stopping,send,stop,commands}
+  return {processing,canSend,canStop,sending,stopping,send,stop,stopTarget,commands}
 }
 
 export type ChatActions = ReturnType<typeof useChatControls>

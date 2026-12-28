@@ -91,7 +91,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     const first = turnQueue(id).push(turn)===1
     const sent:Message = {...request,delivery:first?'processing':'queued',deliveryLabel:undefined}
     const messages = request.delivery==='failed' ? origin.messages.map(m=>m.id===request.id ? sent : m) : origin.messages.concat(sent)
-    update(id,t=>({...t,title,messages,phase:first?'thinking':t.phase}))
+    update(id,t=>({...(first ? beginTurn(t) : t),title,messages}))
     if (first) generate(id,turn)
   }
 
@@ -125,7 +125,8 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
         if (next && 'requestId' in next && m.id===next.requestId) return {...m,delivery:'processing'}
         return m
       })
-      return {...t,messages:replies ? messages.concat(replies) : messages,phase:next?'thinking':done?'done':undefined}
+      const updated = {...t,messages:replies ? messages.concat(replies) : messages}
+      return next ? beginTurn(updated) : {...updated,phase:done?'done':undefined,controls:{...t.controls,stopTarget:undefined}}
     })
     if (next) generate(id,next)
     else if (done) schedule(id,2300,()=>update(id,t=>({...t,phase:undefined})))
@@ -205,9 +206,10 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       }
       throw new Error('This message action is no longer available.')
     },
-    async stop(id,replyId) {
+    async stop(id,replyId,stopTarget) {
       if (replyId) return stopReplies(id,p=>p.id===replyId)
-      const {phase} = thread(id)
+      const {phase,controls} = thread(id)
+      if (stopTarget!==undefined && stopTarget!==controls?.stopTarget) return
       if (phase!=='thinking' && phase!=='working') return
       cancel(id)
       finish(id)
@@ -225,7 +227,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
           id:crypto.randomUUID(),role:'user',time,text:answerLabel(result,card.choices),
         })
         if (generating) return {...t,messages:messages.concat(reply)}
-        return {...t,messages,phase:'thinking'}
+        return beginTurn({...t,messages})
       })
       if (!generating) {
         const turn = {receipt:reply}
@@ -256,4 +258,8 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
 
 export function awaitingApproval(messages:Message[]) {
   return messages.some(m=>m.card?.kind==='approval' && !m.card.result)
+}
+
+function beginTurn(thread:Thread):Thread {
+  return {...thread,phase:'thinking',controls:{...thread.controls,stopTarget:crypto.randomUUID()}}
 }

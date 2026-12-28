@@ -147,7 +147,8 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
                 submit()
               }
             }}/>}
-        {showStop && <button className={showSend?'round stop-response':'round primary'} title={stopLabel} aria-label={stopLabel}
+        {/* A press that started on a prior turn must not release on its successor. */}
+        {showStop && <button key={controls.stopTarget} className={showSend?'round stop-response':'round primary'} title={stopLabel} aria-label={stopLabel}
           disabled={stopping} aria-busy={stopping} onClick={()=>controls.stop()}><Icon name={stopping?'clock':'stop'} size={18}/></button>}
         {showSend && <button className="round primary" disabled={sending || !canSend || pending} title={sendLabel} aria-label={sending?'Sending':'Send'}
           aria-busy={sending} onClick={submit}><Icon name={sending?'clock':'send'} size={20}/></button>}

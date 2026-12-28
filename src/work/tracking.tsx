@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession } from '../data/session'
 import type { HuluExtensionProps } from '../extensions'
 import { downloadFile, fileAccess } from '../files/model'
@@ -26,8 +26,14 @@ export function RecentWork({main,work,close}:HuluExtensionProps['recentWork']) {
   </>
 }
 
-export function TrackingDetail({item,threads,visit,followUp,close,children,toast}:HuluExtensionProps['workDetail']) {
+export function TrackingDetail({item,threads,visit,followUp,close,children}:HuluExtensionProps['workDetail']) {
   const {files:service,run} = useSession()
+  const [saved,setSaved] = useState<string>()
+  useEffect(()=>{
+    if (saved===undefined) return
+    const timer = window.setTimeout(()=>setSaved(undefined),2000)
+    return ()=>clearTimeout(timer)
+  },[saved])
   if (item.kind!=='task' || !item.tracking) return children
   const saveCopy = service?.saveCopy
   const {tracking,threadId,messageId} = item
@@ -39,31 +45,39 @@ export function TrackingDetail({item,threads,visit,followUp,close,children,toast
         <button onClick={()=>{close();visit(threadId,messageId)}}><Icon name="chat" size={16}/>View original message</button>}
       <span>{tracking.summary}</span>
     </div>
-    <TrackedTasks workId={item.id} tracking={tracking}/>
-    {receipt && <p className="tracking-receipt" role="status" data-state={receipt.state}>
-      <b>{receiptLabels[receipt.state]}</b> {receipt.text}
-    </p>}
-    {!!files?.length && <section className="tracking-files" aria-label="Work files">
-      {files.map(file=>{
-        const access = fileAccess(file,service)
-        return <div key={file.id ?? file.name}>
-          {access.download ? <button onClick={()=>run(downloadFile(file,service))}>
-            <Icon name="file" size={17}/>{file.name}<Icon name="download" size={17}/>
-          </button> : <span>{file.name}</span>}
-          {access.saveCopy && saveCopy && <button onClick={()=>run(saveCopy(file),()=>toast('Copy saved.'))}>
-            Save a copy<Icon name="copy" size={17}/>
-          </button>}
-        </div>
-      })}
-    </section>}
-    {!!activity?.length && <details className="tracking-history">
-      <summary>Activity</summary>
-      <ol>{activity.map(row=><li key={row.id}>{row.time && <time>{row.time}</time>}{row.text}</li>)}</ol>
-    </details>}
-    <footer><button className="primary" onClick={()=>{
-      close()
-      followUp('About “'+item.title+'”, ')
-    }}>Follow up in chat</button></footer>
+    <div className="tracking-scroll">
+      <TrackedTasks workId={item.id} tracking={tracking}/>
+      {!!files?.length && <section className="tracking-files" aria-label="Work files">
+        {files.map(file=>{
+          const access = fileAccess(file,service)
+          const key = file.id ?? file.name
+          return <div key={key}>
+            {access.download ? <button onClick={()=>run(downloadFile(file,service))}>
+              <Icon name="file" size={17}/>{file.name}<Icon name="download" size={17}/>
+            </button> : <span>{file.name}</span>}
+            {access.saveCopy && saveCopy && <div className="tracking-copy">
+              <button onClick={()=>run(saveCopy(file),()=>setSaved(key))}>
+                Save a copy<Icon name="copy" size={17}/>
+              </button>
+              <span className="work-result" role="status">{saved===key && 'Copy saved.'}</span>
+            </div>}
+          </div>
+        })}
+      </section>}
+      {!!activity?.length && <details className="tracking-history">
+        <summary>Activity</summary>
+        <ol>{activity.map(row=><li key={row.id}>{row.time && <time>{row.time}</time>}{row.text}</li>)}</ol>
+      </details>}
+    </div>
+    <footer className="tracking-footer">
+      {receipt && <p className="tracking-receipt" role="status" data-state={receipt.state}>
+        <b>{receiptLabels[receipt.state]}</b> {receipt.text}
+      </p>}
+      <button className="primary" onClick={()=>{
+        close()
+        followUp('About “'+item.title+'”, ')
+      }}>Follow up in chat</button>
+    </footer>
   </>
 }
 

@@ -39,6 +39,12 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
     if (!menu) return
     const timer = menu==='hover' ? window.setTimeout(()=>setMenu('mouse'),90) : undefined
     function outside(e:Event) {
+      // Chromium can retarget a click to the root while the snapshot still shows the menu.
+      if (e instanceof PointerEvent && e.target===document.documentElement && document.documentElement.dataset.ripple) {
+        const menuBox = anchor.current?.querySelector('.mode-path')?.getBoundingClientRect()
+        if (menuBox && e.clientX>=menuBox.left && e.clientX<=menuBox.right
+          && e.clientY>=menuBox.top && e.clientY<=menuBox.bottom) return
+      }
       if (!anchor.current?.contains(e.target as Node)) setMenu(undefined)
     }
     function escape(e:KeyboardEvent) {

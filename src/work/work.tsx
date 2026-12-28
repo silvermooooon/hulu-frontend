@@ -41,15 +41,21 @@ export function WorkPage({work, goals}:{work:Work; goals:ReactNode}) {
   </section>
 }
 
+function canComplete(item:WorkItem) {
+  return item.kind==='task' && (item.canComplete ?? !item.tracking)
+}
+
 function WorkRow({item, work}:{item:WorkItem; work:Work}) {
   const {result, kind, title, source, due} = item
+  const manual = canComplete(item)
   return <div className="work-row">
-    {kind==='task' && <button className="work-mark" role="checkbox" aria-checked={!!result}
+    {manual && <button className="work-mark" role="checkbox" aria-checked={!!result}
       aria-label={(result?'Mark as pending':'Mark complete')+' · '+title}
       onClick={()=>work.resolve(item,result ? undefined : {kind:'complete'})}>
       <span>{result && <Icon name="check" size={15}/>}</span>
     </button>}
     <button className="work-open" onClick={()=>work.open(item.key)}>
+      {kind==='task' && !manual && <span className="work-symbol"><Icon name={result?'check':'clock'}/></span>}
       {kind!=='task' && <span className="work-symbol">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -59,7 +65,7 @@ function WorkRow({item, work}:{item:WorkItem; work:Work}) {
         </svg>
       </span>}
       <strong>{title}</strong>
-      <span className="work-meta">{source}</span>
+      <span className="work-meta">{kind==='task' && item.tracking ? item.tracking.summary : source}</span>
       {result ? <span className="work-result" data-rejected={result.kind==='deny'}>{resultLabel(item)}</span>
         : due && <span className="work-due"><Icon name="clock" size={14}/>{due}</span>}
       <Icon name="chevronRight" size={16}/>
@@ -82,6 +88,7 @@ function WorkDetail({work,visit,threads,toast,followUp,item:current}:DetailProps
   const [submitted,setSubmitted] = useState<WorkItem>()
   const item = submitted ?? current
   const {kind, title, result, source, threadId, messageId} = item
+  const readOnly = kind==='task' ? !canComplete(item) : !!result
   const approval = kind==='approval' && item.fromCard ? item.approval : undefined
   const thread = threads.find(t=>t.id===threadId)
   const message = thread?.messages.find(m=>m.id===messageId)
@@ -132,7 +139,7 @@ function WorkDetail({work,visit,threads,toast,followUp,item:current}:DetailProps
         placeholder={kind==='approval' ? 'Add an approval note' : 'Explain your choice'}/>
     </label>}
     <footer aria-busy={!!submitted}>
-      {result && kind!=='task' ? <button className="primary" onClick={dismiss}>Close</button> : <>
+      {readOnly ? <button className="primary" onClick={dismiss}>Close</button> : <>
         <button onClick={dismiss}>Cancel</button>
         {kind==='task' && <button className="primary" onClick={()=>submit(result ? undefined : {kind:'complete'})}>
           {result?'Mark as pending':'Mark complete'}</button>}

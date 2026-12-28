@@ -1,5 +1,6 @@
 import type { Source } from '../data/source'
 import type { Thread } from '../chat/model'
+import type { WorkTracking, WorkCommand } from './trackingModel'
 import { answerLabel, type Answer, type ChatRequest, type Choice } from '../requests/model'
 
 export type Resolution = Answer | {kind:'complete'}
@@ -17,6 +18,8 @@ export type WorkEntry = {
   scope?: string
   choices?: Choice[]
   result?: Resolution
+  canComplete?: boolean
+  tracking?: WorkTracking
   note?: string
   resolvedAt?: string
 }
@@ -30,6 +33,7 @@ export type WorkItem = {key:string; source:string} & (
 export type WorkService = Source<WorkEntry[]> & {
   add: (task:TaskInput)=>Promise<void>
   resolve: (id:string, result?:Resolution, note?:string)=>Promise<void>
+  control?: (command:WorkCommand)=>Promise<void>
 }
 
 // Snapshots use new objects to represent changes. Thread keys keep renamed, answered, or deleted cards in sync.

@@ -8,14 +8,14 @@ import './workMode.css'
 export const modeNames = {personal:'个人工作',team:'团队协作'}
 export type WorkMode = keyof typeof modeNames
 export type WorkPanel = 'agent' | 'room'
-type Place = {id:string; opened?:string; panel?:WorkPanel; expanded:boolean}
+type Place = {id:string; opened?:string; expanded:boolean}
 
 // Keep only view coordinates. The session still owns every message, draft and Room.
-export function useWorkMode(mode:WorkMode, color:string, {id,opened,panel,expanded}:Place) {
+export function useWorkMode(mode:WorkMode, color:string, {id,opened,expanded}:Place) {
   const last = useRef<Partial<Record<WorkMode,Place>>>({})
   useLayoutEffect(()=>{
-    last.current[mode] = {id,opened,panel,expanded}
-  },[mode,id,opened,panel,expanded])
+    last.current[mode] = {id,opened,expanded}
+  },[mode,id,opened,expanded])
 
   useLayoutEffect(()=>{
     document.documentElement.dataset.prefColor = color

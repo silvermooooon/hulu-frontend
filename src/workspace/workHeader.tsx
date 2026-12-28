@@ -30,14 +30,14 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   const joined = room?.members.some(m=>m.id===directory.selfId && m.agent)
   const status = room ? (joined?'已加入群聊':'未加入群聊') : statusLabels[agent.status]
   const approval = !!thread && needsApproval
-  const [menu,setMenu] = useState<'hover'|'open'>()
-  const open = menu==='open'
+  const [menu,setMenu] = useState<'hover'|'mouse'|'open'>()
+  const open = menu==='open' || menu==='mouse'
   const anchor = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(()=>{
     if (!menu) return
-    const timer = menu==='hover' ? window.setTimeout(()=>setMenu('open'),90) : undefined
+    const timer = menu==='hover' ? window.setTimeout(()=>setMenu('mouse'),90) : undefined
     function outside(e:Event) {
       if (!anchor.current?.contains(e.target as Node)) setMenu(undefined)
     }
@@ -77,7 +77,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
 
   function choose(next:WorkMode) {
     if (anchor.current?.contains(document.activeElement)) trigger.current?.focus({preventScroll:true})
-    setMenu(undefined)
+    if (menu!=='mouse') setMenu(undefined)
     if (next===mode) resume?.()
     else select(next)
   }
@@ -105,7 +105,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}
         onClick={()=>setMenu(open?undefined:'open')}><Icon name="chevronDown" size={16}/></button>
       <div className="mode-path" data-active={!!menu}
-        onPointerEnter={()=>{if (menu==='hover') setMenu('open')}}>
+        onPointerEnter={()=>{if (menu==='hover') setMenu('mouse')}}>
         <div className="mode-bridge" inert={!open}>
           <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
         </div>

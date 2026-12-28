@@ -49,7 +49,7 @@ export function App({logout}:{logout:()=>void}) {
   const composer = useRef<HTMLTextAreaElement>(null)
   const workMode = current.room?'team':'personal'
   const modeColor = current.room ? teamColor ?? '默认' : color
-  const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened,panel,expanded})
+  const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened,expanded})
   const openedMessage = opened===undefined ? undefined : current.messages.find(m=>m.id===opened)
   const file = openedMessage?.file
   const browser = openedMessage?.browser
@@ -121,7 +121,7 @@ export function App({logout}:{logout:()=>void}) {
     const place = lastPlace(next,threads,main)
     if (!place) return setModal('room')
     visit(place.id)
-    setPanel(place.panel)
+    if (panelVisible) return setPanel('agent')
     setOpened(place.opened)
     setExpanded(place.expanded)
   }

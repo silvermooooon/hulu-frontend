@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Avatar } from '../agent/avatar'
 import { statusLabels, type Agent } from '../agent/model'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import type { Preferences as Settings } from './model'
 import { Dialog, Icon } from '../ui'
 import './preferences.css'
@@ -38,31 +39,45 @@ type Detail = keyof typeof details
 
 export function Preferences({close,logout,initialSection,mode,color:modeColor}:PreferencesProps) {
   const {agent,settings,run} = useSession()
+  const features = useFeatures()
+  const {browser,connectors,simulatedPermissions} = features
+  const available:Record<Section,boolean> = {
+    general:true, data:true, avatar:features.agentProfileEdit, connectors,
+    browser:browser && simulatedPermissions, computer:simulatedPermissions, files:simulatedPermissions,
+    permissions:simulatedPermissions && (browser || features.schedules || connectors),
+  }
   const schedules = useSnapshot(agent).schedules.filter(task=>task.status!=='removed')
   const prefs = useSnapshot(settings)
   const folders = Object.keys(prefs.folders)
   const [taskId,pickTask] = useState<string>()
   const task = schedules.find(item=>item.id===taskId)
-  const [section,select] = useState<Section>(initialSection ?? 'general')
+  const [category,select] = useState<Section>(initialSection ?? 'general')
+  const section = available[category] ? category : 'general'
   const [showPage,show] = useState(!!initialSection)
   const [trail,setTrail] = useState<Detail[]>([])
   const [folder,pickFolder] = useState(0)
-  const selected = trail.at(-1)
+  const path = category!==section ? [] : trail.filter(page=>{
+    if (page==='connectors') return connectors
+    if (page==='scheduled' || page==='task') return features.schedules
+    if (page==='web') return browser
+    return true
+  })
+  const selected = path.at(-1)
   const title = selected==='folder' ? folders[folder] : selected==='task' ? task?.title
     : selected ? details[selected] : sections[section][0]
   function change(patch:Partial<Settings>) {
     run(settings.change(patch))
   }
-  function open(detail:Detail) { setTrail([...trail,detail]) }
+  function open(detail:Detail) { setTrail([...path,detail]) }
   function back() {
-    if (selected) setTrail(trail.slice(0,-1))
+    if (selected) setTrail(path.slice(0,-1))
     else show(false)
   }
 
   return <Dialog title="Settings" className="preferences" close={close}>
     <div className="pref-layout" data-page={showPage}>
       <nav aria-label="Settings categories">
-        <div>{(Object.keys(sections) as Section[]).map(key=>
+        <div>{(Object.keys(sections) as Section[]).filter(key=>available[key]).map(key=>
           <button key={key} aria-current={section===key?'page':undefined}
             onClick={()=>{select(key);setTrail([]);show(true)}}>
             {sections[key][1]}{sections[key][0]}
@@ -116,7 +131,7 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
             <Toggle key={name} label={name} values={prefs.connectors} update={connectors=>change({connectors})}/>
           )}
         </Group>
-        <Example>{prefs.connectors.length} simulated app {prefs.connectors.length===1 ? 'connection' : 'connections'}. Your choices sync with Permissions and do not sign in to or access real accounts.</Example>
+        <Example>{prefs.connectors.length} simulated app {prefs.connectors.length===1 ? 'connection' : 'connections'}. Your choices {simulatedPermissions && 'sync with Permissions and '}do not sign in to or access real accounts.</Example>
       </>
       case 'computer': return <>
         <div className="pref-group">
@@ -135,13 +150,13 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
         <Example>These are sample folders. Choosing an access level does not read or change files on this computer.</Example>
       </>
       case 'permissions': return <>
-        <Group title="Default permissions">
+        {browser && <Group title="Default permissions">
           <Row label="Default web access" value={prefs.web} onClick={()=>open('web')}/>
-        </Group>
-        <Group title="Manage permissions">
-          <Row label="Scheduled tasks" note="Set access rules for individual tasks" value={String(schedules.length)} onClick={()=>open('scheduled')}/>
-          <Row label="App connections" value={String(prefs.connectors.length)} onClick={()=>open('connectors')}/>
-        </Group>
+        </Group>}
+        {(features.schedules || connectors) && <Group title="Manage permissions">
+          {features.schedules && <Row label="Scheduled tasks" note="Set access rules for individual tasks" value={String(schedules.length)} onClick={()=>open('scheduled')}/>}
+          {connectors && <Row label="App connections" value={String(prefs.connectors.length)} onClick={()=>open('connectors')}/>}
+        </Group>}
         <Example>Permission rules are for this demo and do not grant real access. Email pre-approval still needs to be handled in chat.</Example>
       </>
       case 'data': return <>
@@ -216,12 +231,15 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
       </Group>
       case 'data': return <Group title="Local demo">
         <Row label="Accent color" value={modeColor}/>
-        <Row label="Browser mode" value={prefs.browser}/>
-        <Row label="Web access" value={prefs.web}/>
-        {schedules.map(item=><Row key={item.id} label={item.title} value={prefs.taskRules[item.id] ?? 'Use default'}/>)}
-        <Row label="Keep computer awake" value={prefs.awake}/>
-        <Row label="App connections" value={prefs.connectors.join(', ') || 'None'}/>
-        <Row label="Blocked apps" value={prefs.blocked.join(', ') || 'None'}/>
+        {available.browser && <>
+          <Row label="Browser mode" value={prefs.browser}/>
+          <Row label="Web access" value={prefs.web}/>
+        </>}
+        {simulatedPermissions && features.schedules && schedules.map(item=>
+          <Row key={item.id} label={item.title} value={prefs.taskRules[item.id] ?? 'Use default'}/>)}
+        {available.computer && <Row label="Keep computer awake" value={prefs.awake}/>}
+        {connectors && <Row label="App connections" value={prefs.connectors.join(', ') || 'None'}/>}
+        {available.computer && <Row label="Blocked apps" value={prefs.blocked.join(', ') || 'None'}/>}
       </Group>
     }
   }

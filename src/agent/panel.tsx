@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Avatar } from './avatar'
 import { statusLabels, type Activity, type Agent, type Profile as AgentProfile } from './model'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import { Icon } from '../ui'
 import { SegmentMark } from '../motion/selection'
 import type { Work } from '../work/useWork'
@@ -74,7 +75,9 @@ function Glyph({ children, size = 16 }: { children: ReactNode; size?: number }) 
 
 function Profile({ agent }: Pick<PanelProps, 'agent'>) {
   const {agent:service,run} = useSession()
+  const {agentProfileEdit} = useFeatures()
   const [open, setOpen] = useState(false)
+  const avatar = <span className="ap-avatar"><Avatar status={agent.status} size={128} /></span>
   return (
     <div className="ap-profile">
       <div className="ap-picker"
@@ -87,15 +90,15 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
             setOpen(false)
           }
         }}>
-        <button className="ap-presence" title="Change Agent status" aria-label="Change Agent status"
+        {agentProfileEdit ? <button className="ap-presence" title="Change Agent status" aria-label="Change Agent status"
           aria-expanded={open} onClick={event => {
             event.currentTarget.focus()
             setOpen(!open)
           }}>
-          <span className="ap-avatar"><Avatar status={agent.status} size={128} /></span>
+          {avatar}
           <span className="ap-edit"><Icon name="edit" size={16} /></span>
-        </button>
-        {open && (
+        </button> : avatar}
+        {agentProfileEdit && open && (
           <div className="ap-options" onMouseDown={event => event.preventDefault()}>
             <div>Demo status</div>
             {statuses.map(status => (
@@ -130,13 +133,14 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Tasks({ work, onLocate, onPermissions, onDraft }: ApprovalProps & ActivityLinks) {
+function Tasks({ work, onLocate, onPermissions, onDraft, threads }: ApprovalProps & ActivityLinks) {
+  const {schedules} = useFeatures()
   const {agent} = useSession()
   const {activities} = useSnapshot(agent)
   const [selected, select] = useState<Activity>()
   return (
     <>
-      <Schedule onPermissions={onPermissions} onDraft={onDraft}/>
+      {schedules && <Schedule onPermissions={onPermissions} onDraft={onDraft}/>}
       {activityGroups(work.items,activities).map(([date, entries]) => (
         <Group key={date} title={date}>
           {entries.map(entry => (
@@ -150,7 +154,7 @@ function Tasks({ work, onLocate, onPermissions, onDraft }: ApprovalProps & Activ
           ))}
         </Group>
       ))}
-      {selected && <ActivityDetail entry={selected} onLocate={onLocate} close={()=>select(undefined)}/>}
+      {selected && <ActivityDetail entry={selected} threads={threads} onLocate={onLocate} close={()=>select(undefined)}/>}
     </>
   )
 }
@@ -180,15 +184,18 @@ function Approvals({work}:ApprovalProps) {
 }
 
 function Identity({toast}:Pick<PanelProps,'toast'>) {
+  const {agentProfileEdit} = useFeatures()
   const {agent,run} = useSession()
   const {profile} = useSnapshot(agent)
   const initial:Omit<AgentProfile,'status'> = {name:profile.name,persona:profile.persona,memory:profile.memory}
-  const [draft, setDraft] = useState(initial)
+  const [edits, setDraft] = useState(initial)
+  const draft = agentProfileEdit ? edits : initial
   const dirty = draft.name !== initial.name || draft.persona !== initial.persona || draft.memory !== initial.memory
   return (
     <form className="ap-identity" onReset={() => setDraft(initial)}
       onSubmit={event => {
         event.preventDefault()
+        if (!agentProfileEdit) return
         const data = {...draft,name:draft.name.trim()}
         run(agent.change(data),()=>{
           setDraft(data)
@@ -196,21 +203,21 @@ function Identity({toast}:Pick<PanelProps,'toast'>) {
         })
       }}>
       <label>Name
-        <input maxLength={18} required value={draft.name}
+        <input maxLength={18} required readOnly={!agentProfileEdit} value={draft.name}
           onChange={event => setDraft({ ...draft, name: event.target.value })} />
       </label>
       <label>Persona
-        <textarea rows={4} value={draft.persona}
+        <textarea rows={4} readOnly={!agentProfileEdit} value={draft.persona}
           onChange={event => setDraft({ ...draft, persona: event.target.value })} />
       </label>
       <label>Memory
-        <textarea rows={3} value={draft.memory}
+        <textarea rows={3} readOnly={!agentProfileEdit} value={draft.memory}
           onChange={event => setDraft({ ...draft, memory: event.target.value })} />
       </label>
-      <div>
+      {agentProfileEdit && <div>
         <button type="reset">Cancel</button>
         <button type="submit" disabled={!dirty || !draft.name.trim()}>Save</button>
-      </div>
+      </div>}
     </form>
   )
 }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession, useSnapshot } from './data/session'
-import { useConversations } from './chat/conversations'
+import { useFeatures } from './features'
+import { threadEnabled, useConversations } from './chat/conversations'
 import { Chat } from './chat/chat'
 import { reveal } from './chat/messages'
-import { Rail, ThreadList, type Destination } from './workspace/navigation'
+import { destinationEnabled, Rail, ThreadList, type Destination } from './workspace/navigation'
 import type { Page } from './workspace/model'
 import { Search } from './workspace/search'
 import type { Agent } from './agent/model'
@@ -25,6 +26,7 @@ import { Preferences } from './workspace/preferences'
 import { Dialog, Icon, SplitHandle } from './ui'
 
 export function App({logout}:{logout:()=>void}) {
+  const features = useFeatures()
   const {chat:chats,agent:agentData,directory,settings,run} = useSession()
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
@@ -35,8 +37,8 @@ export function App({logout}:{logout:()=>void}) {
   const agent:Agent = {...account,status:browsing?'working':current.phase??account.status}
   const [panel,setPanel] = useState<WorkPanel>()
   const [drawer,setDrawer] = useState(false)
-  const [workspace,setWorkspace] = useState<Page>('feed')
-  const [inChat,setInChat] = useState(true)
+  const [page,setWorkspace] = useState<Page>()
+  const [showChat,setInChat] = useState(true)
   const [sideChat,setSideChat] = useState(false)
   const [recent,setRecent] = useState([current.id])
   const [modal,setModal] = useState<'search'|'settings'|'permissions'|'delete'|'room'>()
@@ -55,8 +57,10 @@ export function App({logout}:{logout:()=>void}) {
   const browser = openedMessage?.browser
   const split = !!(file || browser)
   const canEditFile = !current.room || openedMessage?.role==='user'
+  const workspace = page && destinationEnabled(page,features) ? page : undefined
+  const inChat = showChat || !workspace
   const chat = inChat || split || !!panel
-  const paired = sideChat && !chat
+  const paired = features.sideChats && sideChat && !chat
   const panelVisible = !!panel && !split
   const approval = work.items.filter(item=>item.fromCard && item.kind==='approval')
     .find(item=>item.threadId===current.id && !item.result)
@@ -96,7 +100,13 @@ export function App({logout}:{logout:()=>void}) {
   },[opened,closeDetail,inRoom])
 
   function visit(id:string, message?:string, keepPage=false) {
-    if (message && !threads.some(t=>t.id===id && !t.archived)) return toast('The original conversation is archived or unavailable.')
+    // A create callback can run before React has rendered the new thread.
+    const state = chats.getSnapshot()
+    const target = state.threads.find(t=>t.id===id)
+    if (!target || target.archived || !threadEnabled(target,state.mainId,features)) {
+      toast('The original conversation is archived or unavailable.')
+      return false
+    }
     if (!keepPage) {
       setInChat(true)
       setSideChat(false)
@@ -108,6 +118,7 @@ export function App({logout}:{logout:()=>void}) {
     chats.select(id)
     // Wait for the incoming chat's first ResizeObserver scroll to finish.
     if (message) requestAnimationFrame(()=>requestAnimationFrame(()=>reveal(message,toast)))
+    return true
   }
 
   function togglePanel(next:WorkPanel) {
@@ -131,11 +142,11 @@ export function App({logout}:{logout:()=>void}) {
   }
 
   function viewAttachment(id:string,message:string) {
-    visit(id,message,true)
-    setOpened(message)
+    if (visit(id,message,true)) setOpened(message)
   }
 
   function discuss(title:string,text:string,file?:ChatFile) {
+    if (!features.sideChats) return
     run(chats.create({title}),id=>{
       drafts.change(id,{text,files:file?[file]:[]})
       visit(id,undefined,true)
@@ -162,7 +173,7 @@ export function App({logout}:{logout:()=>void}) {
   useEffect(()=>{
     function keyboard(e:KeyboardEvent) {
       if (modal || e.defaultPrevented || document.querySelector('dialog[open]')) return
-      if ((e.metaKey||e.ctrlKey)&&e.key==='k') {
+      if (features.search && (e.metaKey||e.ctrlKey)&&e.key==='k') {
         e.preventDefault()
         setModal('search')
       }
@@ -175,7 +186,7 @@ export function App({logout}:{logout:()=>void}) {
     }
     window.addEventListener('keydown',keyboard)
     return ()=>window.removeEventListener('keydown',keyboard)
-  },[modal,drawer,split,panel,dismissDetail,dismissPanel])
+  },[modal,drawer,split,panel,dismissDetail,dismissPanel,features.search])
 
   const header = <WorkHeader agent={agent} thread={chat || paired ? current : undefined} needsApproval={!!approval}
     panel={panelVisible ? panel : undefined} togglePanel={togglePanel} drawer={drawer} showThreads={()=>setDrawer(!drawer)}
@@ -204,7 +215,7 @@ export function App({logout}:{logout:()=>void}) {
           {file && <FileView key={opened} file={file} close={dismissDetail} toast={toast}
             toggleChat={()=>{setExpanded(!expanded);return !expanded}}
             onEdit={canEditFile ? text=>run(chats.editFile(current.id,opened!,text)) : undefined}
-            remove={canEditFile ? ()=>confirmRemove(opened!) : undefined}/>}
+            remove={canEditFile && features.messageDelete ? ()=>confirmRemove(opened!) : undefined}/>}
         </div>
       </>}
       {panelVisible && <aside className="agent-wrap">
@@ -216,31 +227,31 @@ export function App({logout}:{logout:()=>void}) {
             toast('Room archived.')
           })}/>
           : <AgentPanel agent={current.room ? {...agent,name:personalAgentName(directory,agent.name)} : agent}
-            work={work} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
+            work={work} threads={threads} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
             close={dismissPanel} toast={toast}/>}
       </aside>}
     </div>
     {paired && <SplitHandle label="Resize side chat pane" onResize={setChatSize}/>}
     <div className="page-wrap" hidden={chat}>
       {!chat && !paired && header}
-      {workspace!=='spaces' && <button className="round pair-toggle" title={paired?'Expand':'Open side chat'}
+      {workspace && workspace!=='spaces' && features.sideChats && <button className="round pair-toggle" title={paired?'Expand':'Open side chat'}
         aria-label={paired?'Expand':'Open side chat'} aria-pressed={paired} onClick={()=>{setDrawer(false);setSideChat(!paired)}}>
         <Icon name="panel" size={21}/>
       </button>}
-      <WorkspacePage page={workspace} work={work} threads={threads} visit={visit}
-        openFile={viewAttachment} onDraft={discuss} toast={toast}/>
+      {workspace && <WorkspacePage page={workspace} work={work} threads={threads} visit={visit}
+        openFile={viewAttachment} onDraft={discuss} toast={toast}/>}
     </div>
-    {modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
+    {features.rooms && modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
       create={room=>run(chats.create(room),id=>{
         visit(id,undefined,paired)
         announceAgentJoin(room.members)
       })}/>}
     <WorkDialog work={work} visit={visit} threads={threads} toast={text=>toast(text,'work')}/>
-    {modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
+    {features.search && modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
-    {(modal==='settings'||modal==='permissions') && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
+    {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
       close={()=>setModal(undefined)} logout={logout}/>}
-    {modal==='delete' && <Dialog title={deleting===opened?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
+    {features.messageDelete && modal==='delete' && <Dialog title={deleting===opened?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
       <p>This only affects the current demo.</p>
       <footer><button onClick={()=>setModal(undefined)}>Cancel</button>
         <button className="primary destructive" onClick={()=>{

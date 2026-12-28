@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Agent } from '../agent/model'
 import { useSession } from '../data/session'
+import { useFeatures } from '../features'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
@@ -32,6 +33,7 @@ type ChatProps = Pick<MessageActions,'toast'|'openDetail'|'remove'> & {
 
 export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,approval,toast,openDetail,remove,work}:ChatProps) {
   const {chat,directory,work:tasks,run} = useSession()
+  const {messageQuote} = useFeatures()
   const {id:threadId, messages, phase, room} = current
   const {open:openWork} = work
   const busy = phase==='thinking' || phase==='working'
@@ -152,7 +154,8 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           resolve={kind=>work.resolve(approval,{kind})}/>
       </>}
       <Composer {...{threadId,drafts,busy,input,enterToSend,toast}}
-        send={draft=>run(chat.send(threadId,draft),()=>drafts.sent(threadId,draft))} stop={()=>run(chat.stop(threadId))}
+        send={draft=>run(chat.send(threadId,messageQuote || !draft.quote ? draft : {...draft,quote:undefined}),()=>drafts.sent(threadId,draft))}
+        stop={()=>run(chat.stop(threadId))}
         paused={!!approval} placeholder={!isMain && hasRequests?'Message in “'+current.title+'”':undefined}
         room={room && {title:current.title,members:room.members,agentName:agent.name}}/>
     </div>

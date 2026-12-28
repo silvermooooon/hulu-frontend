@@ -7,6 +7,7 @@ import { Library } from '../library/library'
 import { WorkPage } from '../work/work'
 import type { Work } from '../work/useWork'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import { Goals, initialGoalView } from '../work/goals'
 import type { Page, Visit, Idea, Post } from './model'
 import './pages.css'
@@ -22,9 +23,10 @@ type WorkspaceProps = {
 }
 
 export function WorkspacePage({page,work,threads,visit,openFile,onDraft,toast}:WorkspaceProps) {
+  const {goals} = useFeatures()
   const [view,setView] = useState(initialGoalView)
   if (page==='spaces') return <Library {...{threads,openFile,onDraft,toast}}/>
-  if (page==='goals') return <WorkPage work={work} goals={<Goals onDiscuss={onDraft} view={view} setView={setView}/>}/>
+  if (page==='goals') return <WorkPage work={work} goals={goals && <Goals onDiscuss={onDraft} view={view} setView={setView}/>}/>
   return <section className="workspace-page" key={page} aria-label={page==='feed'?'Feed':'Ideas'}>
     <div className="wp-content">
       <h1>{page==='feed'?'Feed':'Ideas'}</h1>
@@ -35,6 +37,7 @@ export function WorkspacePage({page,work,threads,visit,openFile,onDraft,toast}:W
 }
 
 function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'openFile'|'onDraft'|'threads'>) {
+  const {sideChats} = useFeatures()
   const {workspace,agent} = useSession()
   const {posts,featured} = useSnapshot(workspace)
   const {profile} = useSnapshot(agent)
@@ -63,18 +66,19 @@ function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'open
     </article>)}
     {post && <Dialog title={post.area+' · '+post.author} className="reading-dialog" close={()=>select(undefined)}>
       <time>{post.date}</time><p>{post.text}</p><p>{post.detail}</p>
-      <footer>
+      {(room || sideChats) && <footer>
         {room && <button onClick={()=>{select(undefined);visit(room.id,post.message)}}>View related discussion</button>}
-        <button className="primary" onClick={()=>{
+        {sideChats && <button className="primary" onClick={()=>{
           select(undefined)
           onDraft(post.area+' · '+post.author+' post','I’d like to discuss this post by '+post.author+'.\n\n'+post.text+'\n'+post.detail)
-        }}>Discuss in a side chat</button>
-      </footer>
+        }}>Discuss in a side chat</button>}
+      </footer>}
     </Dialog>}
   </div>
 }
 
 function Ideas({onDraft}:{onDraft:StartDiscussion}) {
+  const {sideChats} = useFeatures()
   const {workspace,run} = useSession()
   const {ideas:entries} = useSnapshot(workspace)
   const [saved,filter] = useState(false)
@@ -110,8 +114,8 @@ function Ideas({onDraft}:{onDraft:StartDiscussion}) {
       <label>Title<input autoFocus className="field" placeholder="What’s on your mind?" value={draft.title}
         onChange={e=>change({...draft,title:e.target.value})}/></label>
       <label>Notes<textarea className="field" rows={4} value={draft.note} onChange={e=>change({...draft,note:e.target.value})}/></label>
-      <footer>{['Save','Discuss in a side chat'].map(action=><button key={action} disabled={!draft.title.trim()}
-        className={action==='Save'?'':'primary'} onClick={()=>{
+      <footer>{(sideChats ? ['Save','Discuss in a side chat'] : ['Save']).map(action=><button key={action} disabled={!draft.title.trim()}
+        className={sideChats && action==='Save'?'':'primary'} onClick={()=>{
           const idea = {...draft,title:draft.title.trim(),note:draft.note.trim()}
           run(workspace.saveIdea(idea,editing?.id),()=>{
             if (!editing) filter(false)

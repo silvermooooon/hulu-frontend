@@ -3,6 +3,7 @@ import type { StartDiscussion, Thread } from '../chat/model'
 import { Markdown } from '../files/markdown'
 import { Dialog, Icon, Popover } from '../ui'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import { downloadFile } from '../files/model'
 import { asFile, attachments, itemRef, libraryKey, type LibraryItem, type Resource, type Section } from './model'
 import './library.css'
@@ -40,6 +41,7 @@ const orders = ['Last opened','Last modified','Created'] as const
 
 export function Library({threads,openFile,onDraft,toast}:Props) {
   const {library,run} = useSession()
+  const {sideChats,search} = useFeatures()
   const data = useSnapshot(library)
   const [section,setSection] = useState<Section>('Space')
   const [query,setQuery] = useState('')
@@ -54,7 +56,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
   const active = data.items.find(item=>item.id===path.at(-1))
   const files = attachments(threads)
   const all:LibraryItem[] = [...files,...data.items]
-  const key = query.trim().toLowerCase()
+  const key = search ? query.trim().toLowerCase() : ''
   const visible = all.filter(item=>{
     if (active) return item.parent===active.id
     if (key) return [item.name,item.group,item.body].some(v=>v?.toLowerCase().includes(key))
@@ -136,10 +138,10 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
 
   return <section className="library" aria-label="Library">
     <aside className="lib-side">
-      <label>
+      {search && <label>
         <Icon name="search" size={17}/>
         <input type="search" placeholder="Search" value={query} aria-label="Search the library" onChange={e=>{setQuery(e.target.value);select(undefined);navigate([])}}/>
-      </label>
+      </label>}
       <nav aria-label="Library navigation">
         {sections.map(name=><div key={name}>
           {name==='Space' && <h3>Collections</h3>}
@@ -165,7 +167,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
             </> : <>
               {active && <>
                 <button aria-label="Download" title="Download" onClick={()=>download(active)}><Icon name="download" size={17}/></button>
-                <button onClick={()=>onDraft(active.name,'Summarize the key points and next steps from “'+active.name+'.”',asFile(active,data.items))}><Icon name="chat" size={16}/>Use in side chat</button>
+                {sideChats && <button onClick={()=>onDraft(active.name,'Summarize the key points and next steps from “'+active.name+'.”',asFile(active,data.items))}><Icon name="chat" size={16}/>Use in side chat</button>}
               </>}
               {active?.kind!=='Document' && <>
                 {!active && !!available.length && <button onClick={()=>select([])}>Select</button>}

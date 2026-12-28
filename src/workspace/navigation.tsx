@@ -4,6 +4,7 @@ import { useSelectionMark } from '../motion/selection'
 import type { Thread } from '../chat/model'
 import type { Page, Visit } from './model'
 import { useSession } from '../data/session'
+import { useFeatures, type UIFeatures } from '../features'
 import './navigation.css'
 import { AppearanceSwitch } from '../glass/controls'
 import { Lens } from '../glass/lens'
@@ -13,10 +14,18 @@ import { modeNames } from './workMode'
 const routes = {chat:'Main chat', search:'Search', feed:'Feed', ideas:'Ideas', goals:'My work', spaces:'Library', settings:'Settings'}
 export type Destination = keyof typeof routes
 
+export function destinationEnabled(key:Destination,features:UIFeatures) {
+  if (key==='spaces') return features.library
+  if (key==='feed' || key==='ideas' || key==='search') return features[key]
+  return true
+}
+
 export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; navigate:(key:Destination)=>void; pendingCount?:number}) {
+  const features = useFeatures()
   const selection = useSelectionMark()
   const [dismissedTip, setDismissedTip] = useState<Destination>()
   function item(key:Destination) {
+    if (!destinationEnabled(key,features)) return null
     const count = key==='goals' ? pendingCount : 0
     return <button key={key} className={'nav-'+key} aria-label={routes[key]}
       data-tip={dismissedTip===key ? undefined : routes[key]}
@@ -34,7 +43,7 @@ export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; n
   }
   return <nav className="rail" aria-label="Main navigation">
     {item('chat')}{item('search')}{item('feed')}{item('ideas')}{item('goals')}
-    <hr/>{item('spaces')}{item('settings')}
+    {features.library && <hr/>}{item('spaces')}{item('settings')}
     <AppearanceSwitch/>
   </nav>
 }
@@ -50,7 +59,9 @@ type ThreadsProps = {
 
 export function ThreadList({current,main,threads, visit, search, createRoom}:ThreadsProps) {
   const {chat,run} = useSession()
+  const features = useFeatures()
   const team = !!current.room
+  const canCreate = team ? features.rooms : features.sideChats
   const mode = team?'team':'personal'
   const [collapsed,setCollapsed] = useState({team:false,personal:false})
   const createLabel = team?'New room':'New side chat'
@@ -92,19 +103,19 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
   return <aside className="thread-list" aria-label="Chat list">
     <div className="thread-head">
       <h2>{modeNames[mode]}</h2>
-      <button className="round" aria-label="Chat options" title="Chat options and archive" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>
+      {(canCreate || archive.length>0) && <button className="round" aria-label="Chat options" title="Chat options and archive" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>}
     </div>
-    <button className="thread-search" onClick={search}><Icon name="search" size={18}/>Search<Lens/></button>
+    {features.search && <button className="thread-search" onClick={search}><Icon name="search" size={18}/>Search<Lens/></button>}
     {!team && row(main)}
-    <div className="thread-heading">
+    {canCreate && <div className="thread-heading">
       <button aria-expanded={!collapsed[mode]} onClick={()=>setCollapsed({...collapsed,[mode]:!collapsed[mode]})}>
         {team?'Rooms':'Side chats'}<Icon name="chevronDown" size={14}/>
       </button>
       <button className="round" title={createLabel} aria-label={createLabel} onClick={create}>
         <Icon name="plus" size={16}/>
       </button>
-    </div>
-    {!collapsed[mode] && <div className={team?'thread-items room-items':'thread-items'}>
+    </div>}
+    {canCreate && !collapsed[mode] && <div className={team?'thread-items room-items':'thread-items'}>
       {active.map(row)}
     </div>}
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)}>
@@ -112,7 +123,7 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
         <button onClick={()=>{edit(chosen);setMenu(undefined)}}><Icon name="edit" size={17}/>Rename</button>
         <button onClick={()=>setArchive(chosen,true)}><Icon name="archive" size={17}/>Archive chat</button>
       </> : <>
-        <button onClick={()=>{setMenu(undefined);create()}}><Icon name="plus" size={17}/>{createLabel}</button>
+        {canCreate && <button onClick={()=>{setMenu(undefined);create()}}><Icon name="plus" size={17}/>{createLabel}</button>}
         <button onClick={()=>{setMenu(undefined);showArchived(true)}}><Icon name="archive" size={17}/>Archived</button>
       </>}
     </Popover>}

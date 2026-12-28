@@ -5,6 +5,7 @@ import { Icon } from '../ui'
 import type { ChatFile } from '../files/model'
 import { Lens } from '../glass/lens'
 import { useMentions, type ComposerRoom } from '../rooms/mentions'
+import { useFeatures } from '../features'
 
 type Props = {
   threadId: string
@@ -37,12 +38,14 @@ export async function readFiles(files: File[]) {
 }
 
 export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast,room,paused,placeholder}:Props) {
+  const {voiceInput,messageQuote} = useFeatures()
   const draft = useSyncExternalStore(drafts.subscribe,()=>drafts.read(threadId))
   const change = (patch:Partial<Draft>)=>drafts.change(threadId,patch)
   const picker = useRef<HTMLInputElement>(null)
-  const [recording,setRecording] = useState(false)
+  const [voiceActive,setRecording] = useState(false)
+  const recording = voiceInput && voiceActive
   const ready = !!draft.text.trim() || draft.files.length>0
-  const expanded = draft.files.length>0 || !!draft.quote
+  const expanded = draft.files.length>0 || (messageQuote && !!draft.quote)
   const mentions = useMentions(room,input,draft.text,change)
   useLayoutEffect(()=>{
     const el = input.current
@@ -80,7 +83,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
     <div className="composer" data-expanded={expanded}>
       <Lens/>
       {room && <div className="room-target" title={room.title}>To · {room.title}</div>}
-      <div className="quote-slot" inert={!draft.quote}>
+      {messageQuote && <div className="quote-slot" inert={!draft.quote}>
         <div>
           <div className="draft-quote">
             <div>Replying to {draft.quote?.author}<span>{draft.quote?.excerpt}</span></div>
@@ -89,7 +92,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
             </button>
           </div>
         </div>
-      </div>
+      </div>}
       {!!draft.files.length && <div className="draft-files">{draft.files.map((file,i)=>
         <div className="draft-attachment" key={i}>
           <Icon name="file"/><span>{file.name}</span>
@@ -123,7 +126,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
             }}
             onKeyDown={e=>{
               if (mentions.keyDown(e)) return
-              if (e.key==='Escape' && draft.quote) {
+              if (e.key==='Escape' && messageQuote && draft.quote) {
                 e.stopPropagation()
                 change({quote:undefined})
               }
@@ -134,7 +137,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
             }}/>}
         {busy ? <button className="round primary" title="Stop generating" aria-label="Stop generating" onClick={stop}><Icon name="stop" size={18}/></button>
           : ready ? <button className="round primary" disabled={paused} title={paused?'Resolve the approval request above first':'Send'} aria-label="Send" onClick={submit}><Icon key="send" name="send" size={20}/></button>
-          : <button className="round" title={recording?'Stop simulated voice input':'Voice input'} aria-label={recording?'Stop simulated voice input':'Voice input'} onClick={()=>{
+          : voiceInput && <button className="round" title={recording?'Stop simulated voice input':'Voice input'} aria-label={recording?'Stop simulated voice input':'Voice input'} onClick={()=>{
             setRecording(!recording)
             if (recording) change({text:'Summarize today\'s meeting notes.'})
             else toast('Voice input demo. Microphone is off.')

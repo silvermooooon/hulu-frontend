@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import { Markdown } from '../files/markdown'
-import type { StartDiscussion } from '../chat/model'
+import type { StartDiscussion, Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import type { Activity, Step, ScheduledTask } from './model'
 import './activity.css'
 
 export type ActivityLinks = {
+  threads?: Thread[]
   onLocate: (threadId:string, messageId:string)=>void
   onPermissions: ()=>void
   onDraft: StartDiscussion
 }
 
-export function ActivityDetail({entry,close,onLocate}:{
-  entry: Activity; close:()=>void; onLocate:ActivityLinks['onLocate']
+export function ActivityDetail({entry,close,onLocate,threads}:Pick<ActivityLinks,'onLocate'|'threads'> & {
+  entry: Activity; close:()=>void
 }) {
   const [selected, select] = useState<Step>()
   const start:Step = ['Started',entry.detail]
@@ -38,7 +40,8 @@ export function ActivityDetail({entry,close,onLocate}:{
       <article key={selected?.[0]} aria-live="polite">
         <h3>{!selected || selected[0]===end[0]?'Summary':selected[0]}</h3>
         <Markdown text={selected?.[1] || entry.summary}/>
-        {origin && <button className="at-origin" onClick={()=>{close();onLocate(...origin)}}>
+        {origin && (!threads || threads.some(t=>t.id===origin[0] && !t.archived)) &&
+          <button className="at-origin" onClick={()=>{close();onLocate(...origin)}}>
           <Icon name="chat" size={16}/>View original message<Icon name="chevronRight" size={14}/>
         </button>}
       </article>
@@ -47,6 +50,7 @@ export function ActivityDetail({entry,close,onLocate}:{
 }
 
 export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissions'|'onDraft'>) {
+  const {simulatedPermissions,sideChats} = useFeatures()
   const {agent,run} = useSession()
   const {schedules} = useSnapshot(agent)
   const [all,setAll] = useState(false)
@@ -86,17 +90,17 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
           <span>Run on schedule{current.simulated && <small>Demo only. This task will not run.</small>}</span>
           <i/>
         </button>
-        <button onClick={()=>{select(undefined);onPermissions()}}>Permissions<Icon name="chevronRight" size={15}/></button>
+        {simulatedPermissions && <button onClick={()=>{select(undefined);onPermissions()}}>Permissions<Icon name="chevronRight" size={15}/></button>}
       </div>
       <details className="sc-history" open>
         <summary>Run history<Icon name="chevronDown" size={14}/></summary>
         {current.runs.length ? current.runs.map((run,i)=><p key={i}>{run}</p>) : <p>Not run yet</p>}
       </details>
-      <button className="sc-edit" onClick={()=>{
+      {sideChats && <button className="sc-edit" onClick={()=>{
         select(undefined)
         setAll(false)
         onDraft(current.title,'Please change the scheduled task "'+current.title+'". It currently checks '+current.interval+'. I would like to change it to')
-      }}>Edit in chat</button>
+      }}>Edit in chat</button>}
       <button className="sc-delete" onClick={()=>confirmDelete(true)}>Delete</button>
     </Dialog>}
     {deleting && current && <Dialog title="Delete scheduled task?" className="sc-confirm" close={()=>confirmDelete(false)}>

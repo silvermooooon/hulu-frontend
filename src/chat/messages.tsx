@@ -1,6 +1,7 @@
 import { memo, useState, type ReactNode, type RefObject } from 'react'
 import { messageTitle, type Message, type Quote } from './model'
 import { useReactionExit } from './motion'
+import { useFeatures } from '../features'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
 import { BrowserCard } from '../browser/card'
@@ -35,9 +36,12 @@ type MessageProps = {
 const itemLabels = {task:'My work',approval:'Approvals',decision:'Decisions'}
 
 export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
+  const features = useFeatures()
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
   const mine = message.role === 'user'
+  const canReact = !mine && features.messageReaction
+  const reactionLabel = mine?'Agent reaction':'Your reaction'
   const {id,file,reaction,quote} = message
   const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
@@ -77,35 +81,35 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           <Icon name={item.result?.kind==='deny'?'close':item.result?'check':item.kind==='task'?'goals':'clock'} size={14}/>
           <span>{resultLabel(item) || itemLabels[item.kind]}</span><Icon name="chevronRight" size={12}/>
         </button>}
-        {reaction && (mine
-          ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="Agent reaction" aria-label={'Agent reaction '+reaction}>{reaction}</span>
-          : <button key={reaction} ref={badgeRef} className="reaction-badge" title="Remove reaction" aria-label={'Remove '+reaction+' reaction'} onClick={()=>react(id)}>{reaction}</button>)}
+        {reaction && (canReact
+          ? <button key={reaction} ref={badgeRef} className="reaction-badge" title="Remove reaction" aria-label={'Remove '+reaction+' reaction'} onClick={()=>react(id)}>{reaction}</button>
+          : <span key={reaction} ref={badgeRef} className="reaction-badge" title={reactionLabel} aria-label={reactionLabel+' '+reaction}>{reaction}</span>)}
         {!reaction && last && <span className="reaction-badge" ref={exit} aria-hidden="true" inert>{last}</span>}
         <div className="message-tools">
           <div className="message-actions">
-            {!mine && <button className="round" title="Add a reaction" aria-label="Add a reaction"
+            {canReact && <button className="round" title="Add a reaction" aria-label="Add a reaction"
               onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
-            <button className="round" title="Reply" aria-label="Reply" onClick={respond}><Icon name="reply" size={17}/></button>
+            {features.messageQuote && <button className="round" title="Reply" aria-label="Reply" onClick={respond}><Icon name="reply" size={17}/></button>}
             <button className="round" title="More options" aria-label="More options"
               onClick={e=>toggle('more',e.currentTarget)}><Icon name="more" size={17}/></button>
           </div>
         </div>
       </div>
     </div>
-    {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
+    {menu && (menu.kind==='more' || canReact) && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       <div className="message-menu">
         {menu.kind==='more' && <div className="menu-stamp">{message.day ?? 'Today'} {message.time}</div>}
-        {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
+        {canReact && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
-          <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>
-          <button onClick={onWork}><Icon name="goals" size={17}/>{item?'View item':'Add to My work'}</button>
+          {features.messageQuote && <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>}
+          {(item || features.messageAddToWork) && <button onClick={onWork}><Icon name="goals" size={17}/>{item?'View item':'Add to My work'}</button>}
           <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>Copy</button>
-          {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>Delete</button>
-            : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>Share content</button>}
+          {mine && features.messageDelete && <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>Delete</button>}
+          {!mine && features.messageShare && <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>Share content</button>}
         </div>}
       </div>
     </Popover>}
-    {share && <Dialog title="Share content" close={()=>setShare(false)} className="share-dialog">
+    {share && features.messageShare && <Dialog title="Share content" close={()=>setShare(false)} className="share-dialog">
       <p className="share-note">Local preview. Only visible on this page.</p>
       <Markdown text={file?.text??excerpt}/>
       <footer><button className="primary" onClick={()=>{copyText(file?.text??excerpt,toast);setShare(false)}}>Copy content</button></footer>

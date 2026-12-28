@@ -3,6 +3,7 @@ import { Avatar } from '../agent/avatar'
 import { statusLabels, type Agent } from '../agent/model'
 import type { Thread } from '../chat/model'
 import { useSession } from '../data/session'
+import { useFeatures } from '../features'
 import { Lens } from '../glass/lens'
 import { RoomStack } from '../rooms/identity'
 import { counts, hasAgent } from '../rooms/model'
@@ -26,6 +27,7 @@ type HeaderProps = {
 
 export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,showThreads,mode,unread,select,resume}:HeaderProps) {
   const {directory} = useSession()
+  const {rooms} = useFeatures()
   const room = thread?.room
   const joined = room && hasAgent(room.members,directory.selfId)
   const status = room ? (joined?'In room':'Not in room') : statusLabels[agent.status]
@@ -36,7 +38,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(()=>{
-    if (!menu) return
+    if (!rooms || !menu) return
     const timer = menu==='hover' ? window.setTimeout(()=>setMenu('mouse'),90) : undefined
     function outside(e:Event) {
       // Chromium can retarget a click to the root while the snapshot still shows the menu.
@@ -63,7 +65,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       document.removeEventListener('focusin',outside)
       document.removeEventListener('keydown',escape,true)
     }
-  },[menu])
+  },[menu,rooms])
 
   function keyboard(e:ReactKeyEvent) {
     if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)) return
@@ -92,14 +94,14 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
     {thread && <button className="list-trigger" aria-label="Chat list" aria-expanded={drawer} onClick={showThreads}>
       <Icon name="list" size={19}/><span>Chats</span>
     </button>}
-    <div className="agent-anchor" ref={anchor} onKeyDown={keyboard}
-      onPointerEnter={e=>{if (e.pointerType==='mouse' && !e.buttons && !menu) setMenu('hover')}}
+    <div className="agent-anchor" ref={anchor} onKeyDown={rooms?keyboard:undefined}
+      onPointerEnter={e=>{if (rooms && e.pointerType==='mouse' && !e.buttons && !menu) setMenu('hover')}}
       onPointerLeave={e=>{
         if (e.pointerType==='mouse' && !e.currentTarget.querySelector('.work-mode:focus-within')) setMenu(undefined)
       }}>
       <button className="agent-trigger" ref={trigger} aria-expanded={panel==='agent'} data-transition-trigger=""
-        aria-label={'Open '+agent.name+' Agent panel'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"
-        aria-description={(approval?'Approval needed':status)+'. Use the arrow keys to choose a workspace mode.'}
+        aria-label={'Open '+agent.name+' Agent panel'} aria-keyshortcuts={rooms?'ArrowLeft ArrowRight ArrowDown ArrowUp':undefined}
+        aria-description={(approval?'Approval needed':status)+(rooms?'. Use the arrow keys to choose a workspace mode.':'')}
         onPointerDown={()=>setMenu(undefined)}
         onClick={()=>{setMenu(undefined);togglePanel('agent')}}>
         <Avatar status={agent.status} size={54}/>
@@ -107,14 +109,14 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
           {approval && <small className="approval-label">Approval needed</small>}
         </span>
       </button>
-      <button className="mode-disclosure" aria-label="Choose workspace mode" aria-expanded={open}
-        onClick={()=>setMenu(open?undefined:'open')}><Icon name="chevronDown" size={16}/></button>
-      <div className="mode-path" data-active={!!menu}
+      {rooms && <button className="mode-disclosure" aria-label="Choose workspace mode" aria-expanded={open}
+        onClick={()=>setMenu(open?undefined:'open')}><Icon name="chevronDown" size={16}/></button>}
+      {rooms && <div className="mode-path" data-active={!!menu}
         onPointerEnter={()=>{if (menu==='hover') setMenu('mouse')}}>
         <div className="mode-bridge" inert={!open}>
           <WorkModeSwitch mode={mode} unread={unread} select={choose}/>
         </div>
-      </div>
+      </div>}
     </div>
     {thread && room && <button className="room-trigger" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
       aria-label={(panel==='room'?'Close details · ':'')+thread.title+' · '+counts(room.members)+' · Room details'}

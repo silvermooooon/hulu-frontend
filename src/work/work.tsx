@@ -14,17 +14,18 @@ const groups = [
 ] as const
 
 export function WorkPage({work, goals}:{work:Work; goals:ReactNode}) {
-  const [tab, select] = useState('Pending')
+  const [selectionName, select] = useState('Pending')
+  const tab = !goals && selectionName==='Goals' ? 'Pending' : selectionName
   const selection = useSelectionMark()
   const done = tab==='Completed'
   return <section className="workspace-page work-page" aria-label="My work">
     <div className="wp-content">
       <h1>My work</h1>
       <div className="work-tabs" role="group" aria-label="Work categories">
-        {['Pending','Completed','Goals'].map(name=>
+        {(goals ? ['Pending','Completed','Goals'] : ['Pending','Completed']).map(name=>
           <button key={name} aria-pressed={name===tab} onClick={()=>select(name)}>{name===tab && selection}{name}</button>)}
       </div>
-      <div hidden={tab!=='Goals'}>{goals}</div>
+      {!!goals && <div hidden={tab!=='Goals'}>{goals}</div>}
       {tab!=='Goals' && groups.map(group=>{
         const rows = work.items.filter(item=>item.kind===group.kind && !!item.result===done)
         if (done && !rows.length) return null
@@ -103,7 +104,7 @@ function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {i
       {thread && !thread.archived && message ?
         <button onClick={()=>{close(); visit(thread.id,message.id)}} title="Go to original message">
           <Icon name={thread.room?'room':'chat'} size={16}/><span>{source}</span><Icon name="chevronRight" size={14}/>
-        </button> : <span>{source}{threadId && (thread?.archived?' · Archived':' · Source deleted')}</span>}
+        </button> : <span>{source}{threadId && (thread?.archived?' · Archived':' · Source unavailable')}</span>}
       {item.due && <span>Due {item.due}</span>}
     </div>
     {approval?.simulated && approval.details.some(field=>field.preview)

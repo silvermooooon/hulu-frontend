@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { StartDiscussion } from '../chat/model'
 import { useSession, useSnapshot } from '../data/session'
+import { useFeatures } from '../features'
 import type { Category, Goal } from './model'
 import { Dialog, Icon, Popover } from '../ui'
 import './goals.css'
@@ -28,6 +29,7 @@ export function Goals({onDiscuss,view,setView}:{
   setView:(next:GoalView)=>void
 }) {
   const {goals:service,run} = useSession()
+  const {sideChats} = useFeatures()
   const goals = useSnapshot(service)
   const [category,setCategory] = useState<Category>('Goal')
   const [title,setTitle] = useState('')
@@ -97,7 +99,7 @@ export function Goals({onDiscuss,view,setView}:{
       <h2>{current.title}</h2>
       {current.note && <p>{current.note}</p>}
       <div className="goal-actions">
-        <button onClick={()=>discuss(current)}><Icon name="chat" size={16}/>Discuss</button>
+        {sideChats && <button onClick={()=>discuss(current)}><Icon name="chat" size={16}/>Discuss</button>}
         <button onClick={()=>run(service.update(current.id,{done:!current.done}))}>
           <Icon name={current.done?'back':'check'} size={16}/>{current.done?'Mark as active':'Mark complete'}
         </button>
@@ -141,7 +143,7 @@ export function Goals({onDiscuss,view,setView}:{
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)} className="goal-menu">
       <div onClick={()=>setMenu(undefined)}>
         {menu.kind==='goal' ? <>
-          <button onClick={()=>discuss(menu.goal)}><Icon name="chat" size={17}/>Discuss</button>
+          {sideChats && <button onClick={()=>discuss(menu.goal)}><Icon name="chat" size={17}/>Discuss</button>}
           <button onClick={()=>setEdit({action:'Rename',goal:menu.goal})}><Icon name="edit" size={17}/>Rename</button>
           {!menu.goal.parent && <button onClick={()=>setEdit({action:'Add subgoal',goal:menu.goal})}>
             <Icon name="plus" size={17}/>Add subgoal

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import type { Thread } from '../chat/model'
+import { useExtensions, type HuluExtensionProps } from '../extensions'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
 import { ApprovalActions, ApprovalDescription } from '../requests/approval'
@@ -67,14 +67,15 @@ function WorkRow({item, work}:{item:WorkItem; work:Work}) {
   </div>
 }
 
-type DetailProps = {work:Work; visit:(thread:string, message:string)=>void; threads:Thread[]; toast:(text:string)=>void}
+type DetailProps = Omit<HuluExtensionProps['workDetail'],'item'|'children'|'close'>
 
 export function WorkDialog(props:DetailProps) {
   const {active} = props.work
   return active && <WorkDetail key={active.key} {...props} item={active}/>
 }
 
-function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {item:WorkItem}) {
+function WorkDetail({work,visit,threads,toast,followUp,item:current}:DetailProps & {item:WorkItem}) {
+  const {workDetail:Detail} = useExtensions()
   const [note, setNote] = useState('')
   const [choice, setChoice] = useState('')
   // The list may publish the result before the browser captures the outgoing form.
@@ -98,7 +99,7 @@ function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {i
     }).catch(()=>setSubmitted(undefined))
   }
   const group = groups.find(g=>g.kind===kind)!
-  return <Dialog title={group.detail+' details'} className="work-detail" close={close} dismissRef={dismissRef}>
+  const content = <>
     <h3>{title}</h3>
     <div className="work-origin">
       {thread && !thread.archived && message ?
@@ -140,5 +141,8 @@ function WorkDetail({work, visit, threads, toast, item:current}:DetailProps & {i
           onClick={()=>submit({kind:'choice',choiceId:choice})}>Confirm decision</button>}
       </>}
     </footer>
+  </>
+  return <Dialog title={group.detail+' details'} className="work-detail" close={close} dismissRef={dismissRef}>
+    {Detail ? <Detail {...{item,work,threads,visit,toast,followUp,close}}>{content}</Detail> : content}
   </Dialog>
 }

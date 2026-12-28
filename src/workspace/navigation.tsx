@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Dialog, Icon, Popover } from '../ui'
 import { useSelectionMark } from '../motion/selection'
 import type { Thread } from '../chat/model'
@@ -55,9 +55,10 @@ type ThreadsProps = {
   visit: Visit
   search: ()=>void
   createRoom: ()=>void
+  children?: ReactNode
 }
 
-export function ThreadList({current,main,threads, visit, search, createRoom}:ThreadsProps) {
+export function ThreadList({current,main,threads, visit, search, createRoom,children}:ThreadsProps) {
   const {chat,run} = useSession()
   const features = useFeatures()
   const team = !!current.room
@@ -107,6 +108,7 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
     </div>
     {features.search && <button className="thread-search" onClick={search}><Icon name="search" size={18}/>Search<Lens/></button>}
     {!team && row(main)}
+    {children}
     {canCreate && <div className="thread-heading">
       <button aria-expanded={!collapsed[mode]} onClick={()=>setCollapsed({...collapsed,[mode]:!collapsed[mode]})}>
         {team?'Rooms':'Side chats'}<Icon name="chevronDown" size={14}/>

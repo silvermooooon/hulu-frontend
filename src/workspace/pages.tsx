@@ -3,11 +3,12 @@ import { Avatar } from '../agent/avatar'
 import type { StartDiscussion, Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
-import { Library } from '../library/library'
+import { Library as DefaultLibrary } from '../library/library'
 import { WorkPage } from '../work/work'
 import type { Work } from '../work/useWork'
 import { useSession, useSnapshot } from '../data/session'
 import { useFeatures } from '../features'
+import { useExtensions } from '../extensions'
 import { Goals, initialGoalView } from '../work/goals'
 import type { Page, Visit, Idea, Post } from './model'
 import './pages.css'
@@ -24,9 +25,16 @@ type WorkspaceProps = {
 
 export function WorkspacePage({page,work,threads,visit,openFile,onDraft,toast}:WorkspaceProps) {
   const {goals} = useFeatures()
+  const {libraryPage:Library=DefaultLibrary,workPage:CustomWorkPage} = useExtensions()
   const [view,setView] = useState(initialGoalView)
   if (page==='spaces') return <Library {...{threads,openFile,onDraft,toast}}/>
-  if (page==='goals') return <WorkPage work={work} goals={goals && <Goals onDiscuss={onDraft} view={view} setView={setView}/>}/>
+  if (page==='goals') {
+    const goalView = goals && <Goals onDiscuss={onDraft} view={view} setView={setView}/>
+    const content = <WorkPage work={work} goals={goalView}/>
+    return CustomWorkPage
+      ? <CustomWorkPage {...{work,threads,visit,toast}} goals={goalView}>{content}</CustomWorkPage>
+      : content
+  }
   return <section className="workspace-page" key={page} aria-label={page==='feed'?'Feed':'Ideas'}>
     <div className="wp-content">
       <h1>{page==='feed'?'Feed':'Ideas'}</h1>

@@ -17,7 +17,7 @@ type PanelProps = {
 export function BrowserPanel({session,agentName,control,close,toast}:PanelProps) {
   const {phase} = session
   const manual = phase==='manual'
-  const {page,title,label,render} = useBrowserSurface(session,agentName)
+  const {demo,page,title,label,render} = useBrowserSurface(session,agentName)
   const [pending,setPending] = useState<'opening'|BrowserAction|undefined>('opening')
   const loading = !!pending
   useEffect(()=>{
@@ -27,10 +27,10 @@ export function BrowserPanel({session,agentName,control,close,toast}:PanelProps)
       const request = pending==='opening' ? control.waitForPending(session.id) : control.send(session.id,pending)
       request.then(ready,ready)
     }
-    if (pending==='stop') return dispatch()
+    if (!demo || pending==='stop') return dispatch()
     const timer = window.setTimeout(dispatch,pending==='opening'?340:460)
     return ()=>clearTimeout(timer)
-  },[pending,session.id,control])
+  },[pending,session.id,control,demo])
 
   return <section className="web-panel" aria-label="Browser session viewer" data-phase={phase}>
     <header className="web-header">

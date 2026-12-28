@@ -4,6 +4,7 @@ import { App } from './app'
 import { BrowserSurfaces } from './browser/surface'
 import type { OpenSession } from './data/client'
 import { SessionProvider } from './data/provider'
+import { ExtensionContext, type HuluExtensions } from './extensions'
 import { FeatureProvider, type UIFeatures } from './features'
 import { Appearance } from './glass/appearance'
 import { RippleLayer } from './glass/ripple'
@@ -15,22 +16,27 @@ import './motion/index.css'
 import './glass/accessibility.css'
 
 export type { HuluClient, OpenSession } from './data/client'
-export type { UIFeatures } from './features'
+export { useSession, useSnapshot } from './data/session'
+export type { HuluExtensionProps, HuluExtensions } from './extensions'
+export { useFeatures, type UIFeatures } from './features'
 export type HuluRootProps = {
   open: OpenSession
   features?: Partial<UIFeatures>
+  extensions?: HuluExtensions
   Login?: ComponentType<{login:()=>void}>
   initiallyLoggedIn?: boolean
 }
 
-export function HuluRoot({open,features,Login=DefaultLogin,initiallyLoggedIn=true}:HuluRootProps) {
+export function HuluRoot({open,features,extensions={},Login=DefaultLogin,initiallyLoggedIn=true}:HuluRootProps) {
   const [loggedIn,login] = useState(initiallyLoggedIn)
   return <FeatureProvider features={features}>
     <RippleLayer>
       <Appearance>
         {loggedIn
           ? <SessionProvider open={open}>
-              <BrowserSurfaces><App logout={()=>login(false)}/></BrowserSurfaces>
+              <ExtensionContext.Provider value={extensions}>
+                <BrowserSurfaces><App logout={()=>login(false)}/></BrowserSurfaces>
+              </ExtensionContext.Provider>
             </SessionProvider>
           : <Login login={()=>login(true)}/>}
       </Appearance>

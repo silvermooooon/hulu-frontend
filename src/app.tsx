@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession, useSnapshot } from './data/session'
 import { useFeatures } from './features'
+import { useExtensions } from './extensions'
 import { threadEnabled, useConversations } from './chat/conversations'
 import { Chat } from './chat/chat'
 import { reveal } from './chat/messages'
@@ -8,16 +9,16 @@ import { destinationEnabled, Rail, ThreadList, type Destination } from './worksp
 import type { Page } from './workspace/model'
 import { Search } from './workspace/search'
 import type { Agent } from './agent/model'
-import { AgentPanel } from './agent/panel'
+import { AgentPanel as DefaultAgentPanel } from './agent/panel'
 import { hasAgent, personalAgentName, type Member } from './rooms/model'
 import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
 import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
 import { WorkHeader } from './workspace/workHeader'
 import { exitPane, SlidingPane } from './motion/pane'
-import { FileView } from './files/files'
+import { FileView as DefaultFileView } from './files/files'
 import type { ChatFile } from './files/model'
-import { BrowserPanel } from './browser/panel'
+import { BrowserPanel as DefaultBrowserPanel } from './browser/panel'
 import { useBrowserControl } from './browser/useBrowserControl'
 import { WorkspacePage } from './workspace/pages'
 import { useWork } from './work/useWork'
@@ -27,6 +28,8 @@ import { Dialog, Icon, SplitHandle } from './ui'
 
 export function App({logout}:{logout:()=>void}) {
   const features = useFeatures()
+  const {agentPanel:AgentPanel=DefaultAgentPanel, fileViewer:FileView=DefaultFileView,
+    browserPanel:BrowserPanel=DefaultBrowserPanel, recentWork:RecentWork} = useExtensions()
   const {chat:chats,agent:agentData,directory,settings,run} = useSession()
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
@@ -155,6 +158,14 @@ export function App({logout}:{logout:()=>void}) {
     })
   }
 
+  // A work item can share the main conversation without creating a separate thread.
+  function followUp(text:string) {
+    const draft = drafts.read(main.id)
+    drafts.change(main.id,{text:draft.text ? draft.text+'\n\n'+text : text})
+    visit(main.id)
+    requestAnimationFrame(()=>composer.current?.focus())
+  }
+
   function navigate(key:Destination) {
     setDrawer(false)
     if (key==='settings' || key==='search') return setModal(key)
@@ -199,7 +210,10 @@ export function App({logout}:{logout:()=>void}) {
       {paired && <button className="round pair-return" aria-label="Return to content" onClick={()=>setSideChat(false)}><Icon name="close" size={18}/></button>}
       {drawer && <button className="scrim" aria-label="Close chat list" onClick={()=>setDrawer(false)}/>}
       <ThreadList {...{current,main,threads}} createRoom={()=>setModal('room')}
-        visit={id=>visit(id,undefined,paired)} search={()=>setModal('search')}/>
+        visit={id=>visit(id,undefined,paired)} search={()=>setModal('search')}>
+        {!current.room && !features.sideChats && RecentWork &&
+          <RecentWork {...{work,main,visit,followUp}} close={()=>setDrawer(false)}/>}
+      </ThreadList>
       <SlidingPane className="chat-wrap" style={split?{width:chatSize}:undefined}
         layout={!chat || expanded ? undefined : split ? 'split' : panelVisible ? 'side' : 'full'}>
         {(chat || paired) && header}
@@ -246,7 +260,7 @@ export function App({logout}:{logout:()=>void}) {
         visit(id,undefined,paired)
         announceAgentJoin(room.members)
       })}/>}
-    <WorkDialog work={work} visit={visit} threads={threads} toast={text=>toast(text,'work')}/>
+    <WorkDialog {...{work,visit,followUp,threads}} toast={text=>toast(text,'work')}/>
     {features.search && modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}

@@ -106,7 +106,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
     run(library.remove(ids),()=>{
       setDeleting(undefined)
       select(undefined)
-      toast('Removed from this demo.')
+      toast('Removed from Library.')
     })
   }
   function createItem(name:string,body:string,category:string) {
@@ -192,7 +192,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
               {section==='Space' && ['All','Team','Project'].map(label=><button key={label} aria-pressed={group===label} onClick={()=>setGroup(label)}>{label}</button>)}
             </div>
           </>}
-          {selection && visible.some(item=>item.source) && <p className="lib-help">Chat attachments are view only and cannot be deleted.</p>}
+          {selection && visible.some(item=>item.source) && <p className="lib-help">Chat attachments cannot be deleted from Library.</p>}
           {active && <p className="lib-help">{active.group} · {visible.length} {visible.length===1?'document':'documents'}</p>}
           {sorted.length ? <div className="lib-list">{sorted.map(item=>row(item))}</div> :
             <div className="lib-empty"><Mark kind={kind}/><strong>{key?'No results found':'No '+sectionLabels[kind].toLowerCase()+' yet'}</strong>
@@ -213,7 +213,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
       </button>)}</div>
     </Popover>}
     {deleting && <Dialog title={'Delete '+deleting.length+' item'+(deleting.length===1?'?':'s?')} close={()=>setDeleting(undefined)}>
-      <p>This removes the selected content and its documents from this demo. Chat attachments and local files are not affected. Refresh to restore the original examples.</p>
+      <p>This removes the selected items from Library, including documents in any selected spaces. Chat attachments are excluded.</p>
       <footer><button onClick={()=>setDeleting(undefined)}>Cancel</button><button className="primary destructive" onClick={()=>remove(deleting)}>Delete</button></footer>
     </Dialog>}
     {create && <Create kind={create} close={()=>setCreate(undefined)} save={createItem}/>}

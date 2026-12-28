@@ -177,7 +177,7 @@ export function Goals({onDiscuss,view,setView}:{
         const name = String(new FormData(e.currentTarget).get('name') ?? '').trim()
         if (edit.action==='Delete' || name) save(edit,name)
       }}>
-        {edit.action!=='Rename' && <p>“{edit.goal.title}”{edit.action==='Delete' && ' will be removed from this demo.'}</p>}
+        {edit.action!=='Rename' && <p>“{edit.goal.title}”{edit.action==='Delete' && ' will be deleted.'}</p>}
         {edit.action==='Delete' ? goals.some(goal=>goal.parent===edit.goal.id) && <p>Its subgoals will be deleted too.</p>
           : <input className="field" name="name" aria-label="Goal name" placeholder="Enter a goal name"
               defaultValue={edit.action==='Rename'?edit.goal.title:''} required pattern=".*\S.*"/>}

@@ -38,7 +38,7 @@ const details = {
 type Detail = keyof typeof details
 
 export function Preferences({close,logout,initialSection,mode,color:modeColor}:PreferencesProps) {
-  const {agent,settings,run} = useSession()
+  const {agent,directory,settings,run} = useSession()
   const features = useFeatures()
   const {browser,connectors,simulatedPermissions} = features
   const available:Record<Section,boolean> = {
@@ -161,9 +161,9 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
       </>
       case 'data': return <>
         <Group title="Current session">
-          <Row label="Review current settings" note="Preview preferences saved on this page" onClick={()=>open('data')}/>
+          <Row label="Review current settings" note="View your workspace preferences" onClick={()=>open('data')}/>
         </Group>
-        <Example>Conversations and preferences stay on this page. Closing or refreshing the browser tab restores the initial demo.</Example>
+        <Example>To change a preference, open its category in Settings.</Example>
       </>
       case 'avatar': return <>
         <div className="pref-avatar"><Avatar status={prefs.status} size={120}/><strong>{statusLabels[prefs.status]}</strong></div>
@@ -181,8 +181,11 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
   function detailPage(page:Detail) {
     switch (page) {
       case 'account': return <>
-        <div className="pref-group"><Row label="Identity" value="Demo account"/><Row label="Workspace" value={modeNames[mode]}/></div>
-        <Example>This account is for local preview. Sign out to return to the welcome screen.</Example>
+        <div className="pref-group">
+          <Row label="Identity" value={directory.people.find(person=>person.id===directory.selfId)?.name ?? 'You'}/>
+          <Row label="Workspace" value={modeNames[mode]}/>
+        </div>
+        <Example>Sign out to end your current Hulu session.</Example>
       </>
       case 'connectors': return sectionPage('connectors')
       case 'browser': return <Group>
@@ -229,7 +232,7 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
           value={prefs.taskRules[task.id] ?? 'Use default'}
           choose={value=>change({taskRules:{...prefs.taskRules,[task.id]:value}})}/>
       </Group>
-      case 'data': return <Group title="Local demo">
+      case 'data': return <Group title="Current settings">
         <Row label="Accent color" value={modeColor}/>
         {available.browser && <>
           <Row label="Browser mode" value={prefs.browser}/>

@@ -17,11 +17,18 @@ export type Message = {
   card?: ChatRequest
   reaction?: string
   quote?: Quote
+  delivery?: 'sending' | 'saved' | 'queued' | 'processing' | 'completed' | 'stopped' | 'failed'
 }
 
 export type Quote = { id: string; author: string; excerpt: string }
 export type Draft = { text: string; files: ChatFile[]; quote?: Quote }
 export type StartDiscussion = (title:string, text:string, file?:ChatFile)=>void
+export type ChatControls = {
+  canSend?: boolean
+  canStop?: boolean
+  sending?: boolean
+  stopping?: boolean
+}
 export type Thread = {
   id: string
   title: string
@@ -29,6 +36,7 @@ export type Thread = {
   room?: Room
   archived?: boolean
   phase?: 'thinking' | 'working' | 'done'
+  controls?: ChatControls
 }
 
 export type ChatState = {threads:Thread[]; mainId:string; selected:string}

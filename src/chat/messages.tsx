@@ -34,6 +34,10 @@ type MessageProps = {
 }
 
 const itemLabels = {task:'My work',approval:'Approvals',decision:'Decisions'}
+const deliveryLabels = {
+  sending:'Sending…', saved:'Saved', queued:'Queued', processing:'Processing…',
+  completed:'Reply complete', stopped:'Stopped', failed:'Delivery failed',
+}
 
 export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
   const features = useFeatures()
@@ -42,7 +46,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
   const mine = message.role === 'user'
   const canReact = !mine && features.messageReaction
   const reactionLabel = mine?'Agent reaction':'Your reaction'
-  const {id,file,reaction,quote} = message
+  const {id,file,reaction,quote,delivery} = message
   const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
   const sender = message.senderId ? speaker(directory,message.senderId,agentName) : undefined
@@ -76,6 +80,8 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
         file ? <button className="file-bubble" data-transition-replay="revealed" aria-label={'Open '+file.name} onClick={()=>openDetail(id)}>
           <FileCard file={file} preview={!mine && !sender}/>
         </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
+        {delivery && delivery!=='saved' && delivery!=='completed' &&
+          <small className="message-delivery" data-status={delivery} role="status">{deliveryLabels[delivery]}</small>}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
           data-done={!!item.result} data-rejected={item.result?.kind==='deny'}>
           <Icon name={item.result?.kind==='deny'?'close':item.result?'check':item.kind==='task'?'goals':'clock'} size={14}/>
@@ -98,7 +104,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
     </div>
     {menu && (menu.kind==='more' || canReact) && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       <div className="message-menu">
-        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? 'Today'} {message.time}</div>}
+        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? 'Today'} {message.time}{delivery && ' · '+deliveryLabels[delivery]}</div>}
         {canReact && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
           {features.messageQuote && <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>}

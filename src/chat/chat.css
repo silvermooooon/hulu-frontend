@@ -86,6 +86,8 @@
 .bubble .markdown { font-size:15.85px; line-height:22px; text-spacing-trim:space-all; }
 .bubble .markdown p { white-space:pre-wrap; }
 .user .bubble { background:var(--sand); }
+.message-delivery { margin:4px 9px 0; font-size:12px; color:var(--muted); }
+.message-delivery[data-status=failed] { color:var(--danger,light-dark(#b52c25,#ff9b96)); }
 .agent[data-next=true] :is(.bubble,.file-bubble) { border-bottom-left-radius:6px; }
 .agent[data-joined=true] :is(.bubble,.file-bubble) { border-top-left-radius:6px; }
 .user[data-next=true] :is(.bubble,.file-bubble) { border-bottom-right-radius:6px; }
@@ -257,6 +259,8 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 }
 .input-line textarea::placeholder { color:#a1a4a8; opacity:1; }
 .input-line .primary { padding:0; }
+.input-line .stop-response { background:var(--soft-fill,var(--hover)); color:var(--ink); }
+.input-line button[aria-busy=true] { cursor:progress; }
 .voice-preview { flex:1; color:var(--muted); padding:6px 0; }
 .quote-slot { display:grid; grid-template-rows:1fr; }
 .quote-slot[inert] { grid-template-rows:0fr; visibility:hidden; }

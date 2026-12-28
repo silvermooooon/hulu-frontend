@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Agent } from '../agent/model'
 import { useSession } from '../data/session'
-import { useFeatures } from '../features'
+import { useChatControls } from './controls'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
@@ -33,10 +33,10 @@ type ChatProps = Pick<MessageActions,'toast'|'openDetail'|'remove'> & {
 
 export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,approval,toast,openDetail,remove,work}:ChatProps) {
   const {chat,directory,work:tasks,run} = useSession()
-  const {messageQuote} = useFeatures()
   const {id:threadId, messages, phase, room} = current
   const {open:openWork} = work
-  const busy = phase==='thinking' || phase==='working'
+  const controls = useChatControls(current,drafts,!!approval)
+  const busy = controls.processing
   const links = useMemo(()=>new Map(work.items
     .filter(item=>item.threadId===threadId && item.messageId)
     .map(item=>[item.messageId,item])),[work.items,threadId])
@@ -127,7 +127,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           const item = links.get(m.id)
           return <MessageRow key={m.id} message={m} badgeRef={badgeRef} dock={dock} item={item} actions={actions} directory={directory} agentName={agent.name}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
-              paused={busy || !!approval} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
+              paused={!controls.canSend || controls.sending} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             joinedTop={joinedAt(i)} joinedBottom={joinedAt(i+1)}/>
         })}
         {room?.pending.map(p=>{
@@ -137,8 +137,8 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           return <div className="room-pending" role="status" key={p.id}>
             <Face person={author} thinking/><span>{author.name}</span><span className="room-ai">AI</span>
             <div className="typing" aria-label="Generating response"><i/><i/><i/></div>
-            <button className="round" aria-label={'Stop '+author.name+'\'s response'} title={'Stop '+author.name+'\'s response'}
-              onClick={()=>run(chat.stop(threadId,p.id))}><Icon name="stop" size={15}/></button>
+            {controls.canStop && <button className="round" aria-label={'Stop '+author.name+'\'s response'} title={'Stop '+author.name+'\'s response'}
+              disabled={controls.stopping(p.id)} onClick={()=>controls.stop(p.id)}><Icon name="stop" size={15}/></button>}
             {question && <small title={question}>{question}</small>}
           </div>
         })}
@@ -153,9 +153,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
           card={approval} source={isMain?'Main chat':'Side chat “'+current.title+'”'}
           resolve={kind=>work.resolve(approval,{kind})}/>
       </>}
-      <Composer {...{threadId,drafts,busy,input,enterToSend,toast}}
-        send={draft=>run(chat.send(threadId,messageQuote || !draft.quote ? draft : {...draft,quote:undefined}),()=>drafts.sent(threadId,draft))}
-        stop={()=>run(chat.stop(threadId))}
+      <Composer {...{threadId,drafts,controls,input,enterToSend,toast}}
         paused={!!approval} placeholder={!isMain && hasRequests?'Message in “'+current.title+'”':undefined}
         room={room && {title:current.title,members:room.members,agentName:agent.name}}/>
     </div>

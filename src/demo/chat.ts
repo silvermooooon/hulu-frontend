@@ -8,14 +8,18 @@ import { initialRooms, roomReply } from './rooms'
 
 const clock = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'})
 const newSideChat = 'New side chat'
+type Turn = {requestId:string; draft:Draft} | {receipt:Message}
 
 export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>string):ChatService {
-  const state = createSource<ChatState>({threads:initialThreads.concat(initialRooms),mainId:'main',selected:'main'})
+  const threads = initialThreads.map(t=>({...t,controls:{canSend:true}}))
+  const state = createSource<ChatState>({threads:[...threads,...initialRooms],mainId:'main',selected:'main'})
   const read = state.getSnapshot
   const timers = new Map<string,number>()
+  const queues = new Map<string,Turn[]>()
   signal.addEventListener('abort',()=>{
     timers.forEach(timer=>clearTimeout(timer))
     timers.clear()
+    queues.clear()
   })
 
   function cancel(key:string) {
@@ -74,20 +78,46 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     }))
   }
 
-  function generate(id:string, last:Message, draft:Draft) {
+  function turnQueue(id:string) {
+    let queued = queues.get(id)
+    if (!queued) queues.set(id,queued=[])
+    return queued
+  }
+
+  function generate(id:string, turn:Turn) {
+    if ('receipt' in turn) return schedule(id,850,()=>finish(id,[turn.receipt]))
+    const {requestId,draft} = turn
     schedule(id,1300,()=>{
       update(id,t=>({...t,phase:'working'}))
       schedule(id,1700,()=>{
-        const result = response(draft,last.time)
+        const result = response(draft,clock.format())
         const task = result.find(m=>m.browser)
         if (task) schedule(task.id,15000,()=>{
           patch(id,task.id,m=>m.browser?.phase==='working'?{...m,browser:{...m.browser,phase:'done'}}:m)
         })
-        if (requestsLike.test(draft.text)) patch(id,last.id,m=>({...m,reaction:'👍'}))
-        update(id,t=>({...t,phase:'done',messages:t.messages.concat(result)}))
-        schedule(id,2300,()=>update(id,t=>({...t,phase:undefined})))
+        if (requestsLike.test(draft.text)) patch(id,requestId,m=>({...m,reaction:'👍'}))
+        finish(id,result)
       })
     })
+  }
+
+  function finish(id:string, replies?:Message[]) {
+    const queue = queues.get(id)!
+    const turn = queue.shift()!
+    if (!queue.length) queues.delete(id)
+    // Earlier submissions stay queued while approval is pending. Its receipt resumes the queue.
+    const next = replies?.some(m=>m.card?.kind==='approval') ? undefined : queue[0]
+    const done = replies && 'draft' in turn
+    update(id,t=>{
+      const messages = t.messages.map((m):Message=>{
+        if ('requestId' in turn && m.id===turn.requestId) return {...m,delivery:done?'completed':'stopped'}
+        if (next && 'requestId' in next && m.id===next.requestId) return {...m,delivery:'processing'}
+        return m
+      })
+      return {...t,messages:replies ? messages.concat(replies) : messages,phase:next?'thinking':done?'done':undefined}
+    })
+    if (next) generate(id,next)
+    else if (done) schedule(id,2300,()=>update(id,t=>({...t,phase:undefined})))
   }
 
   return {
@@ -104,7 +134,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       const next:Thread = {id,title:input?.title ?? newSideChat,messages:[]}
       if (input && 'members' in input) {
         next.room = {owner:directory.selfId,members:input.members,goal:input.goal,pending:[]}
-      }
+      } else next.controls = {canSend:true}
       state.set({...read(),threads:[next,...read().threads]})
       return id
     },
@@ -126,19 +156,28 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       const time = clock.format()
       const sent:Message[] = draft.files.map(file=>({id:crypto.randomUUID(),role:'user',time,file:{...file,createdAt:Date.now()}}))
       if (text) sent.push({id:crypto.randomUUID(),role:'user',time,text})
-      if (!sent.length || origin.phase==='thinking' || origin.phase==='working') return
+      if (!sent.length) return
+      if (origin.messages.some(m=>m.card?.kind==='approval' && !m.card.result)) throw new Error('Approval required')
       const last = sent[sent.length-1]
       last.quote = draft.quote
       if (origin.messages.at(-1)?.time!==time) sent[0].divider = time
-      if (origin.room) return postToRoom(origin,origin.room,draft,sent,last)
+      if (origin.room) {
+        last.delivery = 'saved'
+        return postToRoom(origin,origin.room,draft,sent,last)
+      }
       const title = origin.title===newSideChat && !origin.messages.length ? (text || sent[0].file!.name).slice(0,48) : origin.title
-      update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:'thinking'}))
-      generate(id,last,draft)
+      const turn = {requestId:last.id,draft}
+      const first = turnQueue(id).push(turn)===1
+      last.delivery = first ? 'processing' : 'queued'
+      update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:first?'thinking':t.phase}))
+      if (first) generate(id,turn)
     },
     async stop(id,replyId) {
       if (replyId) return stopReplies(id,p=>p.id===replyId)
+      const {phase} = thread(id)
+      if (phase!=='thinking' && phase!=='working') return
       cancel(id)
-      update(id,t=>({...t,phase:undefined}))
+      finish(id)
     },
     async answer(id,messageId,requestId,result,note) {
       const origin = thread(id)
@@ -155,9 +194,11 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
         if (generating) return {...t,messages:messages.concat(reply)}
         return {...t,messages,phase:'thinking'}
       })
-      if (!generating) schedule(id,850,()=>{
-        update(id,t=>({...t,phase:undefined,messages:t.messages.concat(reply)}))
-      })
+      if (!generating) {
+        const turn = {receipt:reply}
+        turnQueue(id).unshift(turn)
+        generate(id,turn)
+      }
     },
     async remove(id,messageId) {
       stopReplies(id,p=>p.requestId===messageId)

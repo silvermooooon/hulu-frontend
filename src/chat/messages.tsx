@@ -1,5 +1,6 @@
 import { memo, useState, type ReactNode, type RefObject } from 'react'
 import { messageFiles, messageStamp, messageTitle, type Message, type Quote } from './model'
+import type { ChatActions } from './controls'
 import { useReactionExit } from './motion'
 import { useFeatures } from '../features'
 import { copyText, Dialog, Icon, Popover } from '../ui'
@@ -26,6 +27,7 @@ type MessageProps = {
   badgeRef: (badge:HTMLElement|null)=>void
   dock: RefObject<HTMLElement|null>
   actions: MessageActions
+  commands?: ChatActions['commands']
   message: Message
   item?: WorkItem
   question?: ReactNode
@@ -38,10 +40,10 @@ type MessageProps = {
 const itemLabels = {task:'My work',approval:'Approvals',decision:'Decisions'}
 const deliveryLabels = {
   sending:'Sending…', saved:'Saved', queued:'Queued', processing:'Processing…',
-  completed:'Reply complete', stopped:'Stopped', failed:'Delivery failed',
+  completed:'Completed', stopped:'Stopped', failed:'Delivery failed',
 }
 
-export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
+export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, commands, item, question}:MessageProps) {
   const features = useFeatures()
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
   const [share,setShare] = useState(false)
@@ -49,6 +51,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
   const canReact = !mine && features.messageReaction
   const reactionLabel = mine?'Agent reaction':'Your reaction'
   const {id,reaction,quote,delivery} = message
+  const status = message.deliveryLabel ?? (delivery && deliveryLabels[delivery])
   const files = messageFiles(message)
   const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
@@ -86,8 +89,8 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           aria-label={'Open '+file.name} onClick={()=>openDetail(id,false,message.files ? file.id : undefined)}>
           <FileCard file={file} preview={!mine && !sender}/>
         </button>)}
-        {delivery && delivery!=='saved' && delivery!=='completed' &&
-          <small className="message-delivery" data-status={delivery} role="status">{deliveryLabels[delivery]}</small>}
+        {status && delivery!=='saved' && delivery!=='completed' &&
+          <small className="message-delivery" data-status={delivery} role="status">{status}</small>}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
           data-done={!!item.result} data-rejected={item.result?.kind==='deny'}>
           <Icon name={item.result?.kind==='deny'?'close':item.result?'check':item.kind==='task'?'goals':'clock'} size={14}/>
@@ -110,11 +113,15 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
     </div>
     {menu && (menu.kind==='more' || canReact) && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       <div className="message-menu">
-        {menu.kind==='more' && (message.day || message.time || delivery) && <div className="menu-stamp">
-          {[messageStamp(message),delivery && deliveryLabels[delivery]].filter(Boolean).join(' · ')}
+        {menu.kind==='more' && (message.day || message.time || status) && <div className="menu-stamp">
+          {[messageStamp(message),status].filter(Boolean).join(' · ')}
         </div>}
         {canReact && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
+          {commands && message.actions?.map(action=><button key={action.id}
+            disabled={action.disabled || commands.pending(id)} onClick={()=>commands.execute(id,action.id)}>
+            <Icon name="action" size={17}/>{action.label}
+          </button>)}
           {features.messageQuote && <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>}
           {(item || features.messageAddToWork) && <button onClick={onWork}><Icon name="goals" size={17}/>{item?'View item':'Add to My work'}</button>}
           <button onClick={()=>copyText(content,toast)}><Icon name="copy" size={17}/>Copy</button>

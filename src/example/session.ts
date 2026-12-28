@@ -5,7 +5,7 @@ import { exampleWork } from './work'
 import { exampleFiles } from './files'
 
 export async function openExample(signal:AbortSignal,retry=false):Promise<HuluClient> {
-  const client = await openDemo(signal,exampleThreads)
+  const client = await openDemo(signal,exampleThreads(retry))
   const {mainId} = client.chat.getSnapshot()
   return {
     ...client,chat:withHistory(client.chat,signal,retry),

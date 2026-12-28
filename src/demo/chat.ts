@@ -1,4 +1,4 @@
-import { messageFile, type AttachmentRef, type ChatService, type ChatState, type Draft, type Message, type Thread } from '../chat/model'
+import { messageFile, messageFiles, type AttachmentRef, type ChatService, type ChatState, type Draft, type Message, type Thread } from '../chat/model'
 import { createSource } from '../data/source'
 import { answerLabel } from '../requests/model'
 import { mentionedAgents, participants, type Directory, type Pending, type Room } from '../rooms/model'
@@ -84,6 +84,17 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     return queued
   }
 
+  function enqueue(origin:Thread, request:Message, draft:Draft) {
+    const {id} = origin
+    const title = origin.title===newSideChat && !origin.messages.length ? (request.text || draft.files[0].name).slice(0,48) : origin.title
+    const turn = {requestId:request.id,draft}
+    const first = turnQueue(id).push(turn)===1
+    const sent:Message = {...request,delivery:first?'processing':'queued',deliveryLabel:undefined}
+    const messages = request.delivery==='failed' ? origin.messages.map(m=>m.id===request.id ? sent : m) : origin.messages.concat(sent)
+    update(id,t=>({...t,title,messages,phase:first?'thinking':t.phase}))
+    if (first) generate(id,turn)
+  }
+
   function generate(id:string, turn:Turn) {
     if ('receipt' in turn) return schedule(id,850,()=>finish(id,[turn.receipt]))
     const {requestId,draft} = turn
@@ -110,7 +121,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     const done = replies && 'draft' in turn
     update(id,t=>{
       const messages = t.messages.map((m):Message=>{
-        if ('requestId' in turn && m.id===turn.requestId) return {...m,delivery:done?'completed':'stopped'}
+        if ('requestId' in turn && m.id===turn.requestId) return {...m,delivery:done?'completed':'stopped',deliveryLabel:done?'Reply complete':undefined}
         if (next && 'requestId' in next && m.id===next.requestId) return {...m,delivery:'processing'}
         return m
       })
@@ -168,7 +179,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       const text = draft.text.trim()
       const time = clock.format()
       if (!text && !draft.files.length) return
-      if (origin.messages.some(m=>m.card?.kind==='approval' && !m.card.result)) throw new Error('Approval required')
+      if (awaitingApproval(origin.messages)) throw new Error('Approval required')
       const sent:Message = {id:crypto.randomUUID(),role:'user',time,text:text || undefined,quote:draft.quote}
       if (draft.files.length) sent.files = draft.files.map(file=>({...file,id:file.id ?? crypto.randomUUID(),createdAt:Date.now()}))
       if (origin.messages.at(-1)?.time!==time) sent.divider = time
@@ -176,12 +187,23 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
         sent.delivery = 'saved'
         return postToRoom(origin,origin.room,draft,sent)
       }
-      const title = origin.title===newSideChat && !origin.messages.length ? (text || draft.files[0].name).slice(0,48) : origin.title
-      const turn = {requestId:sent.id,draft}
-      const first = turnQueue(id).push(turn)===1
-      sent.delivery = first ? 'processing' : 'queued'
-      update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:first?'thinking':t.phase}))
-      if (first) generate(id,turn)
+      enqueue(origin,sent,draft)
+    },
+    async performMessageAction(id,messageId,actionId) {
+      const origin = thread(id)
+      const message = origin.messages.find(m=>m.id===messageId)
+      if (actionId==='withdraw' && message?.delivery==='queued') {
+        const keep = queues.get(id)!.filter(turn=>!('requestId' in turn) || turn.requestId!==messageId)
+        if (keep.length) queues.set(id,keep)
+        else queues.delete(id)
+        patch(id,messageId,m=>({...m,delivery:undefined,deliveryLabel:'Withdrawn'}))
+        return
+      }
+      if (actionId==='retry' && message?.delivery==='failed' && !awaitingApproval(origin.messages)) {
+        enqueue(origin,message,{text:message.text ?? '',files:messageFiles(message),quote:message.quote})
+        return
+      }
+      throw new Error('This message action is no longer available.')
     },
     async stop(id,replyId) {
       if (replyId) return stopReplies(id,p=>p.id===replyId)
@@ -230,4 +252,8 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
         ? {...m,browser:{...m.browser,phase,returned:action==='release'}} : m)}))
     },
   }
+}
+
+export function awaitingApproval(messages:Message[]) {
+  return messages.some(m=>m.card?.kind==='approval' && !m.card.result)
 }

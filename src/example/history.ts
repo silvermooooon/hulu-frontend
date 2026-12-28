@@ -1,6 +1,7 @@
 import type { ChatService, ChatState, HistoryEntry, Message } from '../chat/model'
 import { createSource } from '../data/source'
 import { initialThreads } from '../demo/messages'
+import { awaitingApproval } from '../demo/chat'
 import type { Attachment } from '../files/model'
 import { observationNotes, reviewPlan } from './files'
 
@@ -26,8 +27,15 @@ const later:Message[] = [
   {id:'pause',role:'agent',time:'9:50 AM',text:'Record the pause and what happened next. Count a failure only if someone cannot create the task without help.'},
 ]
 
-export const exampleThreads = initialThreads.map(thread=>thread.id==='main'
-  ? {...thread,messages:[...earlier,...thread.messages,...later]} : thread)
+const failed:Message = {
+  id:'review-sheet',role:'user',time:'9:51 AM',text:'Create a document for Friday’s onboarding review.',
+  delivery:'failed',deliveryLabel:'Document request failed',
+}
+
+export function exampleThreads(retry:boolean) {
+  return initialThreads.map(thread=>thread.id==='main'
+    ? {...thread,messages:[...earlier,...thread.messages,...later,...(retry?[failed]:[])]} : thread)
+}
 
 const pageSize = 10
 
@@ -88,8 +96,13 @@ export function withHistory(base:ChatService,signal:AbortSignal,retry:boolean):C
       file:file && metadata({...file,id:file.id ?? id}),
       files:files?.map(metadata),
     }))
+    const page = rows.slice(start,end).map(message=>{
+      if (message.delivery==='queued') return {...message,actions:[{id:'withdraw',label:'Withdraw'}]}
+      if (message.delivery==='failed') return {...message,actions:[{id:'retry',label:'Retry',disabled:awaitingApproval(rows)}]}
+      return message
+    })
     return {...data,threads:data.threads.map(t=>t.id!==mainId ? t : {
-      ...t,messages:rows.slice(start,end),history:{index,hasEarlier:start>0,hasLater:end!==undefined},
+      ...t,messages:page,history:{index,hasEarlier:start>0,hasLater:end!==undefined},
     })}
   }
 }

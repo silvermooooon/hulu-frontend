@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { exitSurface } from './motion/exit'
 
 const icons = {
+  action: <path d="M14 2 4.5 13H11l-1 9 9.5-11H13Z"/>,
   person: <><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></>,
   room: <><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20v-1.3a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20m-.4-15.3a3.4 3.4 0 0 1 0 6.6m2.5 2.6a5 5 0 0 1 3.9 4.8V20"/></>,
   locate: <><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></>,

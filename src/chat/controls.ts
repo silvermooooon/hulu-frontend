@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react'
 import { useSession, useSnapshot } from '../data/session'
 import { createSource } from '../data/source'
 import { useFeatures } from '../features'
@@ -22,7 +23,7 @@ export function useChatControls(thread:Thread, drafts:Drafts, paused:boolean) {
   const stopKey = (replyId?:string)=>JSON.stringify([id,'stop',replyId])
   const stopping = (replyId?:string)=>!!controls?.stopping || active.has(stopKey(replyId))
 
-  function submit(key:string, request:()=>Promise<void>, accepted?:()=>void) {
+  const submit = useCallback((key:string, request:()=>Promise<void>, accepted?:()=>void)=>{
     if (pending.getSnapshot().has(key)) return
     pending.set(new Set(pending.getSnapshot()).add(key))
     run(request().finally(()=>{
@@ -30,7 +31,16 @@ export function useChatControls(thread:Thread, drafts:Drafts, paused:boolean) {
       next.delete(key)
       pending.set(next)
     }),accepted)
-  }
+  },[pending,run])
+
+  const commands = useMemo(()=>{
+    if (!chat.performMessageAction) return
+    const key = (messageId:string)=>JSON.stringify([id,'message',messageId])
+    return {
+      pending:(messageId:string)=>active.has(key(messageId)),
+      execute:(messageId:string,actionId:string)=>submit(key(messageId),async()=>chat.performMessageAction!(id,messageId,actionId)),
+    }
+  },[chat,id,active,submit])
 
   function send(draft:Draft) {
     if (!canSend || sending) return
@@ -43,7 +53,7 @@ export function useChatControls(thread:Thread, drafts:Drafts, paused:boolean) {
     submit(stopKey(replyId),()=>chat.stop(id,replyId))
   }
 
-  return {processing,canSend,canStop,sending,stopping,send,stop}
+  return {processing,canSend,canStop,sending,stopping,send,stop,commands}
 }
 
 export type ChatActions = ReturnType<typeof useChatControls>

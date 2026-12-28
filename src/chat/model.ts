@@ -4,6 +4,8 @@ import type { BrowserAction, BrowserSession } from '../browser/session'
 import type { Answer, ChatRequest } from '../requests/model'
 import type { Member, Room, RoomInput } from '../rooms/model'
 
+export type MessageAction = {id:string; label:string; disabled?:boolean}
+
 export type Message = {
   id: string
   role: 'user' | 'member' | 'agent'
@@ -19,6 +21,8 @@ export type Message = {
   reaction?: string
   quote?: Quote
   delivery?: 'sending' | 'saved' | 'queued' | 'processing' | 'completed' | 'stopped' | 'failed'
+  deliveryLabel?: string
+  actions?: MessageAction[]
 }
 
 export type Quote = { id: string; author: string; excerpt: string }
@@ -35,7 +39,7 @@ export type ChatControls = {
 }
 export type HistoryRequest = 'earlier' | 'later' | 'latest' | {messageId:string}
 export type HistoryResult = 'loaded' | 'deleted' | 'unavailable'
-export type HistoryEntry = Omit<Message,'text'|'quote'|'reaction'|'browser'|'divider'|'delivery'> & {excerpt?:string}
+export type HistoryEntry = Omit<Message,'text'|'quote'|'reaction'|'browser'|'divider'|'delivery'|'deliveryLabel'|'actions'> & {excerpt?:string}
 export type ThreadHistory = {
   hasEarlier?: boolean
   hasLater?: boolean
@@ -63,6 +67,7 @@ export type ChatService = Source<ChatState> & {
   members: (threadId:string, members:Member[])=>Promise<void>
   archive: (threadId:string, archived:boolean)=>Promise<void>
   send: (threadId:string, draft:Draft)=>Promise<void>
+  performMessageAction?: (threadId:string, messageId:string, actionId:string)=>Promise<void>
   stop: (threadId:string, replyId?:string)=>Promise<void>
   answer: (threadId:string, messageId:string, requestId:string, result:Answer, note?:string)=>Promise<void>
   remove: (threadId:string, messageId:string)=>Promise<void>

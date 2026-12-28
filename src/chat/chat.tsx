@@ -83,6 +83,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
         {messages.map((m,i)=>{
           const item = links.get(m.id)
           return <MessageRow key={m.id} message={m} badgeRef={badgeRef} dock={dock} item={item} actions={actions} directory={directory} agentName={agent.name}
+            commands={m.actions && controls.commands}
             question={m.card?.kind==='decision' && item && <QuestionCard card={m.card}
               paused={!controls.canSend || controls.sending} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             joinedTop={joinedAt(i)} joinedBottom={joinedAt(i+1)}/>

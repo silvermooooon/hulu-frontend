@@ -25,20 +25,29 @@ export type HuluRootProps = {
   extensions?: HuluExtensions
   Login?: ComponentType<{login:()=>void}>
   initiallyLoggedIn?: boolean
+  loggedIn?: boolean
+  onLoggedInChange?: (loggedIn:boolean)=>void
+  onLogout?: ()=>Promise<void>|void
 }
 
-export function HuluRoot({open,features,extensions={},Login=DefaultLogin,initiallyLoggedIn=true}:HuluRootProps) {
-  const [loggedIn,login] = useState(initiallyLoggedIn)
+export function HuluRoot({
+  open,features,extensions={},Login=DefaultLogin,initiallyLoggedIn=true,loggedIn,onLoggedInChange,onLogout,
+}:HuluRootProps) {
+  const [localLogin,setLocalLogin] = useState(initiallyLoggedIn)
+  function changeLogin(next:boolean) {
+    if (loggedIn===undefined) setLocalLogin(next)
+    onLoggedInChange?.(next)
+  }
   return <FeatureProvider features={features}>
     <RippleLayer>
       <Appearance>
-        {loggedIn
+        {(loggedIn ?? localLogin)
           ? <SessionProvider open={open}>
               <ExtensionContext.Provider value={extensions}>
-                <BrowserSurfaces><App logout={()=>login(false)}/></BrowserSurfaces>
+                <BrowserSurfaces><App beforeLogout={onLogout} logout={()=>changeLogin(false)}/></BrowserSurfaces>
               </ExtensionContext.Provider>
             </SessionProvider>
-          : <Login login={()=>login(true)}/>}
+          : <Login login={()=>changeLogin(true)}/>}
       </Appearance>
     </RippleLayer>
   </FeatureProvider>

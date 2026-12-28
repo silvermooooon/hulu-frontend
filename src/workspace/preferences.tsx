@@ -14,6 +14,7 @@ type PreferencesProps = {
   color: string
   close: () => void
   logout: () => void
+  signingOut: boolean
   initialSection?: 'permissions'
 }
 
@@ -37,7 +38,7 @@ const details = {
 }
 type Detail = keyof typeof details
 
-export function Preferences({close,logout,initialSection,mode,color:modeColor}:PreferencesProps) {
+export function Preferences({close,logout,signingOut,initialSection,mode,color:modeColor}:PreferencesProps) {
   const {agent,directory,settings,run} = useSession()
   const features = useFeatures()
   const {browser,connectors,simulatedPermissions} = features
@@ -82,7 +83,9 @@ export function Preferences({close,logout,initialSection,mode,color:modeColor}:P
             onClick={()=>{select(key);setTrail([]);show(true)}}>
             {sections[key][1]}{sections[key][0]}
           </button>)}</div>
-        <button onClick={logout}><Icon name="logout" size={17}/>Sign out</button>
+        <button onClick={logout} disabled={signingOut} aria-busy={signingOut}>
+          <Icon name="logout" size={17}/>{signingOut?'Signing out…':'Sign out'}
+        </button>
       </nav>
       <section aria-label={title}>
         <div className="pref-heading">

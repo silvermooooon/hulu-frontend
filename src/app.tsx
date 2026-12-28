@@ -28,11 +28,12 @@ import { WorkDialog } from './work/work'
 import { Preferences } from './workspace/preferences'
 import { Dialog, Icon, SplitHandle } from './ui'
 
-export function App({logout}:{logout:()=>void}) {
+export function App({logout,beforeLogout}:{logout:()=>void; beforeLogout?:()=>Promise<void>|void}) {
   const features = useFeatures()
   const {agentPanel:AgentPanel=DefaultAgentPanel, fileViewer:FileView=DefaultFileView,
     browserPanel:BrowserPanel=DefaultBrowserPanel, recentWork:RecentWork} = useExtensions()
   const {chat:chats,agent:agentData,directory,settings,run} = useSession()
+  const [signingOut,setSigningOut] = useState(false)
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
   const {current,main,threads,indexed,drafts} = useConversations()
@@ -177,6 +178,12 @@ export function App({logout}:{logout:()=>void}) {
     requestAnimationFrame(()=>composer.current?.focus())
   }
 
+  function requestLogout() {
+    if (!beforeLogout) return logout()
+    setSigningOut(true)
+    run(Promise.resolve().then(beforeLogout).finally(()=>setSigningOut(false)),logout)
+  }
+
   function navigate(key:Destination) {
     setDrawer(false)
     if (key==='settings' || key==='search') return setModal(key)
@@ -276,7 +283,7 @@ export function App({logout}:{logout:()=>void}) {
     {features.search && modal==='search' && <Search drafts={drafts} threads={indexed} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
-      close={()=>setModal(undefined)} logout={logout}/>}
+      close={()=>setModal(undefined)} logout={requestLogout} signingOut={signingOut}/>}
     {features.messageDelete && modal==='delete' && deleting && <Dialog title={deleting.removeFile?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
       <p>{deleting.removeFile
         ? 'This removes only the selected attachment. The message text and any other attachments will stay.'

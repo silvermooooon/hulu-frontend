@@ -5,7 +5,7 @@ import { pages } from '../browser/local'
 export function browserMessage(time:string, site:'rooms'|'example', phase:BrowserSession['phase']):Message {
   const title = site==='rooms' ? '查看明天可用的会议室' : '在内置浏览器打开示例页'
   return {id:crypto.randomUUID(),role:'agent',time,text:'浏览器 · '+title,
-    browser:{id:crypto.randomUUID(),title,phase,url:pages[site].url}}
+    browser:{id:crypto.randomUUID(),title,phase,url:pages[site].url,startedAt:phase==='working'?Date.now():undefined}}
 }
 
 export const browserDemo:Thread = {

@@ -65,6 +65,6 @@ export function BrowserPanel({session,agentName,control,close,toast}:PanelProps)
       </div>
     </div>
     {pending==='opening' ? <div className="web-loading" role="status">正在准备浏览器预览</div> :
-      render({close,enabled:manual&&!loading,toast})}
+      render({close,enabled:manual&&!loading,toast,workingSince:phase==='working'&&!loading?session.startedAt:undefined})}
   </section>
 }

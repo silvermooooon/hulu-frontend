@@ -50,13 +50,13 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
         </label>
         <label>
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M4 10h16"/></svg>
-          <select aria-label="会议日期" value={value.date} onChange={e=>filter({date:e.target.value})}>
+          <select data-agent-target="date" aria-label="会议日期" value={value.date} onChange={e=>filter({date:e.target.value})}>
             {dates.map(date=><option key={date}>{date}</option>)}
           </select>
         </label>
         <label>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <select aria-label="会议时段" value={value.slot} onChange={e=>filter({slot:e.target.value})}>
+          <select data-agent-target="slot" aria-label="会议时段" value={value.slot} onChange={e=>filter({slot:e.target.value})}>
             {slots.map(slot=><option key={slot}>{slot}</option>)}
           </select>
         </label>
@@ -73,7 +73,7 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
             <span>{room.equipment}</span>
           </span>
           <span className="booking-time">{value.slot}</span>
-          <span className="booking-select">{selected?'已选中':'选择'}</span>
+          <span className="booking-select" data-agent-target={selected?'room':undefined}>{selected?'已选中':'选择'}</span>
         </button>
       })}
       {!results.length && <div className="booking-empty">没有符合条件的会议室

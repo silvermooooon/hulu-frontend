@@ -16,7 +16,7 @@
 }
 .appearance-options { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; }
 .appearance-options strong { font-weight: 550; font-size: 15px; }
-.appearance-options div { display: flex; width: min(168px,68%); padding: 3px; border-radius: 19px; background: light-dark(#54607214, #0003); }
+.appearance-options div { display: flex; width: min(190px,100%); padding: 3px; border-radius: 19px; background: light-dark(#54607214, #0003); }
 .appearance-options button {
   flex: 1 0 auto;
   display: flex;

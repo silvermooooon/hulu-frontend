@@ -17,14 +17,14 @@ export function RoomDialog(props:DialogProps) {
   const selected = new Map(members.map(member=>[member.id,member]))
   const [title,setTitle] = useState('')
   const [goal,setGoal] = useState('')
-  return <Dialog className="room-dialog" title={creating?'新建 Room':'管理成员'} close={props.close}>
+  return <Dialog className="room-dialog" title={creating?'Create Room':'Manage members'} close={props.close}>
     <form className="room-form" onSubmit={e=>{
       e.preventDefault()
       if (creating) props.create({title:title.trim(),goal:goal.trim(),members})
       else props.save(members)
     }}>
       {creating && <RoomFields {...{title,setTitle,goal,setGoal}}/>}
-      <div className="room-label">成员 · {members.length} 人</div>
+      <div className="room-label">Members · {members.length}</div>
       <div className="room-people">
         {people.map(person=>{
           const {id} = person
@@ -34,7 +34,7 @@ export function RoomDialog(props:DialogProps) {
             <label className="room-human">
               <input type="checkbox" checked={!!member} disabled={id===selfId} aria-label={person.name}
                 onChange={()=>setMembers(member ? members.filter(m=>m.id!==id) : [...members,{id,agent:false}])}/>
-              <Face person={person}/><span>{person.name}</span><small>{id===selfId?'房主':person.job}</small>
+              <Face person={person}/><span>{person.name}</span><small>{id===selfId?'Owner':person.job}</small>
             </label>
             <label className="room-bot" title={agent.name}>
               <input type="checkbox" checked={!!member?.agent} disabled={!member} aria-label={agent.name}
@@ -44,10 +44,10 @@ export function RoomDialog(props:DialogProps) {
           </div>
         })}
       </div>
-      <p className="room-note">每位成员的 Agent 可单独加入，仅在被 @ 时回复。</p>
+      <p className="room-note">Each member's Agent can join separately and replies only when mentioned.</p>
       <footer>
-        <button type="button" onClick={props.close}>取消</button>
-        <button className="primary" disabled={creating&&!title.trim()}>{creating?'创建 Room':'保存'}</button>
+        <button type="button" onClick={props.close}>Cancel</button>
+        <button className="primary" disabled={creating&&!title.trim()}>{creating?'Create Room':'Save'}</button>
       </footer>
     </form>
   </Dialog>
@@ -60,12 +60,12 @@ type FieldsProps = {
 
 export function RoomFields({title,setTitle,goal,setGoal}:FieldsProps) {
   return <>
-    <label className="room-field">Room 名称
-      <input className="field" placeholder="例如，产品发布筹备" required maxLength={40} value={title}
+    <label className="room-field">Room name
+      <input className="field" placeholder="For example, Product launch planning" required maxLength={40} value={title}
         onChange={e=>setTitle(e.target.value)}/>
     </label>
-    <label className="room-field">目标（选填）
-      <input className="field" placeholder="希望一起完成什么？" maxLength={120} value={goal}
+    <label className="room-field">Goal (optional)
+      <input className="field" placeholder="What would you like to accomplish together?" maxLength={120} value={goal}
         onChange={e=>setGoal(e.target.value)}/>
     </label>
   </>

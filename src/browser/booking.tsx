@@ -2,25 +2,25 @@ import './booking.css'
 
 import type { Booking } from './local'
 
-const dates = ['今天', '明天', '后天']
-const slots = ['10:00–11:00', '14:00–15:00', '15:00–16:00', '16:00–17:00']
+const dates = ['Today', 'Tomorrow', 'Day after tomorrow']
+const slots = ['10:00–11:00 AM', '2:00–3:00 PM', '3:00–4:00 PM', '4:00–5:00 PM']
 const rooms = [
-  {name:'白桦', floor:'A 座 8 层', seats:6, equipment:'视频会议 · 白板', tone:'#76aa99'},
-  {name:'云杉', floor:'A 座 12 层', seats:8, equipment:'无线投屏 · 白板', tone:'#829fb9'},
-  {name:'银杏', floor:'B 座 3 层', seats:12, equipment:'视频会议 · 投影仪', tone:'#d2a26b'},
-  {name:'青松', floor:'B 座 5 层', seats:4, equipment:'无线投屏', tone:'#99a57a'},
+  {name:'Birch', floor:'Building A, 8th floor', seats:6, equipment:'Video conferencing · Whiteboard', tone:'#76aa99'},
+  {name:'Spruce', floor:'Building A, 12th floor', seats:8, equipment:'Wireless display · Whiteboard', tone:'#829fb9'},
+  {name:'Ginkgo', floor:'Building B, 3rd floor', seats:12, equipment:'Video conferencing · Projector', tone:'#d2a26b'},
+  {name:'Pine', floor:'Building B, 5th floor', seats:4, equipment:'Wireless display', tone:'#99a57a'},
 ] as const
 const occupied = [
-  ['银杏', '云杉', '白桦', '青松'],
-  ['云杉', '青松', '银杏', '白桦'],
-  ['白桦', '银杏', '青松', '云杉'],
+  ['Ginkgo', 'Spruce', 'Birch', 'Pine'],
+  ['Spruce', 'Pine', 'Ginkgo', 'Birch'],
+  ['Birch', 'Ginkgo', 'Pine', 'Spruce'],
 ]
 
 function available({date,slot,query}:Booking) {
   const busy = occupied[dates.indexOf(date)][slots.indexOf(slot)]
-  const key = query.replaceAll(' ','').toUpperCase()
+  const key = query.trim().toLowerCase()
   return rooms.filter(room=>room.name!==busy &&
-    (room.name + room.floor + room.seats + '人' + room.equipment).replaceAll(' ','').includes(key))
+    [room.name,room.floor,room.seats+' people',room.equipment].some(field=>field.toLowerCase().includes(key)))
 }
 
 export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>void}) {
@@ -30,38 +30,38 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
     if (!available(next).some(room=>room.name===next.room)) next.room = ''
     change(next)
   }
-  return <section className="booking-page" aria-label="栖木办公">
+  return <section className="booking-page" aria-label="Qimu Office">
     <div className="booking-brand">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
         <path fill="#06856b" d="M3 14Q3 3 15 3h11L14 15v14H3Z"/>
         <path fill="#59b89c" d="M17 16 29 4v8l-6 6 7 11h-8l-5-8Z"/>
       </svg>
-      栖木办公
-      <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>上海园区</span>
+      Qimu Office
+      <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Shanghai campus</span>
     </div>
     <div className="booking-content">
-      <h1>查找会议室</h1>
+      <h1>Find a meeting room</h1>
       <div className="booking-filters">
         <label>
           <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input type="search" placeholder="搜索名称、楼层或设备" aria-label="搜索会议室"
+          <input type="search" placeholder="Search rooms, floors, or equipment" aria-label="Search meeting rooms"
             onKeyDown={e=>{if(e.key==='Escape') e.stopPropagation()}}
             value={value.query} onChange={e=>filter({query:e.target.value})}/>
         </label>
         <label>
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M4 10h16"/></svg>
-          <select data-agent-target="date" aria-label="会议日期" value={value.date} onChange={e=>filter({date:e.target.value})}>
+          <select data-agent-target="date" aria-label="Meeting date" value={value.date} onChange={e=>filter({date:e.target.value})}>
             {dates.map(date=><option key={date}>{date}</option>)}
           </select>
         </label>
         <label>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <select data-agent-target="slot" aria-label="会议时段" value={value.slot} onChange={e=>filter({slot:e.target.value})}>
+          <select data-agent-target="slot" aria-label="Meeting time" value={value.slot} onChange={e=>filter({slot:e.target.value})}>
             {slots.map(slot=><option key={slot}>{slot}</option>)}
           </select>
         </label>
       </div>
-      <h2 aria-live="polite">可用会议室 <span>{results.length}</span></h2>
+      <h2 aria-live="polite">Available rooms <span>{results.length}</span></h2>
       {results.map(room=>{
         const selected = room.name===value.room
         return <button key={room.name} className="booking-room" aria-pressed={selected}
@@ -69,15 +69,15 @@ export function BookingPage({value,change}:{value:Booking; change:(v:Booking)=>v
           <RoomArt tone={room.tone} seats={room.seats}/>
           <span className="booking-info">
             <strong>{room.name}</strong>
-            <span>{room.floor}　·　{room.seats} 人</span>
+            <span>{room.floor} · {room.seats} people</span>
             <span>{room.equipment}</span>
           </span>
           <span className="booking-time">{value.slot}</span>
-          <span className="booking-select" data-agent-target={selected?'room':undefined}>{selected?'已选中':'选择'}</span>
+          <span className="booking-select" data-agent-target={selected?'room':undefined}>{selected?'Selected':'Select'}</span>
         </button>
       })}
-      {!results.length && <div className="booking-empty">没有符合条件的会议室
-        <button onClick={()=>filter({query:''})}>清空搜索</button>
+      {!results.length && <div className="booking-empty">No rooms match your filters.
+        <button onClick={()=>filter({query:''})}>Clear search</button>
       </div>}
     </div>
   </section>

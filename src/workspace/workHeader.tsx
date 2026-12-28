@@ -28,7 +28,7 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   const {directory} = useSession()
   const room = thread?.room
   const joined = room && hasAgent(room.members,directory.selfId)
-  const status = room ? (joined?'已加入群聊':'未加入群聊') : statusLabels[agent.status]
+  const status = room ? (joined?'In room':'Not in room') : statusLabels[agent.status]
   const approval = !!thread && needsApproval
   const [menu,setMenu] = useState<'hover'|'mouse'|'open'>()
   const open = menu==='open' || menu==='mouse'
@@ -89,8 +89,8 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
   }
 
   return <header className="work-header">
-    {thread && <button className="list-trigger" aria-label="聊天列表" aria-expanded={drawer} onClick={showThreads}>
-      <Icon name="list" size={19}/><span>聊天</span>
+    {thread && <button className="list-trigger" aria-label="Chat list" aria-expanded={drawer} onClick={showThreads}>
+      <Icon name="list" size={19}/><span>Chats</span>
     </button>}
     <div className="agent-anchor" ref={anchor} onKeyDown={keyboard}
       onPointerEnter={e=>{if (e.pointerType==='mouse' && !e.buttons && !menu) setMenu('hover')}}
@@ -98,16 +98,16 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
         if (e.pointerType==='mouse' && !e.currentTarget.querySelector('.work-mode:focus-within')) setMenu(undefined)
       }}>
       <button className="agent-trigger" ref={trigger} aria-expanded={panel==='agent'} data-transition-trigger=""
-        aria-label={'打开 '+agent.name+' 的 Agent 面板'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"
-        aria-description={(approval?'需要批准':status)+'。按左右方向键选择工作模式。'}
+        aria-label={'Open '+agent.name+' Agent panel'} aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp"
+        aria-description={(approval?'Approval needed':status)+'. Use the arrow keys to choose a workspace mode.'}
         onPointerDown={()=>setMenu(undefined)}
         onClick={()=>{setMenu(undefined);togglePanel('agent')}}>
         <Avatar status={agent.status} size={54}/>
         <span>{agent.name}
-          {approval && <small className="approval-label">需要批准</small>}
+          {approval && <small className="approval-label">Approval needed</small>}
         </span>
       </button>
-      <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}
+      <button className="mode-disclosure" aria-label="Choose workspace mode" aria-expanded={open}
         onClick={()=>setMenu(open?undefined:'open')}><Icon name="chevronDown" size={16}/></button>
       <div className="mode-path" data-active={!!menu}
         onPointerEnter={()=>{if (menu==='hover') setMenu('mouse')}}>
@@ -117,10 +117,10 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
       </div>
     </div>
     {thread && room && <button className="room-trigger" onClick={()=>togglePanel('room')} aria-expanded={panel==='room'}
-      aria-label={(panel==='room'?'收起详情 · ':'')+thread.title+' · '+counts(room.members)+' · Room 详情'}
-      title={panel==='room'?'收起 Room 详情':thread.title+' · Room 详情'}>
+      aria-label={(panel==='room'?'Close details · ':'')+thread.title+' · '+counts(room.members)+' · Room details'}
+      title={panel==='room'?'Close room details':thread.title+' · Room details'}>
       {panel==='room' ? <>
-        <span>收起详情</span>
+        <span>Close details</span>
         <Icon name="chevronRight" size={16}/>
       </> : <>
         <RoomStack members={room.members}/>

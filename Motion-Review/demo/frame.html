@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f7fc">
   <link rel="icon" href="data:,">
-  <title>Hulu · 交互动效演示</title>
+  <title>Hulu · Motion demo</title>
   <style>
     * { box-sizing:border-box }
     body {
       margin:0; overflow:hidden; color:#17293d;
-      font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+      font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
       -webkit-font-smoothing:antialiased;
       background:linear-gradient(145deg,#e9f4ff,#f6fafe 55%,#deeefa);
     }
@@ -51,20 +51,20 @@
   </style>
 </head>
 <body>
-  <nav class="lower" aria-label="演示播放">
-    <strong role="status">工作模式</strong>
-    <button id="pause" title="暂停或继续自动演示">
+  <nav class="lower" aria-label="Demo playback">
+    <strong role="status">Workspace</strong>
+    <button id="pause" title="Pause or resume the demo">
       <svg class="pause" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
       <svg class="play" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2q0-1 1-.5l10 6q.8.5 0 1l-10 6q-1 .5-1-.5Z"/></svg>
-      <span>暂停</span>
+      <span>Pause</span>
     </button>
-    <button id="replay" title="从头播放">
+    <button id="replay" title="Replay from the beginning">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M2.5 6.3a5.7 5.7 0 1 1 .8 5M2.5 2.6v3.8h3.8"/></svg>
-      重播
+      Replay
     </button>
-    <button id="exit" title="退出自动演示，自由操作工作区">自由探索</button>
+    <button id="exit" title="Exit the demo and explore the workspace">Explore</button>
   </nav>
   <div id="touch" aria-hidden="true"></div>
-  <iframe title="Hulu 个人工作区" srcdoc="HULU_DOCUMENT"></iframe>
+  <iframe title="Hulu Personal workspace" srcdoc="HULU_DOCUMENT"></iframe>
 </body>
 </html>

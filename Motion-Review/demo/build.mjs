@@ -16,7 +16,7 @@ const bundle = await build({
 })
 const js = bundle.output.find(entry=>entry.type==='chunk')
 const css = bundle.output.find(entry=>entry.fileName.endsWith('.css'))
-if (bundle.output.length!==2 || !js || !css) throw new Error('请检查内联脚本和样式资源')
+if (bundle.output.length!==2 || !js || !css) throw new Error('Expected inline JavaScript and CSS assets')
 const app = (await readFile(new URL('index.html',root),'utf8'))
   .replace('</head>',()=>'<style>'+css.source+'</style></head>')
   .replace('<script type="module" src="/src/main.tsx"></script>',()=>'<script>'+js.code.replaceAll('</script','<\\/script')+'</script>')

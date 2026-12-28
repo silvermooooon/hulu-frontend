@@ -32,7 +32,7 @@ type MessageProps = {
   joinedBottom: boolean
 }
 
-const itemLabels = {task:'我的待办',approval:'待我审批',decision:'待我决策'}
+const itemLabels = {task:'My work',approval:'Approvals',decision:'Decisions'}
 
 export const MessageRow = memo(function MessageRow({message, badgeRef, dock, directory, agentName, joinedTop, joinedBottom, actions, item, question}:MessageProps) {
   const [menu,setMenu] = useState<{kind:'emojis'|'more'; anchor:HTMLElement}>()
@@ -42,7 +42,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
   const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
   const sender = message.senderId ? speaker(directory,message.senderId,agentName) : undefined
-  const author = sender?.name ?? (mine?'你':agentName)
+  const author = sender?.name ?? (mine?'You':agentName)
   const excerpt = messageTitle(message)
   function onWork() {
     actions.onWork(message,item,sender?.name)
@@ -69,7 +69,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
         {question || (message.browser ? <BrowserCard session={message.browser} agentName={agentName} open={()=>openDetail(id,true)}/> :
-        file ? <button className="file-bubble" data-transition-replay="revealed" aria-label={'打开 '+file.name} onClick={()=>openDetail(id)}>
+        file ? <button className="file-bubble" data-transition-replay="revealed" aria-label={'Open '+file.name} onClick={()=>openDetail(id)}>
           <FileCard file={file} preview={!mine && !sender}/>
         </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
@@ -78,15 +78,15 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           <span>{resultLabel(item) || itemLabels[item.kind]}</span><Icon name="chevronRight" size={12}/>
         </button>}
         {reaction && (mine
-          ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
-          : <button key={reaction} ref={badgeRef} className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
+          ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="Agent reaction" aria-label={'Agent reaction '+reaction}>{reaction}</span>
+          : <button key={reaction} ref={badgeRef} className="reaction-badge" title="Remove reaction" aria-label={'Remove '+reaction+' reaction'} onClick={()=>react(id)}>{reaction}</button>)}
         {!reaction && last && <span className="reaction-badge" ref={exit} aria-hidden="true" inert>{last}</span>}
         <div className="message-tools">
           <div className="message-actions">
-            {!mine && <button className="round" title="留下心情" aria-label="留下心情"
+            {!mine && <button className="round" title="Add a reaction" aria-label="Add a reaction"
               onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
-            <button className="round" title="回复" aria-label="回复" onClick={respond}><Icon name="reply" size={17}/></button>
-            <button className="round" title="更多选项" aria-label="更多选项"
+            <button className="round" title="Reply" aria-label="Reply" onClick={respond}><Icon name="reply" size={17}/></button>
+            <button className="round" title="More options" aria-label="More options"
               onClick={e=>toggle('more',e.currentTarget)}><Icon name="more" size={17}/></button>
           </div>
         </div>
@@ -94,21 +94,21 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
     </div>
     {menu && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       <div className="message-menu">
-        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? '今天'} {message.time}</div>}
+        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? 'Today'} {message.time}</div>}
         {!mine && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
-          <button onClick={respond}><Icon name="reply" size={17}/>回复</button>
-          <button onClick={onWork}><Icon name="goals" size={17}/>{item?'查看事项':'加入我的待办'}</button>
-          <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>复制</button>
-          {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>删除</button>
-            : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>共享页面</button>}
+          <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>
+          <button onClick={onWork}><Icon name="goals" size={17}/>{item?'View item':'Add to My work'}</button>
+          <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>Copy</button>
+          {mine ? <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>Delete</button>
+            : <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>Share content</button>}
         </div>}
       </div>
     </Popover>}
-    {share && <Dialog title="共享页面" close={()=>setShare(false)} className="share-dialog">
-      <p className="share-note">本地预览，仅在当前页面可见</p>
+    {share && <Dialog title="Share content" close={()=>setShare(false)} className="share-dialog">
+      <p className="share-note">Local preview. Only visible on this page.</p>
       <Markdown text={file?.text??excerpt}/>
-      <footer><button className="primary" onClick={()=>{copyText(file?.text??excerpt,toast);setShare(false)}}>复制内容</button></footer>
+      <footer><button className="primary" onClick={()=>{copyText(file?.text??excerpt,toast);setShare(false)}}>Copy content</button></footer>
     </Dialog>}
   </>
 })
@@ -117,7 +117,7 @@ const favorites = ['👍','❤️','😂','😮','😢','🙏']
 const emojis = ['👏','👌','🎉','🔥','💡','👀','🚀','✅','🙌','🤝','💪','✌️','🤔','🫡','😅','😊','🥳','🤩','😍','👎','💯','⭐️','🌹','☕️','👋','🫶','🥹','😆']
 function Reactions({current,select}:{current?:string;select:(emoji:string)=>void}) {
   const [more,setMore] = useState(false)
-  const label = more?'收起心情':'更多心情'
+  const label = more?'Fewer reactions':'More reactions'
   function option(emoji:string) {
     return <button key={emoji} aria-pressed={current===emoji} onClick={()=>select(emoji)}>{emoji}</button>
   }
@@ -136,7 +136,7 @@ function Reactions({current,select}:{current?:string;select:(emoji:string)=>void
 
 export function reveal(id:string, toast:(text:string)=>void) {
   const row = document.getElementById('message-'+id)
-  if (!row) return toast('原消息已删除')
+  if (!row) return toast('Original message was deleted.')
   row.scrollIntoView({block:'center'})
   row.dataset.located = ''
   window.setTimeout(()=>delete row.dataset.located,950)

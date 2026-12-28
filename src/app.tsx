@@ -48,7 +48,7 @@ export function App({logout}:{logout:()=>void}) {
   const timer = useRef<number>(undefined)
   const composer = useRef<HTMLTextAreaElement>(null)
   const workMode = current.room?'team':'personal'
-  const modeColor = current.room ? teamColor ?? '默认' : color
+  const modeColor = current.room ? teamColor ?? 'Default' : color
   const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened,expanded})
   const openedMessage = opened===undefined ? undefined : current.messages.find(m=>m.id===opened)
   const file = openedMessage?.file
@@ -96,7 +96,7 @@ export function App({logout}:{logout:()=>void}) {
   },[opened,closeDetail,inRoom])
 
   function visit(id:string, message?:string, keepPage=false) {
-    if (message && !threads.some(t=>t.id===id && !t.archived)) return toast('原会话已归档或暂不可用')
+    if (message && !threads.some(t=>t.id===id && !t.archived)) return toast('The original conversation is archived or unavailable.')
     if (!keepPage) {
       setInChat(true)
       setSideChat(false)
@@ -127,7 +127,7 @@ export function App({logout}:{logout:()=>void}) {
   }
 
   function announceAgentJoin(members:Member[], previous:Member[] = []) {
-    if (hasAgent(members,directory.selfId) && !hasAgent(previous,directory.selfId)) toast(account.name+' 已加入群聊')
+    if (hasAgent(members,directory.selfId) && !hasAgent(previous,directory.selfId)) toast(account.name+' joined the room.')
   }
 
   function viewAttachment(id:string,message:string) {
@@ -185,8 +185,8 @@ export function App({logout}:{logout:()=>void}) {
   return <div className="app" data-split={split} data-browser={!!browser || paired} data-panel={panelVisible} data-drawer={drawer} data-wide={expanded} data-paired={paired}>
     <Rail active={inChat?'chat':workspace} navigate={navigate} pendingCount={work.pendingCount}/>
     <div className="work-area" hidden={!chat&&!paired} style={paired?{width:chatSize}:undefined}>
-      {paired && <button className="round pair-return" aria-label="返回内容页" onClick={()=>setSideChat(false)}><Icon name="close" size={18}/></button>}
-      {drawer && <button className="scrim" aria-label="收起聊天列表" onClick={()=>setDrawer(false)}/>}
+      {paired && <button className="round pair-return" aria-label="Return to content" onClick={()=>setSideChat(false)}><Icon name="close" size={18}/></button>}
+      {drawer && <button className="scrim" aria-label="Close chat list" onClick={()=>setDrawer(false)}/>}
       <ThreadList {...{current,main,threads}} createRoom={()=>setModal('room')}
         visit={id=>visit(id,undefined,paired)} search={()=>setModal('search')}/>
       <SlidingPane className="chat-wrap" style={split?{width:chatSize}:undefined}
@@ -197,7 +197,7 @@ export function App({logout}:{logout:()=>void}) {
           openDetail={openDetail} remove={confirmRemove}/>
       </SlidingPane>
       {split && <>
-        <SplitHandle label={browser?'调整浏览器宽度':'调整文件宽度'} onResize={setChatSize}/>
+        <SplitHandle label={browser?'Resize browser pane':'Resize file pane'} onResize={setChatSize}/>
         <div className="file-wrap" key={current.id}>
           {browser && <BrowserPanel key={browser.id} session={browser} agentName={agent.name} control={browserControl}
             close={dismissDetail} toast={toast}/>}
@@ -213,18 +213,18 @@ export function App({logout}:{logout:()=>void}) {
           archive={()=>run(chats.archive(current.id,true),()=>{
             const next = threads.find(t=>t.room && !t.archived && t.id!==current.id)
             visit(next?.id ?? main.id)
-            toast('Room 已归档')
+            toast('Room archived.')
           })}/>
           : <AgentPanel agent={current.room ? {...agent,name:personalAgentName(directory,agent.name)} : agent}
             work={work} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
             close={dismissPanel} toast={toast}/>}
       </aside>}
     </div>
-    {paired && <SplitHandle label="调整并排聊天宽度" onResize={setChatSize}/>}
+    {paired && <SplitHandle label="Resize side chat pane" onResize={setChatSize}/>}
     <div className="page-wrap" hidden={chat}>
       {!chat && !paired && header}
-      {workspace!=='spaces' && <button className="round pair-toggle" title={paired?'最大化':'打开并排聊天'}
-        aria-label={paired?'最大化':'打开并排聊天'} aria-pressed={paired} onClick={()=>{setDrawer(false);setSideChat(!paired)}}>
+      {workspace!=='spaces' && <button className="round pair-toggle" title={paired?'Expand':'Open side chat'}
+        aria-label={paired?'Expand':'Open side chat'} aria-pressed={paired} onClick={()=>{setDrawer(false);setSideChat(!paired)}}>
         <Icon name="panel" size={21}/>
       </button>}
       <WorkspacePage page={workspace} work={work} threads={threads} visit={visit}
@@ -240,16 +240,16 @@ export function App({logout}:{logout:()=>void}) {
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||modal==='permissions') && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
       close={()=>setModal(undefined)} logout={logout}/>}
-    {modal==='delete' && <Dialog title={deleting===opened?'删除文件？':'删除消息？'} close={()=>setModal(undefined)}>
-      <p>此操作只影响本次演示。</p>
-      <footer><button onClick={()=>setModal(undefined)}>取消</button>
+    {modal==='delete' && <Dialog title={deleting===opened?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
+      <p>This only affects the current demo.</p>
+      <footer><button onClick={()=>setModal(undefined)}>Cancel</button>
         <button className="primary destructive" onClick={()=>{
           if(deleting===opened) closeDetail()
           run(chats.remove(current.id,deleting),()=>{
             if (drafts.read(current.id).quote?.id===deleting) drafts.change(current.id,{quote:undefined})
             setModal(undefined)
           })
-        }}>删除</button>
+        }}>Delete</button>
       </footer>
     </Dialog>}
     {notice && <div className="toast" role="status" data-placement={notice.placement}>{notice.text}</div>}

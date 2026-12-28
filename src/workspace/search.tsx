@@ -18,7 +18,7 @@ function matches(thread:Thread,key:string,texts?:(string|undefined)[]):Hit[] {
   const {messages} = thread
   const rows:Hit[] = []
   let match
-  // 会话只定位最近一条文字命中，附件则全部列出。
+  // Show only the latest text match for each conversation and list every attachment.
   for (let i=messages.length-1;i>=0;i--) {
     const m = messages[i]
     const text = texts ? texts[i] : m.text || m.card?.title
@@ -56,7 +56,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
   const ordered = useMemo(()=>{
     const active = threads.filter(t=>!t.archived)
     const sorted = recent.flatMap(id=>active.filter(t=>t.id===id)).concat(active.filter(t=>!recent.includes(t.id)))
-    // 输入首个关键词才建立文本索引，清空或关闭搜索即释放。
+    // Build the text index after the first keyword and release it when search is cleared or closed.
     return sorted.map(thread=>({
       thread,
       texts:searching ? thread.messages.map(m=>(m.text || m.card?.title)?.toLowerCase()) : undefined,
@@ -80,11 +80,11 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
     if (hit.file) openFile(hit.thread.id,hit.message!)
     else visit(hit.thread.id,hit.message)
   }
-  return <Dialog title="搜索 Hulu" className="search-dialog" close={close}>
+  return <Dialog title="Search Hulu" className="search-dialog" close={close}>
     <div className="query">
       <Icon name="search" size={18}/>
       <input autoFocus ref={input} role="combobox" aria-expanded="true" aria-controls="search-results"
-        aria-activedescendant={hits[index]?'hit-'+index:undefined} aria-label="搜索" placeholder="搜索" value={query}
+        aria-activedescendant={hits[index]?'hit-'+index:undefined} aria-label="Search" placeholder="Search" value={query}
         onChange={e=>update(e.target.value)}
         onKeyDown={e=>{
           if (e.nativeEvent.isComposing || !hits.length) return
@@ -97,17 +97,17 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
             choose((index+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length)
           }
         }}/>
-      {query && <button aria-label="清除搜索内容" onClick={()=>{update('');input.current?.focus()}}><Icon name="close" size={11}/></button>}
+      {query && <button aria-label="Clear search" onClick={()=>{update('');input.current?.focus()}}><Icon name="close" size={11}/></button>}
     </div>
-    <div ref={list} className="results" id="search-results" role="listbox" aria-label={key?'搜索结果':'最近访问'}>
-      {!key && <div className="results-heading">最近访问</div>}
+    <div ref={list} className="results" id="search-results" role="listbox" aria-label={key?'Search results':'Recent'}>
+      {!key && <div className="results-heading">Recent</div>}
       {hits.map((hit,i)=><button id={'hit-'+i} key={hit.thread.id+'/'+(hit.file?hit.message:'chat')} role="option"
         aria-selected={i===index} tabIndex={-1} onMouseMove={()=>choose(i)} onClick={()=>open(hit)}>
         <Icon name={hit.file?'file':hit.thread.room?'room':'chat'} size={18}/>
-        <span><strong>{hit.name}</strong><small>{hit.file ? hit.preview : hit.preview || drafts.read(hit.thread.id).text || '新对话'}</small></span>
+        <span><strong>{hit.name}</strong><small>{hit.file ? hit.preview : hit.preview || drafts.read(hit.thread.id).text || 'New conversation'}</small></span>
         <time>{hit.stamp}</time>
       </button>)}
-      {!hits.length && <p className="empty-note">找不到结果</p>}
+      {!hits.length && <p className="empty-note">No results found</p>}
     </div>
   </Dialog>
 }

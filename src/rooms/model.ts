@@ -18,8 +18,12 @@ export type Room = {
   pending: Pending[]
 }
 
-// 通讯录在会话内固定。自己的 Agent 昵称可以随时修改，显示名和提及名仍按调用时的值计算。
+// The directory stays fixed for a session. A user's Agent can be renamed without rebuilding it.
 const indexes = new WeakMap<Directory,{byId:Map<string,Person>; names:Set<string>}>()
+
+function agentLabel(owner:Person, selfId:string, name:string) {
+  return owner.id===selfId ? 'Your '+name : owner.name+"'s "+name
+}
 
 function directoryIndex(directory:Directory) {
   const cached = indexes.get(directory)
@@ -29,8 +33,11 @@ function directoryIndex(directory:Directory) {
   for (const person of directory.people) {
     byId.set(person.id,person)
     byId.set(person.agentId,person)
-    names.add(person.name)
-    names.add(person.name+'的'+person.agentName)
+    // An Agent alias such as @Quinn would also match the start of @Quinn Lin.
+    for (const name of [person.name,agentLabel(person,directory.selfId,person.agentName)]) {
+      const key = mentionKey(name)
+      for (const end of key.matchAll(/\s|$/g)) names.add(key.slice(0,end.index))
+    }
   }
   const index = {byId,names}
   indexes.set(directory,index)
@@ -42,12 +49,12 @@ export function speaker(directory:Directory, id:string, agentName:string) {
   const person = byId.get(id)!
   const ai = id===person.agentId
   const mine = person.id===directory.selfId
-  const name = ai ? person.name+'的'+(mine ? agentName : person.agentName) : person.name
+  const name = ai ? agentLabel(person,directory.selfId,mine ? agentName : person.agentName) : person.name
   return {
     id, name, ai, owner:person.id,
     tone: ai ? 'ai' : person.tone,
-    mention: ai && mine && !names.has(agentName) ? agentName : name,
-    detail: ai ? person.name+'的 Agent' : person.job,
+    mention: ai && mine && !names.has(mentionKey(agentName)) ? agentName : name,
+    detail: ai ? agentLabel(person,directory.selfId,'Agent') : person.job,
   }
 }
 
@@ -73,13 +80,19 @@ export function participants(directory:Directory, members:Member[], agentName:st
 }
 
 export function counts(members:Member[]) {
-  return members.length+' 人 · '+members.filter(m=>m.agent).length+' Agent'
+  const agents = members.filter(m=>m.agent).length
+  return `${members.length} member${members.length===1?'':'s'} · ${agents} Agent${agents===1?'':'s'}`
+}
+
+export function mentionKey(value:string) {
+  return value.replaceAll('’',"'").toLowerCase()
 }
 
 export function mentionedAgents(text:string, entries:Speaker[]) {
-  const mentions = text.split(/(?<![\w.])@/u).slice(1)
+  const mentions = text.split(/(?<![\w.])@/u).slice(1).map(mentionKey)
   if (!mentions.length) return []
-  return entries.filter(p=>p.ai && mentions.some(part=>
-    [p.mention,p.name].some(name=>part.startsWith(name) && /^(?:$|[\s，。！、？；：…!?;,:]|\.(?:\s|$))/.test(part.slice(name.length)))
-  ))
+  return entries.filter(p=>p.ai && [p.mention,p.name].some(name=>{
+    const key = mentionKey(name)
+    return mentions.some(part=>part.startsWith(key) && /^(?:$|[\s!?;:,…]|\.(?:\s|$))/.test(part.slice(key.length)))
+  }))
 }

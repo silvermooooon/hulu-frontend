@@ -54,14 +54,14 @@
   }
 }
 
-[data-pref-color=蓝色] { --pref-tint:#1267c9; }
-[data-pref-color=紫色] { --pref-tint:#7153c0; }
-[data-pref-color=玫红] { --pref-tint:#b93b75; }
-[data-pref-color=橙色] { --pref-tint:#ae5218; }
-[data-pref-color=绿色] { --pref-tint:#1a7866; }
-[data-pref-color=米色] { --pref-tint:#946439; }
-[data-pref-color=石墨] { --pref-tint:#414b58; }
-:root[data-theme][data-pref-color]:not([data-pref-color=默认]) {
+[data-pref-color=Blue] { --pref-tint:#1267c9; }
+[data-pref-color=Purple] { --pref-tint:#7153c0; }
+[data-pref-color=Rose] { --pref-tint:#b93b75; }
+[data-pref-color=Orange] { --pref-tint:#ae5218; }
+[data-pref-color=Green] { --pref-tint:#1a7866; }
+[data-pref-color=Sand] { --pref-tint:#946439; }
+[data-pref-color=Graphite] { --pref-tint:#414b58; }
+:root[data-theme][data-pref-color]:not([data-pref-color=Default]) {
   --accent-fill:var(--pref-tint);
   --accent:light-dark(var(--pref-tint),color-mix(in srgb,var(--pref-tint) 43%,white));
   --blue-fill:linear-gradient(165deg,var(--accent-fill),color-mix(in srgb,var(--accent-fill),black 8%));

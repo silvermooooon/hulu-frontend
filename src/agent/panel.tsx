@@ -16,31 +16,34 @@ type PanelProps = {
 }
 
 const tabIcons = {
-  任务和活动: <><path d="M8 5h13M8 12h13M8 19h13"/><path strokeWidth="2.8" d="M3 5h.1M3 12h.1M3 19h.1"/></>,
-  批准记录: <><path d="m12 1.7 8.2 2v9.6c0 4.6-4.3 6.8-8.2 9-3.9-2.2-8.2-4.4-8.2-9V3.7l8.2-2Z"/><path d="m8 12 3 3 5-6.4"/></>,
-  身份: <path d="M3.6 6.3a10.6 10.6 0 0 1 16.8 0M6.1 21.6C4.6 18.7 4.6 15.9 4.6 13a7.4 7.4 0 0 1 14.8 0c0 1.1.6 2.1 1.8 2.8M10.6 22.3c-1.9-2.6-2.7-5.8-2.7-9.3a4.1 4.1 0 1 1 8.2 0c0 2.2 1.1 4.4 3.3 5.8M12 13c0 3.4 1.3 6.1 4.1 8.4"/>,
-  收件箱: <><rect x="1.7" y="3.7" width="20.6" height="16.6" rx="3.8"/><path d="m2.4 5.5 8 7.3c1 .9 2.2.9 3.2 0l8-7.3M2.6 18.8l6.8-6.6m5.2 0 6.8 6.6"/></>,
+  tasks: <><path d="M8 5h13M8 12h13M8 19h13"/><path strokeWidth="2.8" d="M3 5h.1M3 12h.1M3 19h.1"/></>,
+  approvals: <><path d="m12 1.7 8.2 2v9.6c0 4.6-4.3 6.8-8.2 9-3.9-2.2-8.2-4.4-8.2-9V3.7l8.2-2Z"/><path d="m8 12 3 3 5-6.4"/></>,
+  identity: <path d="M3.6 6.3a10.6 10.6 0 0 1 16.8 0M6.1 21.6C4.6 18.7 4.6 15.9 4.6 13a7.4 7.4 0 0 1 14.8 0c0 1.1.6 2.1 1.8 2.8M10.6 22.3c-1.9-2.6-2.7-5.8-2.7-9.3a4.1 4.1 0 1 1 8.2 0c0 2.2 1.1 4.4 3.3 5.8M12 13c0 3.4 1.3 6.1 4.1 8.4"/>,
+  inbox: <><rect x="1.7" y="3.7" width="20.6" height="16.6" rx="3.8"/><path d="m2.4 5.5 8 7.3c1 .9 2.2.9 3.2 0l8-7.3M2.6 18.8l6.8-6.6m5.2 0 6.8 6.6"/></>,
 }
 type Tab = keyof typeof tabIcons
+const tabLabels:Record<Tab,string> = {
+  tasks:'Tasks and activity', approvals:'Approvals', identity:'Identity', inbox:'Inbox',
+}
 const tabs = Object.keys(tabIcons) as Tab[]
 const statuses = Object.keys(statusLabels) as Agent['status'][]
 
 type ApprovalProps = {work:Pick<Work,'items'|'open'>}
 
 export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps & ApprovalProps & ActivityLinks) {
-  const [tab, setTab] = useState<Tab>('任务和活动')
+  const [tab, setTab] = useState<Tab>('tasks')
   return (
-    <section className="agent-panel" aria-label="Agent 面板">
-      <button className="ap-close" aria-label="关闭 Agent 面板" title="关闭" onClick={close}>
+    <section className="agent-panel" aria-label="Agent panel">
+      <button className="ap-close" aria-label="Close Agent panel" title="Close" onClick={close}>
         <Icon name="close" size={20} />
       </button>
       <div className="ap-scroll">
         <Profile agent={agent} />
         <div className="ap-switch">
-          <div className="ap-tabs" role="group" aria-label="Agent 分页">
+          <div className="ap-tabs" role="group" aria-label="Agent tabs">
             <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
             {tabs.map(label => (
-              <button key={label} aria-label={label} aria-pressed={tab === label}
+              <button key={label} aria-label={tabLabels[label]} aria-pressed={tab === label}
                 onClick={() => setTab(label)}>
                 <Glyph>{tabIcons[label]}</Glyph>
               </button>
@@ -48,11 +51,11 @@ export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps &
           </div>
         </div>
         <div className="ap-content" key={tab}>
-          {tab === '任务和活动' && <Tasks work={work} {...links} />}
-          {tab === '批准记录' && <Approvals work={work} />}
-          {tab === '身份' && <Identity toast={toast} />}
-          {tab === '收件箱' && (
-            <div className="ap-empty"><Glyph size={36}>{tabIcons.收件箱}</Glyph>收件箱为空</div>
+          {tab === 'tasks' && <Tasks work={work} {...links} />}
+          {tab === 'approvals' && <Approvals work={work} />}
+          {tab === 'identity' && <Identity toast={toast} />}
+          {tab === 'inbox' && (
+            <div className="ap-empty"><Glyph size={36}>{tabIcons.inbox}</Glyph>Inbox is empty</div>
           )}
         </div>
       </div>
@@ -84,7 +87,7 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
             setOpen(false)
           }
         }}>
-        <button className="ap-presence" title="切换 Agent 状态" aria-label="切换 Agent 状态"
+        <button className="ap-presence" title="Change Agent status" aria-label="Change Agent status"
           aria-expanded={open} onClick={event => {
             event.currentTarget.focus()
             setOpen(!open)
@@ -94,7 +97,7 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
         </button>
         {open && (
           <div className="ap-options" onMouseDown={event => event.preventDefault()}>
-            <div>演示状态</div>
+            <div>Demo status</div>
             {statuses.map(status => (
               <button key={status} aria-pressed={agent.status === status} onClick={() => {
                 setOpen(false)
@@ -161,13 +164,13 @@ function Approvals({work}:ApprovalProps) {
       {entries.map(([title, result, time, detail, itemKey]) => (
         <details className="ap-approval" key={itemKey || title}>
           <summary className="ap-row">
-            <span className="ap-mark"><Glyph size={19}>{tabIcons.批准记录}</Glyph></span>
+            <span className="ap-mark"><Glyph size={19}>{tabIcons.approvals}</Glyph></span>
             <span><strong>{title}</strong>{result} · {time}</span>
             <Icon name="chevronDown" size={16} />
           </summary>
           <p>{detail}
             {itemKey && <button className="approval-open" onClick={()=>work.open(itemKey)}>
-              {work.items.find(item=>item.key===itemKey)?.result?'查看详情':'处理请求'}
+              {work.items.find(item=>item.key===itemKey)?.result?'View details':'Handle request'}
             </button>}
           </p>
         </details>
@@ -189,24 +192,24 @@ function Identity({toast}:Pick<PanelProps,'toast'>) {
         const data = {...draft,name:draft.name.trim()}
         run(agent.change(data),()=>{
           setDraft(data)
-          toast('已保存身份')
+          toast('Identity saved.')
         })
       }}>
-      <label>名称
+      <label>Name
         <input maxLength={18} required value={draft.name}
           onChange={event => setDraft({ ...draft, name: event.target.value })} />
       </label>
-      <label>人设
+      <label>Persona
         <textarea rows={4} value={draft.persona}
           onChange={event => setDraft({ ...draft, persona: event.target.value })} />
       </label>
-      <label>记忆
+      <label>Memory
         <textarea rows={3} value={draft.memory}
           onChange={event => setDraft({ ...draft, memory: event.target.value })} />
       </label>
       <div>
-        <button type="reset">取消</button>
-        <button type="submit" disabled={!dirty || !draft.name.trim()}>保存</button>
+        <button type="reset">Cancel</button>
+        <button type="submit" disabled={!dirty || !draft.name.trim()}>Save</button>
       </div>
     </form>
   )

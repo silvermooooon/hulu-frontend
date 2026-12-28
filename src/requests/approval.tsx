@@ -14,7 +14,7 @@ export function ApprovalDescription({approval, description=approval.description}
   approval:ApprovalInfo; description?:string
 }) {
   const [expanded, setExpanded] = useState(false)
-  const detailsLabel = approval.detailsLabel ?? '更多详情'
+  const detailsLabel = approval.detailsLabel ?? 'More details'
   const preview = approval.details.filter(field=>field.preview)
   const details = approval.details.filter(field=>!field.preview)
   function fields(rows:ApprovalInfo['details']) {
@@ -23,7 +23,7 @@ export function ApprovalDescription({approval, description=approval.description}
     </Fragment>)}</dl>
   }
   return <div className="approval-description">
-    {details.length ? <button aria-expanded={expanded} title={(expanded?'收起':'查看')+detailsLabel}
+    {details.length ? <button aria-expanded={expanded} title={(expanded?'Hide ':'Show ')+detailsLabel}
       onClick={()=>setExpanded(!expanded)}>
       {description}<span>{detailsLabel}<Icon name="chevronDown" size={14}/></span>
     </button> : <div className="approval-notice">{description}</div>}
@@ -36,15 +36,15 @@ export function ApprovalDescription({approval, description=approval.description}
 
 export function ApprovalActions({approval,resolve}:{approval?:ApprovalInfo; resolve:ApprovalProps['resolve']}) {
   return <>
-    <button className="approval-reject" onClick={()=>resolve('deny')}>{approval?'拒绝':'驳回'}</button>
-    <button className="primary" onClick={()=>resolve('allow')}>{approval?approvalAction(approval):'通过'}</button>
+    <button className="approval-reject" onClick={()=>resolve('deny')}>Decline</button>
+    <button className="primary" onClick={()=>resolve('allow')}>{approval?approvalAction(approval):'Approve'}</button>
   </>
 }
 
 export function ApprovalCard({agentName, source, card, resolve}: ApprovalProps) {
   const {approval} = card
-  const description = approval.simulated ? approval.description : `${agentName} 想${approval.description}。此任务来自${source}。`
-  return <section className="approval-card" aria-label={approval.provider+(approval.simulated?' 的模拟审批':' 的批准请求')}>
+  const description = approval.simulated ? approval.description : `${agentName} wants to ${approval.description}. This task is from ${source}.`
+  return <section className="approval-card" aria-label={approval.provider+(approval.simulated?' demo approval':' approval request')}>
     <header>
       {approval.icon==='gmail' ? <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285f4" d="M2 7v11q0 1.5 1.5 1.5H6V7Z"/>
@@ -53,7 +53,7 @@ export function ApprovalCard({agentName, source, card, resolve}: ApprovalProps) 
         <path fill="#c5221f" d="M2 7a2.5 2.5 0 0 1 4-2v5Z"/>
         <path fill="#fbbc04" d="M22 7a2.5 2.5 0 0 0-4-2v5Z"/>
       </svg> : <Icon name="check" size={24}/>}
-      {approval.simulated ? card.title : `允许${agentName}稍后在此任务中${approval.action}？`}
+      {approval.simulated ? card.title : `Allow ${agentName} to ${approval.action} later in this task?`}
     </header>
     <ApprovalDescription approval={approval} description={description}/>
     <footer><ApprovalActions approval={approval} resolve={resolve}/></footer>

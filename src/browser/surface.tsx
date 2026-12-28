@@ -10,7 +10,7 @@ type Surfaces = {
 }
 const SurfaceContext = createContext<Surfaces | null>(null)
 
-// 缩略图和分栏使用同一份本地画布，标签历史和表单内容不随聊天指令传出。
+// The thumbnail and split view share a local canvas, including its tab history and form state.
 export function BrowserSurfaces({children}:{children:ReactNode}) {
   const [windows,setWindows] = useState(()=>new Map<string,BrowserWindow>())
   function change(id:string,value:BrowserWindow) {
@@ -21,7 +21,7 @@ export function BrowserSurfaces({children}:{children:ReactNode}) {
 
 export function useBrowserSurface(session:BrowserSession, agentName:string) {
   const surfaces = useContext(SurfaceContext)
-  if (!surfaces) throw new Error('浏览器预览需要 BrowserSurfaces')
+  if (!surfaces) throw new Error('Browser preview requires BrowserSurfaces')
   const key = (Object.keys(pages) as PageKey[]).find(key=>pages[key].url===session.url)
   const local = surfaces.windows.get(session.id)
   const view = local ?? {active:0,tabs:[newTab(key??'start')]}
@@ -31,7 +31,7 @@ export function useBrowserSurface(session:BrowserSession, agentName:string) {
   return {
     page,
     title:(local || key) && (returned || session.phase==='manual') ? page.title : session.title,
-    label:returned ? '已交还 '+agentName : status[session.phase],
+    label:returned ? 'Returned to '+agentName : status[session.phase],
     thumbnail:<DemoPage tab={tab} visit={()=>{}} book={()=>{}}/>,
     render:(controls:CanvasControls)=><Canvas {...controls} session={view} stopped={session.phase==='stopped'}
       change={value=>surfaces.change(session.id,value)}/>,

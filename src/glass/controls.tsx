@@ -15,22 +15,22 @@ export function AppearanceSwitch() {
   const {theme,mode,setTheme,setMode} = useAppearance()
   const glass = theme === 'glass'
   const dark = mode === 'dark'
-  const hint = glass?'切换到经典':'切换到 Liquid Glass'
+  const hint = glass?'Switch to Classic':'Switch to Liquid Glass'
   return <>
     <TransitionButton className="appearance-switch mode-switch" role="switch" aria-checked={dark}
-      data-tip={dark?'切换到浅色模式':'切换到深色模式'} aria-label="深色模式"
+      data-tip={dark?'Switch to light mode':'Switch to dark mode'} aria-label="Dark mode"
       onClick={()=>setMode(dark?'light':'dark')}>
       <ModeIcon dark={!dark}/>
-      <span>{dark?'浅色':'深色'}</span>
+      <span>{dark?'Light':'Dark'}</span>
     </TransitionButton>
     <TransitionButton className="appearance-switch" role="switch" aria-checked={glass}
-      data-tip={hint} aria-label="Liquid Glass 外观" onClick={()=>setTheme(glass?'classic':'glass')}>
+      data-tip={hint} aria-label="Liquid Glass appearance" onClick={()=>setTheme(glass?'classic':'glass')}>
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7">
         <circle cx="12" cy="12" r="9.4"/>
         <path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor" stroke="none"/>
         <path d="M15 6.7a6.3 6.3 0 0 1 3.2 5.3" strokeLinecap="round"/>
       </svg>
-      <span>外观</span>
+      <span>Theme</span>
     </TransitionButton>
   </>
 }
@@ -38,23 +38,23 @@ export function AppearanceSwitch() {
 export function AppearanceOptions() {
   const {theme,mode,reduceMotion,motionLocked,setTheme,setMode,setReduceMotion} = useAppearance()
   return <>
-    <div className="appearance-options" role="group" aria-label="外观">
-      <strong>外观</strong>
+    <div className="appearance-options" role="group" aria-label="Appearance">
+      <strong>Appearance</strong>
       <div>
-        <TransitionButton aria-pressed={theme==='classic'} onClick={()=>setTheme('classic')}>经典</TransitionButton>
+        <TransitionButton aria-pressed={theme==='classic'} onClick={()=>setTheme('classic')}>Classic</TransitionButton>
         <TransitionButton aria-pressed={theme==='glass'} onClick={()=>setTheme('glass')}>Liquid Glass</TransitionButton>
       </div>
     </div>
-    <div className="appearance-options" role="group" aria-label="明暗模式">
-      <strong>明暗模式</strong>
+    <div className="appearance-options" role="group" aria-label="Color mode">
+      <strong>Color mode</strong>
       <div>
-        <TransitionButton aria-pressed={mode==='light'} onClick={()=>setMode('light')}><ModeIcon dark={false} size={15}/>浅色</TransitionButton>
-        <TransitionButton aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}><ModeIcon dark size={15}/>深色</TransitionButton>
+        <TransitionButton aria-pressed={mode==='light'} onClick={()=>setMode('light')}><ModeIcon dark={false} size={15}/>Light</TransitionButton>
+        <TransitionButton aria-pressed={mode==='dark'} onClick={()=>setMode('dark')}><ModeIcon dark size={15}/>Dark</TransitionButton>
       </div>
     </div>
     <button type="button" className="pref-row" role="switch" aria-checked={reduceMotion}
       disabled={motionLocked} onClick={()=>setReduceMotion(!reduceMotion)}>
-      <span>减少动态效果{motionLocked && <small>已按系统设置开启</small>}</span><i/>
+      <span>Reduce motion{motionLocked && <small>Enabled by system settings</small>}</span><i/>
     </button>
   </>
 }

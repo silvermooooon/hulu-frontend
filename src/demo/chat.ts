@@ -6,9 +6,8 @@ import { initialThreads, requestsLike, response } from './messages'
 import { receipt } from './requests'
 import { initialRooms, roomReply } from './rooms'
 
-function messageTime() {
-  return new Date().toLocaleTimeString('zh-CN',{hour:'numeric',minute:'2-digit',hour12:false})
-}
+const clock = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'})
+const newSideChat = 'New side chat'
 
 export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>string):ChatService {
   const state = createSource<ChatState>({threads:initialThreads.concat(initialRooms),mainId:'main',selected:'main'})
@@ -61,7 +60,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     const pending = agents.map((agent,i)=>{
       const replyId = crypto.randomUUID()
       schedule(replyId,6000+i*1000,()=>{
-        const reply = roomReply(origin,draft,request,agent,messageTime())
+        const reply = roomReply(origin,draft,request,agent,clock.format())
         update(id,t=>({
           ...t,messages:t.messages.concat(reply),
           room:{...t.room!,unread:read().selected!==id,pending:t.room!.pending.filter(p=>p.id!==replyId)},
@@ -102,7 +101,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     },
     async create(input) {
       const id = crypto.randomUUID()
-      const next:Thread = {id,title:input?.title ?? '新旁聊',messages:[]}
+      const next:Thread = {id,title:input?.title ?? newSideChat,messages:[]}
       if (input && 'members' in input) {
         next.room = {owner:directory.selfId,members:input.members,goal:input.goal,pending:[]}
       }
@@ -124,7 +123,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     async send(id,draft) {
       const origin = thread(id)
       const text = draft.text.trim()
-      const time = messageTime()
+      const time = clock.format()
       const sent:Message[] = draft.files.map(file=>({id:crypto.randomUUID(),role:'user',time,file:{...file,createdAt:Date.now()}}))
       if (text) sent.push({id:crypto.randomUUID(),role:'user',time,text})
       if (!sent.length || origin.phase==='thinking' || origin.phase==='working') return
@@ -132,7 +131,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       last.quote = draft.quote
       if (origin.messages.at(-1)?.time!==time) sent[0].divider = time
       if (origin.room) return postToRoom(origin,origin.room,draft,sent,last)
-      const title = origin.title==='新旁聊' ? (text || sent[0].file!.name).slice(0,18) : origin.title
+      const title = origin.title===newSideChat && !origin.messages.length ? (text || sent[0].file!.name).slice(0,48) : origin.title
       update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:'thinking'}))
       generate(id,last,draft)
     },
@@ -144,7 +143,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     async answer(id,messageId,requestId,result,note) {
       const origin = thread(id)
       const card = origin.messages.find(m=>m.id===messageId && m.card?.id===requestId)!.card!
-      const time = messageTime()
+      const time = clock.format()
       const reply:Message = {id:crypto.randomUUID(),role:'agent',time,text:receipt(card,result)}
       const generating = origin.phase==='thinking' || origin.phase==='working'
       update(id,t=>{

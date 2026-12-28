@@ -1,4 +1,4 @@
-// getSnapshot 在数据未改变时必须返回同一引用，供 React 订阅读取。
+// Return the same reference from getSnapshot until the data changes so React can subscribe correctly.
 export type Source<T> = {
   getSnapshot: () => T
   subscribe: (notify: () => void) => () => void

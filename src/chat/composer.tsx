@@ -79,12 +79,12 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
     {mentions.options}
     <div className="composer" data-expanded={expanded}>
       <Lens/>
-      {room && <div className="room-target" title={room.title}>发至 · {room.title}</div>}
+      {room && <div className="room-target" title={room.title}>To · {room.title}</div>}
       <div className="quote-slot" inert={!draft.quote}>
         <div>
           <div className="draft-quote">
-            <div>回复 {draft.quote?.author}<span>{draft.quote?.excerpt}</span></div>
-            <button className="round" aria-label="取消回复" onClick={()=>{change({quote:undefined});input.current?.focus()}}>
+            <div>Replying to {draft.quote?.author}<span>{draft.quote?.excerpt}</span></div>
+            <button className="round" aria-label="Cancel reply" onClick={()=>{change({quote:undefined});input.current?.focus()}}>
               <Icon name="close" size={16}/>
             </button>
           </div>
@@ -93,7 +93,7 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
       {!!draft.files.length && <div className="draft-files">{draft.files.map((file,i)=>
         <div className="draft-attachment" key={i}>
           <Icon name="file"/><span>{file.name}</span>
-          <button className="round" aria-label={'移除 '+file.name}
+          <button className="round" aria-label={'Remove '+file.name}
             onClick={()=>change({files:draft.files.filter((_,j)=>j!==i)})}><Icon name="close" size={14}/></button>
         </div>)}</div>}
       <div className="input-line">
@@ -101,11 +101,11 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
           if(e.target.files?.length) attach(e.target.files)
           e.target.value=''
         }}/>
-        <button className="round" disabled={paused} aria-label="附加文件" title="附加文件" onClick={()=>picker.current?.click()}><Icon name="plus" size={18}/></button>
-        {room && !recording && <button className="round room-at" aria-label="提及成员或 Agent" title="提及成员或 Agent"
+        <button className="round" disabled={paused} aria-label="Attach file" title="Attach file" onClick={()=>picker.current?.click()}><Icon name="plus" size={18}/></button>
+        {room && !recording && <button className="round room-at" aria-label="Mention a member or Agent" title="Mention a member or Agent"
           aria-expanded={mentions.open} onMouseDown={e=>e.preventDefault()} onClick={mentions.open?mentions.close:mentions.insert}>@</button>}
-        {recording ? <div className="voice-preview">模拟语音输入中…</div> :
-          <textarea aria-label="消息" placeholder={room?'发消息，@ 提及成员或 Agent':placeholder || '消息'} rows={1} ref={input} value={draft.text}
+        {recording ? <div className="voice-preview">Simulated voice input…</div> :
+          <textarea aria-label="Message" placeholder={room?'Message the Room. Type @ to mention a member or Agent.':placeholder || 'Message'} rows={1} ref={input} value={draft.text}
             aria-describedby={paused?'approval-hint':undefined}
             aria-controls={mentions.open?'room-mentions':undefined}
             aria-activedescendant={mentions.selected && 'mention-'+mentions.selected.id}
@@ -132,12 +132,12 @@ export function Composer({drafts,threadId,send,stop,busy,input,enterToSend,toast
                 submit()
               }
             }}/>}
-        {busy ? <button className="round primary" title="停止生成" aria-label="停止生成" onClick={stop}><Icon name="stop" size={18}/></button>
-          : ready ? <button className="round primary" disabled={paused} title={paused?'请先处理上方的批准请求':'发送'} aria-label="发送" onClick={submit}><Icon key="send" name="send" size={20}/></button>
-          : <button className="round" title={recording?'结束模拟语音':'语音输入'} aria-label={recording?'结束模拟语音':'语音输入'} onClick={()=>{
+        {busy ? <button className="round primary" title="Stop generating" aria-label="Stop generating" onClick={stop}><Icon name="stop" size={18}/></button>
+          : ready ? <button className="round primary" disabled={paused} title={paused?'Resolve the approval request above first':'Send'} aria-label="Send" onClick={submit}><Icon key="send" name="send" size={20}/></button>
+          : <button className="round" title={recording?'Stop simulated voice input':'Voice input'} aria-label={recording?'Stop simulated voice input':'Voice input'} onClick={()=>{
             setRecording(!recording)
-            if (recording) change({text:'帮我整理一下今天的会议记录。'})
-            else toast('语音演示，未开启麦克风')
+            if (recording) change({text:'Summarize today\'s meeting notes.'})
+            else toast('Voice input demo. Microphone is off.')
           }}><Icon name={recording?'stop':'mic'} size={18}/></button>}
       </div>
     </div>

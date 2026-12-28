@@ -145,17 +145,20 @@
   color: var(--ink);
   font-size: 12px;
   font-weight: 400;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-wrap: balance;
   pointer-events: none;
   opacity: 0;
 }
-/* 顶部有留白时提示浮在图标上方，滚动后在按钮内显示，避免被吸顶边缘裁掉。 */
+/* Keep the hint above the icon at the top; once scrolled, move it inside the button to avoid clipping. */
 @container agent-scroll not scroll-state(scrollable: top) {
   .ap-tabs button::after {
     inset: auto auto calc(100% + 10px);
     padding: 6px 9px;
     border-radius: 9px;
+    white-space: nowrap;
   }
+  .ap-tabs button:first-child::after { left: 0; }
 }
 .ap-tabs button:focus-visible::after { opacity: 1; }
 @media (hover: hover) {

@@ -11,7 +11,7 @@ const fileTitle = (file: ChatFile) => file.name.replace(/\.(md|markdown)$/i, '')
 
 export function FileCard({ file, preview = false }: { file: ChatFile; preview?: boolean }) {
   const showPreview = preview && isMarkdown(file)
-  const type = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : '文件'
+  const type = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : 'File'
   return <div className={showPreview ? 'file-card has-preview' : 'file-card'}>
     {showPreview && <div className="file-thumb" aria-hidden="true" inert>
       <Markdown text={file.text ?? ''} className="file-page" />
@@ -28,14 +28,14 @@ export function FileCard({ file, preview = false }: { file: ChatFile; preview?: 
 }
 
 const formats = [
-  { command: 'bold', label: '加粗', content: <b>B</b> },
-  { command: 'italic', label: '斜体', content: <i>I</i> },
-  { command: 'h1', label: '一级标题', content: 'H1' },
-  { command: 'h2', label: '二级标题', content: 'H2' },
-  { command: 'h3', label: '三级标题', content: 'H3' },
-  { command: 'insertUnorderedList', label: '项目列表', content:
+  { command: 'bold', label: 'Bold', content: <b>B</b> },
+  { command: 'italic', label: 'Italic', content: <i>I</i> },
+  { command: 'h1', label: 'Heading 1', content: 'H1' },
+  { command: 'h2', label: 'Heading 2', content: 'H2' },
+  { command: 'h3', label: 'Heading 3', content: 'H3' },
+  { command: 'insertUnorderedList', label: 'Bulleted list', content:
     <svg viewBox="0 0 22 18"><path d="M6 4h14M6 9h14M6 14h14M2 4h.2M2 9h.2M2 14h.2"/></svg> },
-  { command: 'insertOrderedList', label: '编号列表', content:
+  { command: 'insertOrderedList', label: 'Numbered list', content:
     <svg viewBox="0 0 22 18">
       <path d="M7 4h13M7 9h13M7 14h13"/>
       <text x="1" y="6">1</text><text x="1" y="11">2</text><text x="1" y="16">3</text>
@@ -60,12 +60,12 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
   const [menu, setMenu] = useState<HTMLButtonElement | null>(null)
   const [active, setActive] = useState<string[]>([])
   const article = useRef<HTMLDivElement>(null)
-  // 编辑时保留浏览器的光标和撤销历史，工具栏变化不重新渲染正文。
+  // Keep the browser's selection and undo history while toolbar state changes.
   const [initial] = useState(file.text ?? '')
   const [draft, setDraft] = useState(initial)
   const dirty = useRef(false)
 
-  // 编辑中的文本由浏览器持有。只有保存或打开文件操作菜单时才需要完整的 Markdown。
+  // Read the editable DOM only when saving or opening the file menu.
   function readDraft() {
     if (!dirty.current) return draft
     const text = toMarkdown(article.current!).trim()
@@ -96,49 +96,49 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
     downloadFile(editable ? {name:file.name,text:draft} : file)
   }
 
-  return <section className="file-view" aria-label="文件预览">
+  return <section className="file-view" aria-label="File preview">
     <header className="file-toolbar">
       <div className="file-heading">
-        <button title="收起或展开聊天" aria-pressed={expanded} onClick={() => setExpanded(toggleChat())}>
+        <button title="Collapse or expand chat" aria-pressed={expanded} onClick={() => setExpanded(toggleChat())}>
           <Icon name="panel" size={22} />
         </button>
         <span title={file.name}>{fileTitle(file)}</span>
-        {rawRtf && <small>原始文本</small>}
+        {rawRtf && <small>Raw text</small>}
       </div>
-      {editable && onEdit && !raw && <div className="file-formats" role="toolbar" aria-label="文本格式"
+      {editable && onEdit && !raw && <div className="file-formats" role="toolbar" aria-label="Text formatting"
         onMouseDown={event => event.preventDefault()}>
         {formats.map(({ command, label, content }) => <button key={command} title={label} aria-label={label}
           aria-pressed={active.includes(command)} onClick={() => applyFormat(command)}>{content}</button>)}
         <Lens/>
       </div>}
       <div className="file-actions">
-        {rawRtf && <button title="下载原文件" aria-label="下载原文件" onClick={download}>
+        {rawRtf && <button title="Download original file" aria-label="Download original file" onClick={download}>
           <Icon name="download" size={19} />
         </button>}
-        <button aria-expanded={!!menu} title="更多" onClick={event => {
+        <button aria-expanded={!!menu} title="More" onClick={event => {
           readDraft()
           setMenu(menu ? null : event.currentTarget)
         }}>
           <Icon name="more" size={22} />
         </button>
-        <button title="关闭文件" onClick={close}><Icon name="close" size={20} /></button>
+        <button title="Close file" onClick={close}><Icon name="close" size={20} /></button>
         <Lens/>
         {menu && <Popover anchor={menu} close={() => setMenu(null)}>
           <div className="file-menu" onClick={() => setMenu(null)}>
             {editable && <button onClick={() => setRaw(!raw)}>
-              <Icon name="code" size={17} />{raw ? '查看预览' : '查看源代码'}
+              <Icon name="code" size={17} />{raw ? 'View preview' : 'View source'}
             </button>}
-            {hasText && <button onClick={() => copyText(draft, toast)}><Icon name="copy" size={17} />复制</button>}
-            {!rawRtf && <button onClick={download}><Icon name="download" size={17} />下载</button>}
-            {editable && <button onClick={() => window.print()}><Icon name="file" size={17} />下载为 PDF</button>}
-            {remove && <button data-action="remove" onClick={remove}><Icon name="trash" size={17} />删除</button>}
+            {hasText && <button onClick={() => copyText(draft, toast)}><Icon name="copy" size={17} />Copy</button>}
+            {!rawRtf && <button onClick={download}><Icon name="download" size={17} />Download</button>}
+            {editable && <button onClick={() => window.print()}><Icon name="file" size={17} />Download as PDF</button>}
+            {remove && <button data-action="remove" onClick={remove}><Icon name="trash" size={17} />Delete</button>}
           </div>
         </Popover>}
       </div>
     </header>
     <div className="file-scroll">
       {editable && <Markdown text={initial} className="file-page" contentEditable={!!onEdit} suppressContentEditableWarning
-        hidden={raw} ref={article} aria-label="Markdown 正文" spellCheck={false}
+        hidden={raw} ref={article} aria-label="Markdown content" spellCheck={false}
         onMouseUp={refreshFormat} onKeyUp={refreshFormat}
         onPaste={event => {
           event.preventDefault()
@@ -159,7 +159,7 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
       </div>}
       {!hasText && file.blob?.type.startsWith('image/') && <ImagePreview blob={file.blob} />}
       {!hasText && !file.blob?.type.startsWith('image/') && <div className="file-unsupported">
-        <FileCard file={file} /><p>暂不支持此格式的预览</p><button onClick={download}>下载文件</button>
+        <FileCard file={file} /><p>Preview is not available for this file type.</p><button onClick={download}>Download file</button>
       </div>}
     </div>
   </section>
@@ -184,7 +184,7 @@ function toMarkdown(node: Node, index = 0): string {
     rows.splice(1, 0, Array.from(node.querySelectorAll('th'), cell => cell.dataset.marker || '---'))
     return rows.map(row => '| ' + row.join(' | ') + ' |').join('\n')
   }
-  // 编号只计算元素兄弟，忽略列表项之间的空白文本。
+  // Count element siblings only; whitespace text nodes do not affect list numbers.
   let position = 0
   const inner = Array.from(node.childNodes, child =>
     toMarkdown(child, child instanceof Element ? position++ : 0)

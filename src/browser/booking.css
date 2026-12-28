@@ -10,7 +10,7 @@
   scrollbar-width: thin;
   background: light-dark(white,#141d1e);
   color: light-dark(#182a29,#e1f0ec);
-  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .booking-brand, .booking-brand span, .booking-filters label, .booking-room {
@@ -39,7 +39,7 @@
 .booking-content h1 { margin: 0 0 20px; font-size: 26px; font-weight: 650; }
 .booking-content h2 { margin: 30px 0 14px; font-size: 16px; }
 .booking-content h2 span { margin-left: 5px; color: var(--slate); font-weight: 500; }
-.booking-filters { display: grid; grid-template-columns: 1fr 120px 172px; gap: 10px; }
+.booking-filters { display: grid; grid-template-columns: minmax(0,1fr) 198px 172px; gap: 10px; }
 .booking-filters label {
   gap: 8px;
   padding: 0 11px;
@@ -102,7 +102,7 @@
   .booking-content { padding: 20px 0; }
   .booking-content h1 { margin-bottom: 14px; font-size: 22px; }
   .booking-content h2 { margin: 21px 0 10px; }
-  .booking-filters { grid-template-columns: 2fr 3fr; gap: 8px; }
+  .booking-filters { grid-template-columns: 1fr 1fr; gap: 8px; }
   .booking-filters label:first-child { grid-column: span 2; }
   .booking-room { padding: 12px; gap: 10px; }
   .booking-art { width: min(22cqw,105px); }
@@ -110,6 +110,10 @@
   .booking-info strong { font-size: 16px; }
   .booking-time { display: none; }
   .booking-select { width: 58px; font-size: 12px; }
+}
+@container booking (max-width:440px) {
+  .booking-filters { grid-template-columns: 1fr; }
+  .booking-filters label:first-child { grid-column: auto; }
 }
 @container booking (max-width:350px) {
   .booking-art { display: none; }

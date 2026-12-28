@@ -1,7 +1,7 @@
 import type { Source } from '../data/source'
 
 export const statusLabels = {
-  idle: '已连接', thinking: '思考中', working: '执行中', done: '已完成', offline: '已离线',
+  idle: 'Connected', thinking: 'Thinking', working: 'Working', done: 'Done', offline: 'Offline',
 }
 
 export type Agent = { name: string; status: keyof typeof statusLabels }

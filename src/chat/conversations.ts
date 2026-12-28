@@ -15,7 +15,7 @@ export function useConversations() {
 export type Drafts = ReturnType<typeof createDrafts>
 const emptyDraft:Draft = {text:'',files:[]}
 
-// 输入只通知编辑区。切换会话和页面时不丢草稿，也不触发会话或事项的数据订阅。
+// Input updates only the editor. Drafts survive thread and panel switches without refreshing thread or work data.
 function createDrafts() {
   const state = createSource(new Map<string,Draft>())
   const read = (id:string)=>state.getSnapshot().get(id) ?? emptyDraft

@@ -11,7 +11,7 @@ export type ApprovalInfo = {
 }
 
 export function approvalAction(approval:ApprovalInfo) {
-  return approval.simulated?'模拟批准':'允许'
+  return approval.simulated?'Approve':'Allow'
 }
 
 export type Answer = {kind:'allow'|'deny'} | {kind:'choice'; choiceId:string}
@@ -29,6 +29,6 @@ export type ChatRequest = {
 )
 
 export function answerLabel(result:Answer, choices?:Choice[]) {
-  if (result.kind==='choice') return choices?.find(c=>c.id===result.choiceId)?.label ?? '已选择'
-  return result.kind==='allow'?'已允许':'已拒绝'
+  if (result.kind==='choice') return choices?.find(c=>c.id===result.choiceId)?.label ?? 'Selected'
+  return result.kind==='allow'?'Allowed':'Rejected'
 }

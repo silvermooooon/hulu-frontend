@@ -29,15 +29,15 @@ export function SessionProvider({open,children}:{open:OpenSession;children:React
 
   if (!session) return <main className="hulu-login">
     {failed ? <>
-      <h1>无法加载工作区</h1>
-      <button onClick={()=>{setFailed(false);retry(attempt+1)}}>重试</button>
-    </> : <p role="status">正在加载工作区…</p>}
+      <h1>Could not load the workspace</h1>
+      <button onClick={()=>{setFailed(false);retry(attempt+1)}}>Retry</button>
+    </> : <p role="status">Loading workspace…</p>}
   </main>
   return <SessionContext.Provider value={session}>
     {children}
-    {actionError && <Dialog title="操作未完成" close={()=>showError(false)}>
-      <p>请检查连接后重试。</p>
-      <footer><button className="primary" onClick={()=>showError(false)}>知道了</button></footer>
+    {actionError && <Dialog title="Action not completed" close={()=>showError(false)}>
+      <p>Check your connection and try again.</p>
+      <footer><button className="primary" onClick={()=>showError(false)}>Got it</button></footer>
     </Dialog>}
   </SessionContext.Provider>
 }

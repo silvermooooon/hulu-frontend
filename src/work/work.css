@@ -134,6 +134,7 @@
 .work-open > svg { grid-area: 1 / 4 / 3; justify-self: end; }
 .work-clear { padding: 8px 2px; margin: 0; }
 .work-result { color: var(--success,#086855); font-size: 13px; font-weight: 550; }
+.work-open .work-result { max-width: min(14em, 42vw); text-align: right; }
 .work-result[data-rejected=true] { color: light-dark(#bb3638,var(--danger)); }
 
 dialog.work-detail { width: min(470px, 100% - 28px); max-height: 90dvh; overflow-wrap: anywhere; }

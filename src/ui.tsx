@@ -128,7 +128,7 @@ export function Dialog({title, close, children, className='', dismissRef}:Dialog
     onCancel={event=>{event.preventDefault();dismiss()}}
     onClick={event => { if (event.target === ref.current) dismiss() }}>
     <div className="dialog-body">
-      <header><h2>{title}</h2><button className="round" aria-label="关闭" onClick={dismiss}><Icon name="close" size={18}/></button></header>
+      <header><h2>{title}</h2><button className="round" aria-label="Close" onClick={dismiss}><Icon name="close" size={18}/></button></header>
       {children}
     </div>
   </dialog>, document.body)
@@ -141,7 +141,7 @@ export function SplitHandle({label,onResize}:{label:string; onResize:(width?:num
     const start = separator.getBoundingClientRect().left - pane.getBoundingClientRect().width
     let width:number | undefined
     separator.setPointerCapture(event.pointerId)
-    // 拖动时只改当前分栏，松手后再保存两种布局共用的宽度。
+    // Update only this pane while dragging, then save the shared width on release.
     separator.onpointermove = e=>{
       width = Math.max(0,e.clientX - start)
       pane.style.width = width+'px'
@@ -164,8 +164,8 @@ export function SplitHandle({label,onResize}:{label:string; onResize:(width?:num
 export async function copyText(text: string, toast: (message:string)=>void) {
   try {
     await navigator.clipboard.writeText(text)
-    toast('已复制')
+    toast('Copied.')
   } catch {
-    toast('无法访问剪贴板，请手动复制')
+    toast('Clipboard access is unavailable. Copy the text manually.')
   }
 }

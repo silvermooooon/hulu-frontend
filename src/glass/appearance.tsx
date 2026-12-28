@@ -52,6 +52,6 @@ export function syncThemeColor() {
 
 export function useAppearance() {
   const state = useContext(AppearanceContext)
-  if (!state) throw new Error('外观控件需要 Appearance')
+  if (!state) throw new Error('Appearance controls require Appearance')
   return state
 }

@@ -5,7 +5,8 @@ import type { Thread } from '../chat/model'
 import { Icon } from '../ui'
 import './workMode.css'
 
-export const modeNames = {personal:'个人工作',team:'团队协作'}
+export const modeNames = {personal:'Personal workspace',team:'Team workspace'}
+export const modeLabels = {personal:'Personal',team:'Team'}
 export type WorkMode = keyof typeof modeNames
 export type WorkPanel = 'agent' | 'room'
 type Place = {id:string; opened?:string; expanded:boolean}
@@ -23,14 +24,14 @@ export function useWorkMode(mode:WorkMode, color:string, {id,opened,expanded}:Pl
 
   useLayoutEffect(()=>{
     document.documentElement.dataset.workMode = mode
-    document.title = mode==='team'?'Hulu · 团队协作':'Hulu · 个人工作区'
+    document.title = mode==='team'?'Hulu · Team workspace':'Hulu · Personal workspace'
     syncThemeColor()
   },[mode])
 
   useLayoutEffect(()=>()=>{
     delete document.documentElement.dataset.workMode
     delete document.documentElement.dataset.prefColor
-    document.title = 'Hulu · 个人工作区'
+    document.title = 'Hulu · Personal workspace'
     syncThemeColor()
   },[])
 
@@ -47,15 +48,15 @@ export function WorkModeSwitch({mode,unread,select}:{
   unread:boolean
   select:(next:WorkMode)=>void
 }) {
-  return <div className="work-mode" role="group" aria-label="工作模式">
+  return <div className="work-mode" role="group" aria-label="Workspace mode">
     {(['personal','team'] as const).map(key=>{
       const team = key==='team'
       const active = key===mode
       return <TransitionButton key={key} aria-pressed={active} data-mode={key}
-        aria-description={team && unread?'有未读 Room 消息':undefined}
+        aria-description={team && unread?'Unread room messages':undefined}
         transition={!active} onClick={()=>select(key)}>
         <Icon name={active?'check':team?'room':'person'} size={18}/>
-        {modeNames[key]}
+        {modeLabels[key]}
         {team && unread && <i className="mode-unread" aria-hidden="true"/>}
       </TransitionButton>
     })}

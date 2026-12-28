@@ -16,5 +16,5 @@ export type HuluClient = {
   settings: SettingsService
 }
 
-// 一次登录对应一个实例。退出或卸载时 signal 取消该实例的后台工作。
+// Each sign-in creates an instance. Aborting the signal cancels its background work on logout or unmount.
 export type OpenSession = (signal:AbortSignal)=>Promise<HuluClient>

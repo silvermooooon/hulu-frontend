@@ -16,44 +16,44 @@ const message = '#message-liked'
 const steps:Cue[] = [
   [800,showModes],
   [1000,()=>{
-    label('团队协作',true)
+    label('Team collaboration',true)
     tap('.work-mode [data-mode="team"]')
   }],
   [2250,showModes],
   [1000,()=>{
-    label('个人工作',true)
+    label('Personal workspace',true)
     tap('.work-mode [data-mode="personal"]')
   }],
   [1750,()=>{
-    label('消息与引用')
+    label('Messages and replies')
     document.querySelector(message)!.setAttribute('data-show-actions','')
   }],
-  [550,()=>tap(message+' [aria-label="留下心情"]')],
+  [550,()=>tap(message+' [aria-label="Add a reaction"]')],
   [800,()=>tap('.emoji-list button:nth-child(2)')],
   [850,()=>{
-    tap(message+' [aria-label="回复"]')
+    tap(message+' [aria-label="Reply"]')
     document.querySelector(message)!.removeAttribute('data-show-actions')
   }],
-  [700,()=>typeText('.input-line textarea','再发一份')],
-  [400,()=>typeText('.input-line textarea','再发一份复测文件')],
-  [300,()=>typeText('.input-line textarea','再发一份复测文件，我先填旧版。')],
-  [650,()=>tap('.input-line [aria-label="发送"]')],
+  [700,()=>typeText('.input-line textarea','Send another')],
+  [400,()=>typeText('.input-line textarea','Send another review file')],
+  [300,()=>typeText('.input-line textarea',"Send another review file. I'll fill in the old version first.")],
+  [650,()=>tap('.input-line [aria-label="Send"]')],
   [4450,()=>{
-    label('文件分栏',true)
+    label('File preview',true)
     tap('.stream .row:last-child .file-bubble')
   }],
-  [1450,()=>tap('.file-actions [title="更多"]')],
+  [1450,()=>tap('.file-actions [title="More"]')],
   [950,()=>tap('.file-menu button:first-child')],
-  [1200,()=>tap('.file-actions [title="关闭文件"]')],
+  [1200,()=>tap('.file-actions [title="Close file"]')],
   [800,()=>{
-    label('助手面板',true)
+    label('Agent panel',true)
     tap('.agent-trigger')
   }],
-  [1350,()=>tap('.ap-tabs [aria-label="批准记录"]')],
-  [1150,()=>tap('.ap-tabs [aria-label="身份"]')],
+  [1350,()=>tap('.ap-tabs [aria-label="Approvals"]')],
+  [1150,()=>tap('.ap-tabs [aria-label="Identity"]')],
   [1300,()=>tap('.ap-close')],
   [780,()=>{
-    label('点子与事项')
+    label('Ideas and tasks')
     tap('.nav-ideas')
   }],
   [1100,()=>tap('.wp-mark[aria-pressed=false]')],
@@ -61,13 +61,13 @@ const steps:Cue[] = [
   [1200,()=>tap('.work-tabs button:last-child')],
   [1100,()=>tap('.goal-title')],
   [1500,()=>{
-    label('搜索与定位')
+    label('Search and navigation')
     tap('.nav-search')
   }],
-  [950,()=>typeText('.query input','分享')],
-  [420,()=>typeText('.query input','分享会')],
+  [950,()=>typeText('.query input','Share')],
+  [420,()=>typeText('.query input','Share-out')],
   [1200,()=>tap('.results [aria-selected=true]')],
-  [1600,()=>label('演示结束')],
+  [1600,()=>label('Demo complete')],
 ]
 
 let index = 0
@@ -111,7 +111,7 @@ function playing(play:boolean) {
     timer = 0
   }
   bar.classList.toggle('paused',!play)
-  pause.querySelector('span')!.textContent = play?'暂停':index?'继续':'播放'
+  pause.querySelector('span')!.textContent = play?'Pause':index?'Resume':'Play'
 }
 
 function next() {
@@ -119,7 +119,7 @@ function next() {
     steps[index][1]()
   } catch (error) {
     console.error(error)
-    label('演示中断')
+    label('Demo interrupted')
     pause.hidden = true
     return
   }
@@ -149,7 +149,7 @@ function pointAt(target:Element) {
 }
 
 function showModes() {
-  label('悬停头像',true)
+  label('Hover over an avatar',true)
   const avatar = document.querySelector<SVGElement>('.agent-trigger .avatar')!
   if (!reduced.matches) {
     pointAt(avatar)
@@ -160,7 +160,7 @@ function showModes() {
 
 function tap(selector:string) {
   const target = document.querySelector<HTMLButtonElement>(selector)
-  if (!target) throw new Error('找不到演示控件 '+selector)
+  if (!target) throw new Error('Demo control not found: '+selector)
   if (!reduced.matches) {
     pointAt(target)
     touch.animate([{opacity:.85,scale:.55},{opacity:0,scale:1.6}],{duration:470,easing:'ease-out'})

@@ -9,7 +9,7 @@ export const SessionContext = createContext<Session | null>(null)
 
 export function useSession() {
   const value = useContext(SessionContext)
-  if (!value) throw new Error('Hulu 组件需要 SessionProvider')
+  if (!value) throw new Error('Hulu components require SessionProvider')
   return value
 }
 

@@ -10,7 +10,7 @@ import { Lens } from '../glass/lens'
 import { counts } from '../rooms/model'
 import { modeNames } from './workMode'
 
-const routes = {chat:'聊天', search:'搜索', feed:'动态', ideas:'点子', goals:'我的事项', spaces:'资源库', settings:'设置'}
+const routes = {chat:'Main chat', search:'Search', feed:'Feed', ideas:'Ideas', goals:'My work', spaces:'Library', settings:'Settings'}
 export type Destination = keyof typeof routes
 
 export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; navigate:(key:Destination)=>void; pendingCount?:number}) {
@@ -20,7 +20,7 @@ export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; n
     const count = key==='goals' ? pendingCount : 0
     return <button key={key} className={'nav-'+key} aria-label={routes[key]}
       data-tip={dismissedTip===key ? undefined : routes[key]}
-      aria-description={count ? count+' 项待处理' : undefined}
+      aria-description={count ? count+' pending' : undefined}
       aria-current={active===key?'page':undefined}
       onPointerLeave={()=>setDismissedTip(undefined)}
       onClick={event=>{
@@ -32,7 +32,7 @@ export function Rail({active, navigate, pendingCount=0}:{active:Page | 'chat'; n
       {count>0 && <span key={count} className="pending-count">{count}</span>}
     </button>
   }
-  return <nav className="rail" aria-label="功能">
+  return <nav className="rail" aria-label="Main navigation">
     {item('chat')}{item('search')}{item('feed')}{item('ideas')}{item('goals')}
     <hr/>{item('spaces')}{item('settings')}
     <AppearanceSwitch/>
@@ -53,7 +53,7 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
   const team = !!current.room
   const mode = team?'team':'personal'
   const [collapsed,setCollapsed] = useState({team:false,personal:false})
-  const createLabel = team?'新建 Room':'新旁聊'
+  const createLabel = team?'New room':'New side chat'
   const [menu,setMenu] = useState<{anchor:HTMLButtonElement; thread?: Thread}>()
   const [editing, edit] = useState<Thread>()
   const [archived, showArchived] = useState(false)
@@ -79,26 +79,26 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
       <button className="thread-title" title={thread.title} onClick={()=>visit(thread.id)}>
         <Icon name="room" size={19}/>
         <span><strong>{thread.title}</strong><small aria-hidden="true">{counts(thread.room.members)}</small></span>
-        {thread.room.unread && <i className="room-unread" role="img" aria-label="未读"/>}
+        {thread.room.unread && <i className="room-unread" role="img" aria-label="Unread"/>}
       </button>
     </div>
     return <div className="thread" key={thread.id} data-selected={thread.id===current.id}>
       <button className="thread-title" title={thread.title} onClick={()=>visit(thread.id)}>{thread.title}</button>
-      {thread!==main && <button aria-label={thread.title+'的选项'} className="round thread-actions"
+      {thread!==main && <button aria-label={'Options for '+thread.title} className="round thread-actions"
         onClick={e=>setMenu(menu ? undefined : {anchor:e.currentTarget,thread})}><Icon name="more" size={16}/></button>}
     </div>
   }
 
-  return <aside className="thread-list" aria-label="聊天列表">
+  return <aside className="thread-list" aria-label="Chat list">
     <div className="thread-head">
       <h2>{modeNames[mode]}</h2>
-      <button className="round" aria-label="聊天选项" title="聊天选项与已归档" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>
+      <button className="round" aria-label="Chat options" title="Chat options and archive" onClick={e=>setMenu(menu?undefined:{anchor:e.currentTarget})}><Icon name="more" size={16}/></button>
     </div>
-    <button className="thread-search" onClick={search}><Icon name="search" size={18}/>搜索<Lens/></button>
+    <button className="thread-search" onClick={search}><Icon name="search" size={18}/>Search<Lens/></button>
     {!team && row(main)}
     <div className="thread-heading">
       <button aria-expanded={!collapsed[mode]} onClick={()=>setCollapsed({...collapsed,[mode]:!collapsed[mode]})}>
-        {team?'我的 Room':'旁聊'}<Icon name="chevronDown" size={14}/>
+        {team?'Rooms':'Side chats'}<Icon name="chevronDown" size={14}/>
       </button>
       <button className="round" title={createLabel} aria-label={createLabel} onClick={create}>
         <Icon name="plus" size={16}/>
@@ -109,32 +109,32 @@ export function ThreadList({current,main,threads, visit, search, createRoom}:Thr
     </div>}
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)}>
       {chosen ? <>
-        <button onClick={()=>{edit(chosen);setMenu(undefined)}}><Icon name="edit" size={17}/>重命名</button>
-        <button onClick={()=>setArchive(chosen,true)}><Icon name="archive" size={17}/>归档聊天</button>
+        <button onClick={()=>{edit(chosen);setMenu(undefined)}}><Icon name="edit" size={17}/>Rename</button>
+        <button onClick={()=>setArchive(chosen,true)}><Icon name="archive" size={17}/>Archive chat</button>
       </> : <>
         <button onClick={()=>{setMenu(undefined);create()}}><Icon name="plus" size={17}/>{createLabel}</button>
-        <button onClick={()=>{setMenu(undefined);showArchived(true)}}><Icon name="archive" size={17}/>已归档</button>
+        <button onClick={()=>{setMenu(undefined);showArchived(true)}}><Icon name="archive" size={17}/>Archived</button>
       </>}
     </Popover>}
-    {editing && <Dialog close={()=>edit(undefined)} title="重命名旁聊">
+    {editing && <Dialog close={()=>edit(undefined)} title="Rename side chat">
       <form onSubmit={e=>{
         e.preventDefault()
         if (editing.title.trim()) {
           run(chat.rename(editing.id,editing.title.trim()),()=>edit(undefined))
         }
       }}>
-        <input className="field" aria-label="旁聊名称" value={editing.title} autoFocus
+        <input className="field" aria-label="Side chat name" value={editing.title} autoFocus
           onChange={e=>edit({...editing,title:e.target.value})}/>
-        <footer><button className="primary" disabled={!editing.title.trim()}>保存</button></footer>
+        <footer><button className="primary" disabled={!editing.title.trim()}>Save</button></footer>
       </form>
     </Dialog>}
-    {archived && <Dialog title="已归档" close={()=>showArchived(false)}>
-      {!archive.length && <p className="empty-note">暂无已归档的聊天</p>}
+    {archived && <Dialog title="Archived chats" close={()=>showArchived(false)}>
+      {!archive.length && <p className="empty-note">No archived chats</p>}
       {archive.map(t=><div className="archive-row" key={t.id}>
         <span>{t.room?'Room · ':''}{t.title}</span><button onClick={()=>{
           setArchive(t,false)
           setCollapsed({...collapsed,[t.room?'team':'personal']:false})
-        }}>{t.room?'恢复':'取消归档'}</button>
+        }}>{t.room?'Restore':'Unarchive'}</button>
       </div>)}
     </Dialog>}
   </aside>

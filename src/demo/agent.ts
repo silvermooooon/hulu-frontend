@@ -3,64 +3,64 @@ import { createSource } from '../data/source'
 import { browserDemo } from './browser'
 
 const history: [string, Activity[]][] = [
-  ['昨天', [{
-    title:'确认分享对比页给 Samuel', detail:'确认模型能力对比页的查看权限', time:'9:48',
-    steps:[['核对分享范围','仅允许 Samuel 浏览「模型能力对比」页面。'],['查看批准结果','本次查看已获批准，未开放编辑权限。']],
-    summary:'已确认本次分享范围。你可以在批准记录里查看授权详情。',
+  ['Yesterday', [{
+    title:'Confirm access to the comparison page', detail:'Check Samuel’s access to the model comparison page', time:'9:48 AM',
+    steps:[['Review sharing scope','Samuel can view the model comparison page.'],['Check approval result','This view was approved. Edit access was not granted.']],
+    summary:'The sharing scope is confirmed. View access details in Approvals.',
   }]],
 ]
 
 const today: Activity[] = [
   {
-    title:'预演首屏复测的浏览器接管', detail:'示例页已打开，等你接手操作', time:'10:25',
+    title:'Practice browser takeover for onboarding review', detail:'The sample page is open and ready for you to take over', time:'10:25 AM',
     origin:[browserDemo.id,browserDemo.messages.find(m=>m.browser)!.id],
     steps:[
-      ['核对操作范围','这次只在内置浏览器里打开 example.com 的本地示例，停在首页。'],
-      ['准备交接','让子智能体打开示例页，确认可以从聊天进入预览。'],
+      ['Confirm scope','Open the local example.com sample in the built-in browser and leave it on the home page.'],
+      ['Prepare the handoff','Have the subagent open the sample page and confirm it can be previewed from chat.'],
     ],
     childSteps:[
-      ['打开示例页','已在独立标签页载入 example.com 的本地示例。'],
-      ['核对页面','页面标题为 **Example Domain**。\n\n浏览器停在首页，未点击页面里的链接。'],
-      ['返回聊天预览','已将网页缩略图和预览入口放回原对话。'],
+      ['Open sample page','Loaded the local example.com sample in a separate tab.'],
+      ['Check the page','The page title is **Example Domain**.\n\nThe browser is on the home page. No links were clicked.'],
+      ['Return a chat preview','Added a webpage thumbnail and preview link to the original conversation.'],
     ],
-    summary:'示例页已准备好。从原消息打开预览，点「控制浏览器」接手操作，结束后再交还给 Hulu。',
+    summary:'The sample page is ready. Open the preview from the original message, then select “Control browser” to control it. When you are done, return control to Hulu.',
   },
   {
-    title:'整理首屏走查记录', detail:'汇总首次创建任务时遇到的困难', time:'10:13',
-    steps:[['核对现场记录','5 位参与者中有 3 位在欢迎页寻找「跳过」。'],['标记待复测事项','小屏布局与引导入口需要在周五复测。']],
-    summary:'周五再看两件事，参与者能否找到「跳过」，以及小屏是否能直接看到「新建」。',
+    title:'Organize onboarding review notes', detail:'Summarize friction from creating a first task', time:'10:13 AM',
+    steps:[['Review session notes','Three of five participants looked for “Skip” on the welcome screen.'],['Flag items to retest','Retest the small-screen layout and onboarding entry point on Friday.']],
+    summary:'On Friday, check whether participants can find “Skip” and whether “New” is visible on a small screen.',
     origin:['review','walkthrough'],
   },
   {
-    title:'确认周五复测分工', detail:'林清看引导入口，陈竹核对小屏布局', time:'9:42', origin:['main','like'],
-    steps:[['核对分工','两条反馈分别交给设计和前端核对。'],['确认分享范围','你想先留在主聊天里，我用 👍 回复了这条消息。']],
-    summary:'记录单仍在个人工作区，未发送到「产品体验评审」。',
+    title:'Assign Friday retest follow-ups', detail:'Quinn Lin will review onboarding; Zoe Chen will check the small-screen layout', time:'9:42 AM', origin:['main','like'],
+    steps:[['Review assignments','Design and frontend will each check one piece of feedback.'],['Confirm sharing scope','You wanted to stay in the main chat, so I replied to the message with 👍.']],
+    summary:'The notes stay in your Personal workspace and have not been sent to Product review.',
   },
   {
-    title:'核对两条首屏反馈', detail:'对照《首屏走查摘录.rtf》里的参与者原话', time:'9:41', origin:['main','rich-text'],
-    steps:[['03 号的反馈','「介绍一定要看完吗？」周五留意能否独自找到「跳过」。'],['05 号的反馈','「我往下滑了一下，才看到新建。」需要核对小屏上按钮的位置。']],
-    summary:'分开记录跳过引导和找到新建按钮这两个环节，方便复测时判断哪处调整起了作用。',
+    title:'Review two onboarding comments', detail:'Compare participant quotes in “Review excerpts.rtf”', time:'9:41 AM', origin:['main','rich-text'],
+    steps:[['Participant 03','“Do I have to read the whole intro?” Check whether they can find “Skip” on Friday.'],['Participant 05','“I scrolled down a little before I saw New.” Check the button position on small screens.']],
+    summary:'Track onboarding skip and finding the New button separately to see which change helps during retesting.',
   },
   {
-    title:'准备周五首屏复测记录单', detail:'把两版首次创建任务的过程放在一张表里', time:'9:40', origin:['main','sample'],
-    steps:[['拟定现场任务','请参与者为明天要读的文章创建待办，开场时不提示入口。'],['确定记录项','旧版和新版分别记录首次点击、完成用时和参与者原话。']],
-    summary:'《首屏复测记录单.md》已放在主聊天里，可以先填旧版记录。',
+    title:'Prepare Friday’s onboarding retest sheet', detail:'Compare first-task creation in both versions side by side', time:'9:40 AM', origin:['main','sample'],
+    steps:[['Set the test task','Ask participants to create a task for an article they plan to read tomorrow. Do not point out where to start.'],['Choose what to record','For each version, record the first click, time to finish, and participant quotes.']],
+    summary:'“Onboarding review notes.md” is in the main chat. You can start with the old version.',
   },
   {
-    title:'整理模型评估的耗时口径', detail:'比较单列排队时间和计入总耗时两种方案', time:'9:36',
-    steps:[['提取备选方案','从评审讨论中找到了两种统计口径。'],['整理选项','单列排队时间，或将排队时间计入总耗时。']],
-    summary:'已整理两种耗时统计方式，供项目组讨论。',
+    title:'Clarify model evaluation timing', detail:'Compare listing queue time separately with including it in total time', time:'9:36 AM',
+    steps:[['Collect the options','The review discussion surfaced two ways to measure time.'],['Summarize the choices','List queue time separately or include it in total time.']],
+    summary:'The two timing approaches are ready for the project team to discuss.',
     origin:['evaluation','latency'],
   },
 ]
 
 const approvals: ByDate<ApprovalRow> = [
-  ['昨天', [
-    ['分享对比页给 Samuel', '已批准', '9:48', '允许 Samuel 浏览「模型能力对比」页面，仅本次有效。'],
-    ['将会议摘要发至项目空间', '已拒绝', '8:39', '会议摘要保留为个人草稿，未发布到项目空间。'],
+  ['Yesterday', [
+    ['Share comparison page with Samuel', 'Approved', '9:48 AM', 'Samuel can view the model comparison page. This approval applies once.'],
+    ['Share meeting summary with project workspace', 'Rejected', '8:39 AM', 'The meeting summary stays as a personal draft and was not published to the project workspace.'],
   ]],
-  ['12 月 25 日', [
-    ['查看项目进度表', '已批准', '9:17', '只读访问「产品研发」空间中的本周进度表。'],
+  ['Dec 25', [
+    ['View project status report', 'Approved', '9:17 AM', 'View-only access to this week’s status report in the Product development workspace.'],
   ]],
 ]
 
@@ -68,11 +68,11 @@ export function demoAgent():AgentService {
   const state = createSource<AgentData>({
     profile:{
       name:'Hulu',status:'idle',
-      persona:'我是你的工作助手，帮你梳理信息、跟进任务和整理文档。回复时先给出结论，再列出关键依据。',
-      memory:'默认使用中文。周报按进展、风险和下一步计划整理。',
+      persona:'I’m your work assistant. I help organize information, follow up on tasks, and prepare documents. Start with the conclusion, then list the key evidence.',
+      memory:'Write weekly updates with progress, risks, and next steps.',
     },
-    activities:[['今天',today],...history],approvals,
-    schedules:[{id:'monitor',simulated:true,title:'检查首屏复测记录单的更新',interval:'每个工作日上午 9:30',status:'paused',runs:[]}],
+    activities:[['Today',today],...history],approvals,
+    schedules:[{id:'monitor',simulated:true,title:'Check for updates to the onboarding retest sheet',interval:'weekdays at 9:30 AM',status:'paused',runs:[]}],
   })
   return {
     ...state,

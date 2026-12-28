@@ -2,111 +2,111 @@ import { libraryKey, type LibraryRef, type LibraryService, type LibraryState, ty
 import { createSource } from '../data/source'
 
 const spaces = [
-  { name: '产品研发', group: '团队', color: '#91a9bf', date: '昨天', docs: [
-    ['本周项目进度', '林清', `主聊天和文件预览已开放内部体验。本周重点看同事能否从一条引用找到原文，再回到讨论。
+  { name: 'Product engineering', group: 'Team', color: '#91a9bf', date: 'Yesterday', docs: [
+    ['Weekly project progress', 'Quinn Lin', `Main chat and file previews are now available for internal testing. This week, we’re checking whether teammates can follow a citation to the original passage and return to the discussion.
 
-## 本周进展
+## This week
 
-- **聊天**　主聊天和旁聊都能引用回复，切换对话时保留各自的草稿。
-- **文件**　桌面端可以并排看文档和聊天，手机端关闭预览后回到原会话。
-- **访谈**　计划访谈 5 位同事，已完成 3 位，另 2 位待约。
+- **Chat** Main chat and side chats both support quoted replies, and each draft stays with its conversation when you switch chats.
+- **Files** On desktop, documents can sit beside chat. On phones, closing a preview returns you to the original conversation.
+- **Interviews** We planned to talk with five teammates. Three interviews are complete, and two still need to be scheduled.
 
-## 需要确认
+## Questions to resolve
 
-已访谈的三位同事都提到，打开长文档后还要重新找被引用的段落。我们准备对比两个入口，一个定位到文件开头，一个直接定位到原段落。
+All three interview participants said they had to find a cited passage again after opening a long document. We’ll compare two entry points: one opens the beginning of the file, while the other jumps to the original passage.
 
-## 周五复测
+## Friday retest
 
-1. 陈竹准备两版原型，使用同一份周报和同一条引用。
-2. 林清记录找到原文所需的时间、回退次数和同事的原话。
-3. 下午评审复测结果，决定下周是否优先做段落定位。`],
-    ['访谈提纲', '陈竹', `本轮计划访谈 **5 位同事**，已访谈 3 位，另 2 位待约。周五复测时，每人预留 20 分钟。
+1. Zoe Chen will prepare two prototypes using the same weekly report and citation.
+2. Quinn Lin will record how long it takes to find the source, how many times people back out, and what they say.
+3. We’ll review the results in the afternoon and decide whether passage links should be a priority next week.`],
+    ['Interview guide', 'Zoe Chen', `We plan to interview **five teammates** this round. Three interviews are complete, and two remain to be scheduled. Reserve 20 minutes for each person on Friday.
 
-## 开场 · 3 分钟
+## Introduction · 3 minutes
 
-请回想最近一次在聊天里查阅同事发来的文件。当时想确认什么？还记得是怎么找到那段内容的吗？
+Think about the last time you looked up a file a teammate shared in chat. What were you trying to confirm? Do you remember how you found that part of the file?
 
-## 现场操作 · 12 分钟
+## Hands-on tasks · 12 minutes
 
-请对方边操作边说出想法。先观察，不提示入口位置。
+Ask the participant to think aloud while they work. Observe first; don’t point out where to start.
 
-1. 找到项目组上周讨论进度的那段对话。
-2. 打开周报，核对同事引用的交付日期。
-3. 回到聊天，引用原消息回复核对结果。
+1. Find last week’s conversation about the project’s progress.
+2. Open the weekly report and check the delivery date in a teammate’s citation.
+3. Return to chat and reply to the original message with the result.
 
-## 回顾 · 5 分钟
+## Wrap-up · 5 minutes
 
-- 哪一步花的时间最长？当时预期点开后会看到什么？
-- 如果隔天再回来，你会从哪里继续这次讨论？
+- Which step took the longest? What did you expect to see after clicking?
+- If you came back the next day, where would you pick up the discussion?
 
-## 周五记录
+## Friday notes
 
-分别记录两版原型的查找用时、首次点击位置和回退次数。每次停顿留一句原话，访谈结束后再补充观察结论。`],
+For both prototypes, record lookup time, the first place each person clicks, and the number of times they back out. Write down one direct quote for each pause, then add your observations after the interview.`],
   ] },
-  { name: '模型评估', group: '项目', color: '#9bb4a4', date: '昨天', docs: [
-    ['模型能力对比', 'Samuel', `两组模型使用同一批样本与提示词，保留每次运行的完整输出。
+  { name: 'Model evaluation', group: 'Project', color: '#9bb4a4', date: 'Yesterday', docs: [
+    ['Model capabilities comparison', 'Samuel', `Both model groups use the same sample set and prompts. Keep the full output from every run.
 
-## 评审重点
+## Review focus
 
-- **多轮问答**　追问后是否沿用前文已确认的条件。
-- **长文档摘要**　是否遗漏负责人、数字或截止日期。
-- **表格提取**　逐行核对金额、单位和空值。
+- **Multi-turn questions** Does the model keep using conditions confirmed earlier in the conversation?
+- **Long document summaries** Does it leave out an owner, number, or deadline?
+- **Table extraction** Check each row for amounts, units, and empty values.
 
-下一轮分别记录首字延迟和总耗时，排队时间的统计方式在评审前确认。`],
-    ['长文档样本清单', '林清', `首批共 **6 份** 文档，周一与 Samuel 一起评审。
+For the next round, record time to first token and total response time separately. Agree on how queue time is counted before the review.`],
+    ['Long document sample list', 'Quinn Lin', `The first batch has **six documents**. Review them with Samuel on Monday.
 
-## 样本分组
+## Sample groups
 
-1. 产品周报两份，核对百分比与交付日期。
-2. 会议纪要两份，区分讨论建议和已确认的决定。
-3. 项目复盘两份，检查原因与改进措施是否对应。
+1. Two product weekly reports: check percentages and delivery dates.
+2. Two sets of meeting notes: distinguish discussion ideas from confirmed decisions.
+3. Two project retrospectives: check that each cause matches its proposed improvement.
 
-评审前请为每个关键事实标出原文段落，方便有争议时复核。`],
+Before the review, mark the source passage for each key fact so it’s easy to verify anything in dispute.`],
   ] },
-  { name: '设计协作', group: '团队', color: '#b0a7c7', date: '12 月 25 日', docs: [
-    ['文件卡片规范', '陈竹', `文件卡片首先要让读者认出文件，再决定是否打开。
+  { name: 'Design collaboration', group: 'Team', color: '#b0a7c7', date: 'Dec 25', docs: [
+    ['File card guidelines', 'Zoe Chen', `A file card should help readers recognize a file before they decide whether to open it.
 
-## 展示规则
+## Display rules
 
-- 文件名最多展示两行，类型独占一行。
-- Markdown 预览保留标题、列表和代码格式。
-- 暂无预览时保留文件名、类型图标和打开入口。
+- Show a file name on no more than two lines, with its type on a separate line.
+- Keep headings, lists, and code formatting in Markdown previews.
+- When there’s no preview, keep the file name, type icon, and open action visible.
 
-点击缩略图或名称都进入同一份文件。关闭后回到原消息。`],
-    ['窄窗口体验走查', '陈竹', `用手机竖屏和桌面窄分栏各走一遍，先在输入框保留一行草稿。
+Clicking the thumbnail or name should open the same file. Closing it should return to the original message.`],
+    ['Narrow window review', 'Zoe Chen', `Test on a phone in portrait orientation and in a narrow desktop split view. Start with a one-line draft in the input field.
 
-## 检查步骤
+## Steps
 
-1. 引用一条长消息，确认输入框仍能编辑。
-2. 打开附件，检查文件标题、更多菜单和关闭按钮。
-3. 关闭文件，核对聊天位置、引用对象和草稿内容。
+1. Quote a long message and confirm the input field is still editable.
+2. Open an attachment and check its title, more menu, and close button.
+3. Close the file and verify the chat position, quoted message, and draft.
 
-发现遮挡时，附上窗口宽度和复现步骤。`],
+If something is obscured, include the window width and steps to reproduce it.`],
   ] },
-  { name: '新同事入职指南', group: '项目', color: '#d3ae84', date: '12 月 24 日', docs: [
-    ['第一周清单', '林清', `第一周先熟悉团队如何协作，再试着独立完成一件小事。
+  { name: 'New teammate guide', group: 'Project', color: '#d3ae84', date: 'Dec 24', docs: [
+    ['First week checklist', 'Quinn Lin', `Start by learning how the team works together, then try completing one small task on your own.
 
-## 建议安排
+## Suggested plan
 
-1. 周一阅读团队手册，和搭档约一次短聊。
-2. 周二参加一次项目讨论，找到对应的资料和决策记录。
-3. 周三到周四挑一项小任务，和负责人确认完成标准。
-4. 周五展示结果，记下还需要帮助的地方。`],
-    ['团队协作时间', 'Samuel', `## 每周安排
+1. On Monday, read the team handbook and schedule a quick chat with your buddy.
+2. On Tuesday, join a project discussion and find its related documents and decision notes.
+3. On Wednesday or Thursday, pick a small task and confirm the completion criteria with its owner.
+4. On Friday, share your result and note where you still need help.`],
+    ['Team collaboration schedule', 'Samuel', `## Weekly schedule
 
-- **周一上午**　确认本周计划、负责人和需要配合的事项。
-- **周五下午**　轮流分享进展，演示已完成的工作。
+- **Monday morning** Confirm this week’s plan, owners, and dependencies.
+- **Friday afternoon** Take turns sharing progress and showing completed work.
 
-## 异步讨论
+## Async discussions
 
-请附上相关文档，写明需要谁确认、希望何时收到回复。讨论有结果后，把结论补到原消息下方。`],
+Attach the relevant document, say who needs to weigh in, and include a preferred response time. Once the discussion reaches a decision, add the conclusion below the original message.`],
   ] },
 ]
 
 const samples:Resource[] = spaces.flatMap(({name,group,date,color,docs},i)=>{
-  const space:Resource = {id:'space-'+i,kind:'空间',name,group,date,color,cover:([undefined,'bars','shapes','hills'] as const)[i],created:[1,3,2,0][i],modified:4-i}
+  const space:Resource = {id:'space-'+i,kind:'Space',name,group,date,color,cover:([undefined,'bars','shapes','hills'] as const)[i],created:[1,3,2,0][i],modified:4-i}
   return [space,...docs.map(([title,author,body],index):Resource=>({
-    ...space,id:space.id+'-'+index,parent:space.id,kind:'文档',name:title,group:author,body,
+    ...space,id:space.id+'-'+index,parent:space.id,kind:'Document',name:title,group:author,body,
   }))]
 })
 
@@ -115,7 +115,7 @@ const first = (refs:LibraryRef[],target:LibraryRef)=>[target,...without(refs,tar
 
 export function demoLibrary():LibraryService {
   const state = createSource<LibraryState>({
-    items:samples,pinned:[],recent:samples.filter(item=>item.kind==='空间').map(item=>item.id),
+    items:samples,pinned:[],recent:samples.filter(item=>item.kind==='Space').map(item=>item.id),
   })
   return {
     ...state,
@@ -139,9 +139,9 @@ export function demoLibrary():LibraryService {
       const now = Date.now()
       const parent = data.items.find(item=>item.id===input.parent)
       const item:Resource = {
-        ...input,id:crypto.randomUUID(),color:parent?.color || '#819bcc',date:'刚刚',created:now,modified:now,
+        ...input,id:crypto.randomUUID(),color:parent?.color || '#819bcc',date:'Just now',created:now,modified:now,
       }
-      const items = data.items.map(entry=>entry.id===item.parent ? {...entry,date:'刚刚',modified:now} : entry)
+      const items = data.items.map(entry=>entry.id===item.parent ? {...entry,date:'Just now',modified:now} : entry)
       state.set({...data,items:[item,...items],recent:first(data.recent,item.id)})
       return item
     },

@@ -102,6 +102,7 @@ dialog.preferences::backdrop { background:light-dark(#0003,#0006); }
   margin:0;
   position:relative;
 }
+.preferences .appearance-options { flex-wrap:wrap; }
 .preferences .appearance-options strong { font-size:14px; font-weight:400; }
 .pref-row + .pref-row::before, .appearance-options + :is(.pref-row,.appearance-options)::before {
   content:"";
@@ -169,7 +170,7 @@ button.pref-row:hover, label.pref-row:hover { background:var(--pref-hover); }
 }
 .pref-colors button[aria-pressed=true] { box-shadow:0 0 0 2px var(--pref-fill),0 0 0 3.5px var(--ink); }
 .pref-colors button:hover { filter:brightness(.9); }
-.pref-colors [data-pref-color=默认] { --pref-tint:initial; }
+.pref-colors [data-pref-color=Default] { --pref-tint:initial; }
 @media (max-width:670px) {
   dialog.preferences { width:calc(100% - 20px); height:min(670px,100dvh - 24px); border-radius:24px; }
   .pref-layout { display:flex; }
@@ -183,7 +184,7 @@ button.pref-row:hover, label.pref-row:hover { background:var(--pref-hover); }
   .pref-body { padding:0 14px 20px; }
   .pref-row,.preferences .appearance-options { padding:13px 14px; gap:9px; }
   .preferences .appearance-options button { padding-inline:10px; }
-  .pref-poses button { min-width:56px; padding-inline:1px; }
+  .pref-poses button { min-width:80px; }
 }
 @media (forced-colors:active) { .pref-row input { appearance:auto; } }
 

@@ -274,6 +274,23 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .input-line .stop-response { background:var(--soft-fill,var(--hover)); color:var(--ink); }
 .input-line button[aria-busy=true] { cursor:progress; }
 .voice-preview { flex:1; color:var(--muted); padding:6px 0; }
+.draft-confirm { overflow-wrap:anywhere; }
+.draft-context {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:fit-content;
+  max-width:100%;
+  margin-bottom:6px;
+  padding:3px 4px 3px 12px;
+  border-radius:20px;
+  background:var(--soft-fill,#f4f5f6);
+  font-size:13px;
+  color:var(--muted);
+}
+.draft-context span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.draft-context b { color:var(--ink); font-weight:550; }
+.draft-context button.round { width:26px; height:26px; }
 .quote-slot { display:grid; grid-template-rows:1fr; }
 .quote-slot[inert] { grid-template-rows:0fr; visibility:hidden; }
 .quote-slot > div { overflow:hidden; }

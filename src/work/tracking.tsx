@@ -75,7 +75,7 @@ export function TrackingDetail({item,threads,visit,followUp,close,children}:Hulu
       </p>}
       <button className="primary" onClick={()=>{
         close()
-        followUp('About “'+item.title+'”, ')
+        followUp('',{id:item.id,label:item.title,kind:'work'})
       }}>Follow up in chat</button>
     </footer>
   </>

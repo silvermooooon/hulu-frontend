@@ -46,7 +46,8 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
   const showSend = sending || (ready && (canSend || !showStop))
   const sendLabel = sending?'Sending…':paused?'Resolve the approval request above first':pending?'Finish or remove pending uploads':canSend?'Send':'Sending unavailable'
   const stopLabel = stopping?'Stopping…':'Stop generating'
-  const expanded = draft.files.length>0 || (messageQuote && !!draft.quote)
+  const expanded = !!draft.context || draft.files.length>0 || (messageQuote && !!draft.quote)
+  const describedBy = [paused && 'approval-hint',draft.context && 'draft-context'].filter(Boolean).join(' ')
   const mentions = useMentions(room,input,draft.text,change)
   useLayoutEffect(()=>{
     const el = input.current
@@ -83,6 +84,13 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
     <div className="composer" data-expanded={expanded}>
       <Lens/>
       {room && <div className="room-target" title={room.title}>To · {room.title}</div>}
+      {draft.context && <div className="draft-context">
+        <span id="draft-context" title={draft.context.label}>Linked to <b>{draft.context.label}</b></span>
+        <button className="round" aria-label={'Remove link to '+draft.context.label}
+          onClick={()=>{change({context:undefined});input.current?.focus()}}>
+          <Icon name="close" size={13}/>
+        </button>
+      </div>}
       {messageQuote && <div className="quote-slot" inert={!draft.quote}>
         <div>
           <div className="draft-quote">
@@ -113,7 +121,7 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
           aria-expanded={mentions.open} onMouseDown={e=>e.preventDefault()} onClick={mentions.open?mentions.close:mentions.insert}>@</button>}
         {recording ? <div className="voice-preview">Simulated voice input…</div> :
           <textarea aria-label="Message" placeholder={room?'Message the Room. Type @ to mention a member or Agent.':placeholder || 'Message'} rows={1} ref={input} value={draft.text}
-            aria-describedby={paused?'approval-hint':undefined}
+            aria-describedby={describedBy || undefined}
             aria-controls={mentions.open?'room-mentions':undefined}
             aria-activedescendant={mentions.selected && 'mention-'+mentions.selected.id}
             onBlur={mentions.close}

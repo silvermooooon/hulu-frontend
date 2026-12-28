@@ -22,7 +22,8 @@ export type Message = {
 }
 
 export type Quote = { id: string; author: string; excerpt: string }
-export type Draft = { text: string; files: ChatFile[]; quote?: Quote }
+export type DraftContext = {id:string; label:string; kind?:string}
+export type Draft = { text: string; files: ChatFile[]; quote?: Quote; context?:DraftContext }
 export type AttachmentRef = {threadId:string; messageId:string; fileId?:string}
 export type OpenAttachment = (threadId:string,messageId:string,fileId?:string)=>void
 export type StartDiscussion = (title:string, text:string, file?:ChatFile)=>void

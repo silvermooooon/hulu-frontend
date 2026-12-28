@@ -3,7 +3,7 @@ import type { AgentPanel } from './agent/panel'
 import type { CanvasControls } from './browser/canvas'
 import type { BrowserPanel } from './browser/panel'
 import type { BrowserSession } from './browser/session'
-import type { Thread } from './chat/model'
+import type { DraftContext, Thread } from './chat/model'
 import type { FileView } from './files/files'
 import type { Library } from './library/library'
 import type { WorkItem } from './work/model'
@@ -15,7 +15,7 @@ type WorkNavigation = {
   work: Work
   visit: Visit
   close: ()=>void
-  followUp: (text:string)=>void
+  followUp: (text:string, context?:DraftContext)=>void
 }
 
 export type HuluExtensionProps = {

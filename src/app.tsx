@@ -3,6 +3,7 @@ import { useSession, useSnapshot } from './data/session'
 import { useFeatures } from './features'
 import { useExtensions } from './extensions'
 import { threadEnabled, useConversations } from './chat/conversations'
+import { useFollowUp } from './chat/followUp'
 import { Chat } from './chat/chat'
 import { messageFile } from './chat/model'
 import { attachmentActions } from './chat/attachmentActions'
@@ -170,13 +171,10 @@ export function App({logout,beforeLogout}:{logout:()=>void; beforeLogout?:()=>Pr
     })
   }
 
-  // A work item can share the main conversation without creating a separate thread.
-  function followUp(text:string) {
-    const draft = drafts.read(main.id)
-    drafts.change(main.id,{text:draft.text ? draft.text+'\n\n'+text : text})
+  const {followUp,confirmation} = useFollowUp(drafts,main.id,()=>{
     visit(main.id)
     requestAnimationFrame(()=>composer.current?.focus())
-  }
+  })
 
   function requestLogout() {
     if (!beforeLogout) return logout()
@@ -280,6 +278,7 @@ export function App({logout,beforeLogout}:{logout:()=>void; beforeLogout?:()=>Pr
         announceAgentJoin(room.members)
       })}/>}
     <WorkDialog {...{work,visit,followUp}} threads={indexed} toast={text=>toast(text,'work')}/>
+    {confirmation}
     {features.search && modal==='search' && <Search drafts={drafts} threads={indexed} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}

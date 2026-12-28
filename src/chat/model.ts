@@ -8,7 +8,7 @@ export type Message = {
   id: string
   role: 'user' | 'member' | 'agent'
   senderId?: string
-  time: string
+  time?: string
   day?: string
   divider?: string
   text?: string
@@ -29,6 +29,15 @@ export type ChatControls = {
   sending?: boolean
   stopping?: boolean
 }
+export type HistoryRequest = 'earlier' | 'later' | 'latest' | {messageId:string}
+export type HistoryResult = 'loaded' | 'deleted' | 'unavailable'
+export type HistoryEntry = Omit<Message,'text'|'quote'|'reaction'|'browser'|'divider'|'delivery'> & {excerpt?:string}
+export type ThreadHistory = {
+  hasEarlier?: boolean
+  hasLater?: boolean
+  // Ordered summaries let other views find off-page items without loading the conversation.
+  index?: HistoryEntry[]
+}
 export type Thread = {
   id: string
   title: string
@@ -37,10 +46,13 @@ export type Thread = {
   archived?: boolean
   phase?: 'thinking' | 'working' | 'done'
   controls?: ChatControls
+  history?: ThreadHistory
 }
 
 export type ChatState = {threads:Thread[]; mainId:string; selected:string}
 export type ChatService = Source<ChatState> & {
+  // Publish the updated message window before resolving a successful load.
+  loadHistory?: (threadId:string, request:HistoryRequest, signal:AbortSignal)=>Promise<HistoryResult>
   select: (id:string)=>void
   create: (input?:RoomInput | {title:string})=>Promise<string>
   rename: (threadId:string, title:string, goal?:string)=>Promise<void>
@@ -57,4 +69,8 @@ export type ChatService = Source<ChatState> & {
 
 export function messageTitle(message:Message) {
   return message.text || message.file?.name || message.card?.title || message.browser?.title || ''
+}
+
+export function messageStamp({day,time}:Message,separator=' ') {
+  return [day,time].filter(Boolean).join(separator)
 }

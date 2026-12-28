@@ -54,6 +54,17 @@
   line-height:16px;
 }
 .stream .divider:first-child { height:50px; }
+.history-edge { min-height:44px; display:grid; justify-items:center; align-items:center; }
+.history-edge button, .history-status button { color:var(--accent,#2866be); font-size:13px; font-weight:550; }
+.history-edge button { border-radius:20px; padding:7px 14px; }
+.history-edge button:hover { background:var(--soft-fill,#f1f2f3); }
+.history-edge button[aria-busy=true] { color:var(--muted); }
+.history-status {
+  position:absolute; z-index:3; top:var(--read-start); left:50%; transform:translateX(-50%);
+  padding:8px 14px; border-radius:18px; background:var(--raised); box-shadow:var(--shadow);
+  font-size:13px; width:max-content; max-width:90%; text-align:center;
+}
+.history-status button { margin-left:8px; }
 .new-thread { text-align:center; padding-top:max(50px, 22dvh); color:var(--muted); overflow-wrap:anywhere; }
 .new-thread h2 { margin:12px 0 6px; color:var(--ink); font-size:18px; font-weight:550; }
 .new-thread p { margin:0; }

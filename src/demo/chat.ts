@@ -10,8 +10,8 @@ const clock = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'})
 const newSideChat = 'New side chat'
 type Turn = {requestId:string; draft:Draft} | {receipt:Message}
 
-export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>string):ChatService {
-  const threads = initialThreads.map(t=>({...t,controls:{canSend:true}}))
+export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>string, seed=initialThreads):ChatService {
+  const threads = seed.map(t=>({...t,controls:{canSend:true}}))
   const state = createSource<ChatState>({threads:[...threads,...initialRooms],mainId:'main',selected:'main'})
   const read = state.getSnapshot
   const timers = new Map<string,number>()

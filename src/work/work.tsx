@@ -109,8 +109,8 @@ function WorkDetail({work,visit,threads,toast,followUp,item:current}:DetailProps
   const content = <>
     <h3>{title}</h3>
     <div className="work-origin">
-      {thread && !thread.archived && message ?
-        <button onClick={()=>{close(); visit(thread.id,message.id)}} title="Go to original message">
+      {thread && !thread.archived && messageId && (message || thread.history) ?
+        <button onClick={()=>{close(); visit(thread.id,messageId)}} title="Go to original message">
           <Icon name={thread.room?'room':'chat'} size={16}/><span>{source}</span><Icon name="chevronRight" size={14}/>
         </button> : <span>{source}{threadId && (thread?.archived?' · Archived':' · Source unavailable')}</span>}
       {item.due && <span>Due {item.due}</span>}

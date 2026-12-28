@@ -25,7 +25,7 @@ function matches(thread:Thread,key:string,texts?:(string|undefined)[]):Hit[] {
     if (!match && text?.includes(key)) match = m
     if (!key && match) break
     if (key && m.file && (m.file.name.toLowerCase().includes(key) || m.file.text?.toLowerCase().includes(key))) {
-      rows.push({thread,message:m.id,file:true,name:m.file.name,preview:thread.title,stamp:m.day||m.time})
+      rows.push({thread,message:m.id,file:true,name:m.file.name,preview:thread.title,stamp:m.day||m.time||''})
     }
   }
   if (!key || thread.title.toLowerCase().includes(key) || match) {
@@ -105,7 +105,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
         aria-selected={i===index} tabIndex={-1} onMouseMove={()=>choose(i)} onClick={()=>open(hit)}>
         <Icon name={hit.file?'file':hit.thread.room?'room':'chat'} size={18}/>
         <span><strong>{hit.name}</strong><small>{hit.file ? hit.preview : hit.preview || drafts.read(hit.thread.id).text || 'New conversation'}</small></span>
-        <time>{hit.stamp}</time>
+        {hit.stamp && <time>{hit.stamp}</time>}
       </button>)}
       {!hits.length && <p className="empty-note">No results found</p>}
     </div>

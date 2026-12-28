@@ -1,9 +1,10 @@
 import { openDemo } from '../demo'
-import type { OpenSession } from '../root'
+import type { HuluClient } from '../root'
+import { exampleThreads, withHistory } from './history'
 import { exampleWork } from './work'
 
-export const openExample:OpenSession = async signal=>{
-  const client = await openDemo(signal)
+export async function openExample(signal:AbortSignal,retry=false):Promise<HuluClient> {
+  const client = await openDemo(signal,exampleThreads)
   const {mainId} = client.chat.getSnapshot()
-  return {...client,work:exampleWork(client.work,mainId,signal)}
+  return {...client,chat:withHistory(client.chat,signal,retry),work:exampleWork(client.work,mainId,signal)}
 }

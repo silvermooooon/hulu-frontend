@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSession } from '../data/session'
-import type { Thread } from '../chat/model'
+import { messageStamp, type Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { SegmentMark } from '../motion/selection'
 import { RoomDialog, RoomFields } from './form'
@@ -72,7 +72,7 @@ export function RoomPanel({current,agentName,close,openFile,locate,onMembersSave
           {files.map(m=><div key={m.id} className="room-file">
             <button onClick={()=>openFile(m.id)} title={m.file!.name}>
               <Icon name="file" size={21}/>
-              <span>{m.file!.name}<small>{speaker(directory,m.senderId!,agentName).name} · {m.day??'Today'} {m.time}</small></span>
+              <span>{m.file!.name}<small>{[m.senderId && speaker(directory,m.senderId,agentName).name,messageStamp(m)].filter(Boolean).join(' · ')}</small></span>
             </button>
             <button className="round" title="Find message" aria-label={'Find message '+m.file!.name} onClick={()=>locate(m.id)}>
               <Icon name="locate" size={17}/>

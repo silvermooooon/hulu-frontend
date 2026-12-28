@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSession, useSnapshot } from '../data/session'
 import { createSource } from '../data/source'
 import { useFeatures, type UIFeatures } from '../features'
-import type { Draft, Thread } from './model'
+import type { Draft, Message, Thread } from './model'
 
 export function threadEnabled(thread:Thread,mainId:string,{rooms,sideChats}:Pick<UIFeatures,'rooms'|'sideChats'>) {
   return thread.id===mainId || (thread.room ? rooms : sideChats)
@@ -30,8 +30,24 @@ export function useConversations() {
   },[all,mainId,rooms,sideChats,browser])
   const main = threads.find(t=>t.id===mainId)!
   const current = threads.find(t=>t.id===selected && !t.archived) ?? main
+  const indexed = useMemo(()=>threads.some(t=>t.history?.index?.length) ? threads.map(withIndex) : threads,[threads])
   const [drafts] = useState(createDrafts)
-  return {current,main,threads,drafts}
+  return {current,main,threads,indexed,drafts}
+}
+
+// Only the chat stream uses the page window. Other views prefer loaded messages over summaries.
+const projections = new WeakMap<Thread,Thread>()
+function withIndex(thread:Thread) {
+  const index = thread.history?.index
+  if (!index?.length) return thread
+  const cached = projections.get(thread)
+  if (cached) return cached
+  const rows = new Map<string,Message>()
+  for (const {excerpt,...entry} of index) rows.set(entry.id,{...entry,text:excerpt})
+  for (const message of thread.messages) rows.set(message.id,message)
+  const view = {...thread,messages:[...rows.values()]}
+  projections.set(thread,view)
+  return view
 }
 
 export type Drafts = ReturnType<typeof createDrafts>

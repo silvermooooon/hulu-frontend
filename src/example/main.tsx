@@ -12,8 +12,10 @@ function Login({login}:{login:()=>void}) {
   </main>
 }
 
+const retry = new URLSearchParams(location.search).get('retry')==='1'
+
 createRoot(document.getElementById('root')!).render(
-  <HuluRoot open={openExample} Login={Login} initiallyLoggedIn={false}
+  <HuluRoot open={signal=>openExample(signal,retry)} Login={Login} initiallyLoggedIn={false}
     features={{
       rooms:false,sideChats:false,feed:false,ideas:false,goals:false,schedules:false,
       voiceInput:false,messageShare:false,simulatedPermissions:false,connectors:false,

@@ -22,7 +22,7 @@ export function scrollToLatest(el:HTMLElement, finish:()=>void) {
   requestAnimationFrame(step)
 }
 
-export function useMessageMotion(messages:Message[],away:boolean,busy:boolean) {
+export function useMessageMotion(messages:Message[],away:boolean,busy:boolean,loadingHistory=false) {
   const previous = useRef<Message[] | null>(null)
   const typingSpace = useRef(0)
   const typingRef = useCallback((node:HTMLElement|null)=>{
@@ -35,7 +35,7 @@ export function useMessageMotion(messages:Message[],away:boolean,busy:boolean) {
     previous.current = messages
     const replaced = typingSpace.current
     typingSpace.current = 0
-    if (!before || messages===before || document.hidden || !motionAllowed()) return
+    if (loadingHistory || !before || messages===before || document.hidden || !motionAllowed()) return
 
     // Skip restored history, edits and bulk imports. A reply can include text and attachments.
     const count = messages.length-before.length
@@ -58,7 +58,7 @@ export function useMessageMotion(messages:Message[],away:boolean,busy:boolean) {
         {opacity:1,transform:'none'},
       ],{duration:sent?245:195,delay:(i-before.length)*32,fill:'backwards',easing:'cubic-bezier(.17,.8,.24,1)'})
     }
-  },[messages,away,busy])
+  },[messages,away,busy,loadingHistory])
 
   // Existing badges attach before this chat's first layout effect. Later refs run only for changed emoji.
   const badgeRef = useCallback((badge:HTMLElement|null)=>{

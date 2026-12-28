@@ -1,11 +1,12 @@
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useMemo, type RefObject } from 'react'
 import type { Agent } from '../agent/model'
 import { useSession } from '../data/session'
 import { useChatControls } from './controls'
 import type { Drafts } from './conversations'
 import { Composer } from './composer'
 import { MessageRow, type MessageActions } from './messages'
-import { scrollToLatest, useMessageMotion } from './motion'
+import { useMessageMotion } from './motion'
+import { useHistory, type MessageTarget } from './history'
 import { messageTitle, type Thread } from './model'
 import { Icon } from '../ui'
 import './chat.css'
@@ -27,13 +28,15 @@ type ChatProps = Pick<MessageActions,'toast'|'openDetail'|'remove'> & {
   enterToSend: boolean
   panelVisible: boolean
   split: boolean
+  jump?: MessageTarget
+  clearJump: (found:boolean)=>void
   backToMain?: ()=>void
   approval?: Extract<WorkItem,{fromCard:true; kind:'approval'}>
 }
 
-export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,backToMain,approval,toast,openDetail,remove,work}:ChatProps) {
+export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible,split,jump,clearJump,backToMain,approval,toast,openDetail,remove,work}:ChatProps) {
   const {chat,directory,work:tasks,run} = useSession()
-  const {id:threadId, messages, phase, room} = current
+  const {id:threadId, messages, room} = current
   const {open:openWork} = work
   const controls = useChatControls(current,drafts,!!approval)
   const busy = controls.processing
@@ -41,14 +44,11 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
     .filter(item=>item.threadId===threadId && item.messageId)
     .map(item=>[item.messageId,item])),[work.items,threadId])
   const hasRequests = messages.some(m=>m.card)
-  const list = useRef<HTMLDivElement>(null)
-  const stream = useRef<HTMLDivElement>(null)
-  const dock = useRef<HTMLDivElement>(null)
-  const pinnedTop = useRef<number|null>(0)
-  const [away,setAway] = useState(false)
-  const {badgeRef,typingRef} = useMessageMotion(messages,away,busy)
+  const history = useHistory({current,jump,clearJump,panelVisible,split,toast})
+  const {list,stream,dock,away,locate} = history
+  const {badgeRef,typingRef} = useMessageMotion(messages,away,busy,history.loading)
   const actions = useMemo<MessageActions>(()=>({
-    toast, remove, openDetail,
+    toast, remove, openDetail, locate,
     reply(quote) {
       drafts.change(threadId,{quote})
       input.current?.focus()
@@ -61,52 +61,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
       run(tasks.add({threadId,messageId:message.id,title:messageTitle(message),author}),
         ()=>toast('Added to My work'))
     },
-  }),[toast,remove,openDetail,drafts,threadId,input,run,chat,openWork,tasks])
-
-  function pin(el:HTMLDivElement) {
-    el.scrollTop = el.scrollHeight
-    pinnedTop.current = el.scrollTop
-  }
-  function toBottom() {
-    pin(list.current!)
-    setAway(false)
-  }
-  function readPosition(el:HTMLDivElement) {
-    // A scroll from pin() can arrive after the next line wrap, before ResizeObserver runs.
-    if (el.scrollTop===pinnedTop.current || !el.clientHeight) return
-    const reading = el.scrollHeight-el.scrollTop-el.clientHeight>40
-    pinnedTop.current = reading ? null : el.scrollTop
-    setAway(reading)
-  }
-  useLayoutEffect(()=>{
-    const el = list.current!, controls = dock.current!
-    let height = 0
-    const align = ()=>{
-      const next = controls.offsetHeight
-      if (height!==next) {
-        height = next
-        el.style.setProperty('--dock-height',height+'px')
-      }
-      if (pinnedTop.current!==null && el.clientHeight) pin(el)
-    }
-    const observer = new ResizeObserver(()=>{
-      // Native scrollIntoView changes the position before dispatching its scroll event.
-      if (pinnedTop.current!==null) readPosition(el)
-      align()
-    })
-    observer.observe(el)
-    observer.observe(controls)
-    observer.observe(stream.current!,{box:'border-box'})
-    // The parent measures the final width before restoring the first animation frame.
-    queueMicrotask(align)
-    return ()=>observer.disconnect()
-  },[panelVisible,split])
-  const previousCount = useRef(messages.length)
-  useLayoutEffect(()=>{
-    const sent = messages.length>previousCount.current && messages.at(-1)?.role==='user'
-    previousCount.current = messages.length
-    if (pinnedTop.current!==null || sent) toBottom()
-  },[messages,phase,room?.pending])
+  }),[toast,remove,openDetail,locate,drafts,threadId,input,run,chat,openWork,tasks])
 
   function joinedAt(index:number) {
     const prev = messages[index-1], next = messages[index]
@@ -116,10 +71,12 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
 
   return <main className={room?'chat room-chat':'chat'} aria-label={current.title}>
     <div className="top-fade"/>
+    {history.feedback}
     {backToMain && <button className="round web-back" title="Back to Main chat" aria-label="Back to Main chat" onClick={backToMain}><Icon name="back"/></button>}
-    <div className="messages" ref={list} onScroll={e=>readPosition(e.currentTarget)}>
+    <div className="messages" ref={list} onScroll={e=>history.scroll(e.currentTarget)}>
       <div className="stream" ref={stream} role="log" aria-label="Chat messages" data-requests={hasRequests} data-web={messages.some(m=>m.browser)}>
-        {!messages.length && (room ? <div className="new-thread">
+        {history.earlier}
+        {!messages.length && !history.earlier && !history.later && (room ? <div className="new-thread">
           <RoomStack members={room.members}/><h2>{current.title}</h2>
           <p>{room.goal || 'Start a discussion with your team.'}</p>
         </div> : <div className="new-thread"><Icon name="chat" size={28}/><h2>{current.title}</h2><p>Start a private chat with {agent.name}.</p></div>)}
@@ -130,6 +87,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
               paused={!controls.canSend || controls.sending} choose={choiceId=>work.resolve(item,{kind:'choice',choiceId})}/>}
             joinedTop={joinedAt(i)} joinedBottom={joinedAt(i+1)}/>
         })}
+        {history.later}
         {room?.pending.map(p=>{
           const author = speaker(directory,p.senderId,agent.name)
           const repeated = room.pending.some(other=>other!==p && other.senderId===p.senderId)
@@ -146,7 +104,7 @@ export function Chat({agent,current,drafts,isMain,input,enterToSend,panelVisible
       </div>
     </div>
     <div className="chat-dock" ref={dock}>
-      {away && <button className="round latest" aria-label="Jump to latest message" onClick={()=>scrollToLatest(list.current!,toBottom)}><Icon name="down" size={18}/></button>}
+      {away && <button className="round latest" aria-label="Jump to latest message" onClick={history.latest}><Icon name="down" size={18}/></button>}
       {approval && <>
         <div id="approval-hint" role="status">You can keep typing. Resolve the approval request above to send.</div>
         <ApprovalCard key={approval.id} agentName={agent.name}

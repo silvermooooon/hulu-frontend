@@ -64,7 +64,7 @@ function prompt(kind:ChatRequest['kind'], time:string):Message {
       ],
     },
   }
-  return {id:crypto.randomUUID(),role:'agent',time,card,
+  return {id:crypto.randomUUID(),role:'agent',day:'Today',time,card,
     text:card.kind==='decision' ? card.title : 'The weekly report is drafted. Check the recipient and body.'}
 }
 

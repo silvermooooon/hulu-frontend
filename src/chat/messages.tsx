@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode, type RefObject } from 'react'
-import { messageTitle, type Message, type Quote } from './model'
+import { messageStamp, messageTitle, type Message, type Quote } from './model'
 import { useReactionExit } from './motion'
 import { useFeatures } from '../features'
 import { copyText, Dialog, Icon, Popover } from '../ui'
@@ -12,6 +12,7 @@ import { resultLabel, type WorkItem } from '../work/model'
 import '../work/message.css'
 
 export type MessageActions = {
+  locate: (id:string)=>void
   reply: (quote: Quote)=>void
   react: (id:string,reaction?:string)=>void
   remove: (id:string)=>void
@@ -73,7 +74,7 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
         {sender && !mine && !joinedTop && <div className="room-author">
           {author}{sender.ai && <span className="room-ai">AI</span>}
         </div>}
-        {quote && <button className="quote-link" onClick={()=>reveal(quote.id,toast)}>
+        {quote && <button className="quote-link" onClick={()=>actions.locate(quote.id)}>
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
         {question || (message.browser ? <BrowserCard session={message.browser} agentName={agentName} open={()=>openDetail(id,true)}/> :
@@ -104,7 +105,9 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
     </div>
     {menu && (menu.kind==='more' || canReact) && <Popover className={menu.kind==='emojis'?'emoji-only':''} anchor={menu.anchor} bottomBoundary={dock} close={()=>setMenu(undefined)}>
       <div className="message-menu">
-        {menu.kind==='more' && <div className="menu-stamp">{message.day ?? 'Today'} {message.time}{delivery && ' · '+deliveryLabels[delivery]}</div>}
+        {menu.kind==='more' && (message.day || message.time || delivery) && <div className="menu-stamp">
+          {[messageStamp(message),delivery && deliveryLabels[delivery]].filter(Boolean).join(' · ')}
+        </div>}
         {canReact && <Reactions current={reaction} select={emoji=>{setMenu(undefined);react(id,emoji===reaction?undefined:emoji)}}/>}
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
           {features.messageQuote && <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>}
@@ -142,12 +145,4 @@ function Reactions({current,select}:{current?:string;select:(emoji:string)=>void
       <div><div className="emoji-list">{emojis.map(option)}</div></div>
     </div>
   </div>
-}
-
-export function reveal(id:string, toast:(text:string)=>void) {
-  const row = document.getElementById('message-'+id)
-  if (!row) return toast('Original message was deleted.')
-  row.scrollIntoView({block:'center'})
-  row.dataset.located = ''
-  window.setTimeout(()=>delete row.dataset.located,950)
 }

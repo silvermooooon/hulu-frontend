@@ -4,7 +4,7 @@ import { useFeatures } from './features'
 import { useExtensions } from './extensions'
 import { threadEnabled, useConversations } from './chat/conversations'
 import { Chat } from './chat/chat'
-import { reveal } from './chat/messages'
+import type { MessageTarget } from './chat/history'
 import { destinationEnabled, Rail, ThreadList, type Destination } from './workspace/navigation'
 import type { Page } from './workspace/model'
 import { Search } from './workspace/search'
@@ -33,9 +33,9 @@ export function App({logout}:{logout:()=>void}) {
   const {chat:chats,agent:agentData,directory,settings,run} = useSession()
   const {profile:account} = useSnapshot(agentData)
   const {enterToSend,color,teamColor} = useSnapshot(settings)
-  const {current,main,threads,drafts} = useConversations()
+  const {current,main,threads,indexed,drafts} = useConversations()
   const browserControl = useBrowserControl(current.id)
-  const work = useWork(threads)
+  const work = useWork(indexed)
   const browsing = current.messages.some(m=>m.browser?.phase==='working')
   const agent:Agent = {...account,status:browsing?'working':current.phase??account.status}
   const [panel,setPanel] = useState<WorkPanel>()
@@ -46,6 +46,7 @@ export function App({logout}:{logout:()=>void}) {
   const [recent,setRecent] = useState([current.id])
   const [modal,setModal] = useState<'search'|'settings'|'permissions'|'delete'|'room'>()
   const [opened,setOpened] = useState<string>()
+  const [jump,setJump] = useState<MessageTarget>()
   const [expanded,setExpanded] = useState(false)
   const [chatSize,setChatSize] = useState<number>()
   const [deleting,setDeleting] = useState('')
@@ -54,15 +55,15 @@ export function App({logout}:{logout:()=>void}) {
   const composer = useRef<HTMLTextAreaElement>(null)
   const workMode = current.room?'team':'personal'
   const modeColor = current.room ? teamColor ?? 'Default' : color
-  const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened,expanded})
   const openedMessage = opened===undefined ? undefined : current.messages.find(m=>m.id===opened)
   const file = openedMessage?.file
   const browser = openedMessage?.browser
   const split = !!(file || browser)
+  const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened:split ? opened : undefined,expanded})
   const canEditFile = !current.room || openedMessage?.role==='user'
   const workspace = page && destinationEnabled(page,features) ? page : undefined
   const inChat = showChat || !workspace
-  const chat = inChat || split || !!panel
+  const chat = inChat || split || !!panel || (!!jump && opened===jump.messageId)
   const paired = features.sideChats && sideChat && !chat
   const panelVisible = !!panel && !split
   const approval = work.items.filter(item=>item.fromCard && item.kind==='approval')
@@ -84,6 +85,7 @@ export function App({logout}:{logout:()=>void}) {
     if (split && focused instanceof HTMLElement && focused.closest('.file-wrap')) focused.blur()
     if (browser?.phase==='manual') browserControl.send(browser.id,'release')
     const hide = ()=>{
+      setJump(undefined)
       setOpened(undefined)
       setExpanded(false)
     }
@@ -118,9 +120,8 @@ export function App({logout}:{logout:()=>void}) {
     setDrawer(false)
     closeDetail()
     setPanel(undefined)
+    setJump(message ? {threadId:id,messageId:message} : undefined)
     chats.select(id)
-    // Wait for the incoming chat's first ResizeObserver scroll to finish.
-    if (message) requestAnimationFrame(()=>requestAnimationFrame(()=>reveal(message,toast)))
     return true
   }
 
@@ -146,6 +147,14 @@ export function App({logout}:{logout:()=>void}) {
 
   function viewAttachment(id:string,message:string) {
     if (visit(id,message,true)) setOpened(message)
+  }
+
+  function clearJump(found:boolean) {
+    if (opened && opened===jump?.messageId && (!found || !file)) {
+      setOpened(undefined)
+      if (found) toast('This file is unavailable.')
+    }
+    setJump(undefined)
   }
 
   function discuss(title:string,text:string,file?:ChatFile) {
@@ -218,6 +227,7 @@ export function App({logout}:{logout:()=>void}) {
         layout={!chat || expanded ? undefined : split ? 'split' : panelVisible ? 'side' : 'full'}>
         {(chat || paired) && header}
         <Chat key={current.id} input={composer} isMain={current===main} {...{agent,current,drafts,enterToSend,toast,panelVisible,work,approval,split}}
+          jump={jump?.threadId===current.id ? jump : undefined} clearJump={clearJump}
           backToMain={(browser || paired) && !current.room && current!==main?()=>visit(main.id,undefined,paired):undefined}
           openDetail={openDetail} remove={confirmRemove}/>
       </SlidingPane>
@@ -233,15 +243,15 @@ export function App({logout}:{logout:()=>void}) {
         </div>
       </>}
       {panelVisible && <aside className="agent-wrap">
-        {panel==='room' && current.room ? <RoomPanel key={current.id} current={current} agentName={account.name}
-          close={dismissPanel} openFile={openDetail} locate={id=>visit(current.id,id)} onMembersSaved={announceAgentJoin}
+        {panel==='room' && current.room ? <RoomPanel key={current.id} current={indexed.find(t=>t.id===current.id)!} agentName={account.name}
+          close={dismissPanel} openFile={id=>viewAttachment(current.id,id)} locate={id=>visit(current.id,id)} onMembersSaved={announceAgentJoin}
           archive={()=>run(chats.archive(current.id,true),()=>{
             const next = threads.find(t=>t.room && !t.archived && t.id!==current.id)
             visit(next?.id ?? main.id)
             toast('Room archived.')
           })}/>
           : <AgentPanel agent={current.room ? {...agent,name:personalAgentName(directory,agent.name)} : agent}
-            work={work} threads={threads} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
+            work={work} threads={indexed} onLocate={visit} onDraft={discuss} onPermissions={()=>setModal('permissions')}
             close={dismissPanel} toast={toast}/>}
       </aside>}
     </div>
@@ -252,7 +262,7 @@ export function App({logout}:{logout:()=>void}) {
         aria-label={paired?'Expand':'Open side chat'} aria-pressed={paired} onClick={()=>{setDrawer(false);setSideChat(!paired)}}>
         <Icon name="panel" size={21}/>
       </button>}
-      {workspace && <WorkspacePage page={workspace} work={work} threads={threads} visit={visit}
+      {workspace && <WorkspacePage page={workspace} work={work} threads={indexed} visit={visit}
         openFile={viewAttachment} onDraft={discuss} toast={toast}/>}
     </div>
     {features.rooms && modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
@@ -260,8 +270,8 @@ export function App({logout}:{logout:()=>void}) {
         visit(id,undefined,paired)
         announceAgentJoin(room.members)
       })}/>}
-    <WorkDialog {...{work,visit,followUp,threads}} toast={text=>toast(text,'work')}/>
-    {features.search && modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
+    <WorkDialog {...{work,visit,followUp}} threads={indexed} toast={text=>toast(text,'work')}/>
+    {features.search && modal==='search' && <Search drafts={drafts} threads={indexed} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
       close={()=>setModal(undefined)} logout={logout}/>}

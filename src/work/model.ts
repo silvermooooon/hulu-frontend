@@ -46,7 +46,7 @@ function threadCards(thread:Thread) {
   for (const message of thread.messages) {
     if (message.card) cards.push({
       ...message.card,key:'card:'+message.card.id,fromCard:true,source:thread.title,
-      threadId:thread.id,messageId:message.id,day:message.day??'Today',
+      threadId:thread.id,messageId:message.id,day:message.day ?? 'Undated',
     })
   }
   cardsByThread.set(thread,cards)

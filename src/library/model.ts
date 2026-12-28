@@ -1,5 +1,5 @@
 import type { Source } from '../data/source'
-import type { Thread } from '../chat/model'
+import { messageStamp, type Thread } from '../chat/model'
 import type { ChatFile } from '../files/model'
 
 export type Section = 'Space' | 'Document' | 'Image' | 'Video' | 'Audio' | 'System file'
@@ -43,11 +43,11 @@ export type LibraryService = Source<LibraryState> & {
 export function attachments(threads:Thread[]) {
   return threads.flatMap(thread=>thread.messages.flatMap((m):LibraryItem[]=>{
     if (!m.file || thread.archived) return []
-    const type = m.file.blob?.type.split('/')[0]
+    const type = (m.file.mimeType || m.file.blob?.type)?.split('/')[0]
     const kind = type==='image'?'Image':type==='video'?'Video':type==='audio'?'Audio':'Document'
     return [{
       id:m.id,name:m.file.name,kind,group:thread.title,color:'#7199c0',
-      date:(m.day || 'Today')+', '+m.time,created:m.file.createdAt??0,modified:m.file.modifiedAt??m.file.createdAt??0,
+      date:messageStamp(m,', '),created:m.file.createdAt??0,modified:m.file.modifiedAt??m.file.createdAt??0,
       body:m.file.text,source:{threadId:thread.id,messageId:m.id,file:m.file},
     }]
   }))

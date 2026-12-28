@@ -22,9 +22,6 @@
 }
 :root[data-ripple]::view-transition-group(root),
 :root[data-ripple]::view-transition-group(lake),
-:root[data-ripple]::view-transition-group(ripple-content),
-:root[data-ripple]::view-transition-old(ripple-content),
-:root[data-ripple]::view-transition-new(ripple-content),
 :root[data-ripple]::view-transition-old(root),
 :root[data-ripple]::view-transition-new(root),
 :root[data-ripple]::view-transition-new(lake) {
@@ -45,14 +42,6 @@
   z-index: 1;
   pointer-events: none;
   backdrop-filter: url(#theme-ripple);
-}
-/* A new conversation and its recipient must become visible in the same frame. */
-:root[data-ripple-content] {
-  #root { background: var(--wallpaper,var(--paper)); }
-  .app { background: transparent; view-transition-name: ripple-content; }
-  &::view-transition-group(ripple-content) { z-index: 2; }
-  &[data-ripple-content=old]::view-transition-new(ripple-content),
-  &[data-ripple-content=new]::view-transition-old(ripple-content) { visibility: hidden; }
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   :where([data-transition-trigger]) { position: relative; }

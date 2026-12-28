@@ -1,15 +1,14 @@
 import { createContext, useContext, type ComponentPropsWithoutRef } from 'react'
 
-export type PlayTransition = (origin:{x:number; y:number}, commit:()=>void, replaceContent:boolean)=>void
+export type PlayTransition = (origin:{x:number; y:number}, commit:()=>void)=>void
 type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>,'onClick'|'onPointerDown'> & {
   onClick?:()=>void
   transition?:boolean
-  replaceContent?:boolean
 }
 
 export const TransitionContext = createContext<PlayTransition | null>(null)
 
-export function TransitionButton({onClick,transition=true,replaceContent=false,...props}:ButtonProps) {
+export function TransitionButton({onClick,transition=true,...props}:ButtonProps) {
   const play = useContext(TransitionContext)
   if (!play || !onClick || !transition) return <button type="button" {...props} onClick={onClick}/>
 
@@ -24,7 +23,7 @@ export function TransitionButton({onClick,transition=true,replaceContent=false,.
       const rect = event.currentTarget.getBoundingClientRect()
       const x = event.detail ? event.clientX : rect.left+rect.width/2
       const y = event.detail ? event.clientY : rect.top+rect.height/2
-      play({x,y},onClick,replaceContent)
+      play({x,y},onClick)
     }}
   />
 }

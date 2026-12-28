@@ -77,7 +77,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 - 消息卡片有独立的 `message.id` 和 `card.id`，卡片 ID 在卡片集合内唯一。`chat.answer` 分别接收会话 ID、消息 ID、卡片 ID、答案和可选备注。`work.resolve` 处理普通事项。工作项和卡片允许使用相同 ID，界面的 `work:`、`card:` 前缀只用于区分来源。
 - 审批提交 `{kind:'allow'}` 或 `{kind:'deny'}`，单选提交 `{kind:'choice', choiceId}`。选项显示文字可以更换。完成待办用 `{kind:'complete'}`，恢复待办时结果为 `undefined`。这些是前端命令，适配器负责映射成服务端操作。
 - 同一条消息在界面中关联一项事务。卡片内容、结果和备注更新在原消息上。输入框、我的事项、批准记录和活动列表共用它。`approval.provider`、`action`、`description` 和 `details` 按数据展示，邮件模板在 [模拟层](src/demo/requests.ts)。
-- [审批模型](src/requests/model.ts) 的 `approval.simulated` 标明模拟操作。`details[].preview` 决定哪些字段直接出现在聊天卡上，其他字段放在可展开的详情里。事项详情仅在模拟审批且有预览字段时复用该预览，其他情况显示 `card.request`。可选的 `approval.receipts` 可提供 `allow`、`deny` 两种成功文案，未提供时事项页沿用通用结果。三个标记或配置都可省略。服务端仍须独立校验授权并执行操作。真实聊天回执由消息快照推送。
+- [审批模型](src/requests/model.ts) 的 `approval.simulated` 标明模拟操作。`details[].preview` 决定哪些字段直接出现在聊天卡上，其他字段放在可展开的详情里。事项详情仅在模拟审批且有预览字段时复用该预览，其他情况显示 `card.request`。可选的 `approval.receipts` 可提供 `allow`、`deny` 两种成功文案，未提供时事项页沿用通用结果。可用 `approval.detailsLabel` 命名展开区，例如「技术详情」。没有传入时显示「更多详情」。这些标记和配置都可省略。服务端仍须独立校验授权并执行操作。真实聊天回执由消息快照推送。
 - [事项详情](src/work/work.tsx) 在提交期间保留当前表单，服务先推来结果也不会闪出另一个窗口。成功时仅关闭此次操作的详情，失败时恢复编辑并保留备注与勾选。列表勾选和聊天答复的回执不会关闭稍后打开的其他事项。适配器无需等待界面退场。
 - [预定任务](src/agent/model.ts)的 `ScheduledTask.simulated` 和[独立事项](src/work/model.ts)的 `WorkEntry.simulated` 仅供本地示例使用。真实记录省略即可。前者决定是否展示模拟运行说明，列表清空后只允许恢复已移除的模拟任务。后者控制分享范围下的演示说明，不改变权限。
 - 待处理数、全局搜索、聊天附件和卡片历史当前只覆盖已加载的数据。如果服务按页返回，需要确认全量计数、跨页定位、搜索和去重采用哪一个数据源，避免把一页内容当成全部。
@@ -106,8 +106,8 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 | 桌面分栏 | [SlidingPane](src/motion/pane.tsx) 只处理布局位置。文件、浏览器分栏以会话 ID 隔离组件状态。服务端的消息 ID 只需在该会话内唯一，预览和保存时同时携带会话 ID。 |
 | 聊天留白与菜单 | [conversation.css](src/glass/conversation.css) 使用聊天区实测的 `--dock-height`。审批描述、草稿和引用只影响布局。[Popover](src/ui.tsx) 通过可选的 `bottomBoundary` 避让输入区。接口无需提供屏幕坐标或控件尺寸。 |
 | 减少动态效果 | [preference.ts](src/motion/preference.ts) 提供系统偏好及原生动画判断。手动选择由外观层持有，系统偏好优先。保存偏好时只保存用户的手动选择。 |
-| 调整或关闭水波 | [main.tsx](src/main.tsx) 单独挂载 `RippleLayer`。移除其包裹和导入，保留 `Appearance` 即可关闭。更换动效时，新的 `TransitionContext` 实现接收视口坐标和提交回调，每次选择调用一次回调。 |
-| 持续时间、连续点击、减少动态效果 | [ripple.tsx](src/glass/ripple.tsx) 处理快照、打断和清理。`duration` 的单位是毫秒，`settleAt` 是恢复玻璃的进度。[ripple.css](src/glass/ripple.css) 只负责过渡层和按压效果。 |
+| 调整或关闭水波 | [main.tsx](src/main.tsx) 单独挂载 `RippleLayer`。移除其包裹和导入，保留 `Appearance` 即可关闭。更换动效时，新的 `TransitionContext` 实现接收视口坐标、提交回调和 `replaceContent` 标记。只有工作模式切换传入真值，表示要同时更换整组前景内容。每次选择调用一次回调，无需读取会话或等待 API。 |
+| 持续时间、连续点击、减少动态效果 | [ripple.tsx](src/glass/ripple.tsx) 处理快照、打断和清理。`duration` 的单位是毫秒，`settleAt` 是恢复玻璃的进度，`replaceAt` 指定工作模式中统一更换前景的进度。[ripple.css](src/glass/ripple.css) 只负责过渡层和按压效果。 |
 | 水波强度、波距、换色时机 | [water.ts](src/glass/water.ts) 的 `wave` 集中定义折射深度、按压深度、波距与颜色延迟。给 `createLake` 相同的触点、视口和相位，再用 `draw(0…1)` 可重复得到同一帧。三组像素缓冲区会复用，保留历史帧时需复制。 |
 | Canvas、SVG 和玻璃性能 | [waterCanvas.ts](src/glass/waterCanvas.ts) 将三层像素写入折射贴图、换色遮罩与反光画布。页面和原生设置弹窗共享一次折射。[theme.css](src/glass/theme.css) 在新画面变化时用 `--glass-backdrop` 暂停参与切换的玻璃滤镜，其他控件保持原样。 |
 
@@ -121,7 +121,7 @@ export function withGoals(connect: (signal: AbortSignal) => GoalsApi): OpenSessi
 | --- | --- |
 | 模块依赖 | 检查 src 下 TypeScript 与 TSX 的本地静态导入，包含类型导入。未发现循环依赖或 `.ts` 反向导入 `.tsx`。外观和通用动效目录不导入业务、会话或模拟数据模块 |
 | 动效隔离 | 在临时副本中移走水波层、过渡样式、Canvas 适配和水面计算四个文件，只调整入口。两份生产构建均通过。侧栏和设置切换四种组合的结果一致，紫色偏好、未发送草稿与 Markdown 分栏均保留 |
-| 水波对照 | 早期性能重构验证了 1,095 帧位移、遮罩和反光图片一致。后续为减少文字叠印，主动收窄了换色遮罩并调整高光。原有的 `data-transition-trigger` 控件仍可响应过渡中被根节点截获的点击。附件预览需带 `data-transition-replay="revealed"`，且点击位置已完全显现。发送、删除和审批不接受此类补发 |
+| 水波对照 | 早期性能重构验证了 1,095 帧位移、遮罩和反光图片一致。后续为减少文字叠印，主动收窄了换色遮罩并调整高光。原有的 `data-transition-trigger` 控件仍可响应过渡中被根节点截获的点击。附件预览需带 `data-transition-replay="revealed"`。切换外观或明暗时，点击位置须已完全显现。切换工作模式时，前景须已整体更新。发送、删除和审批不接受此类补发 |
 | 会话隔离 | 找到身份、预定任务、资源库、目标、设置五处模块级可变会话数据。已改为登录实例或组件持有。模拟层以外只有 `main.tsx` 直接导入 `src/demo` |
 | 替换数据源 | 临时用另一组数据运行原页面，主聊天在第二位，替换人员和助手 ID、日历审批、选项代码及多个预定任务。检查了首次加载失败后重试、建房与发消息失败后输入保留、审批失败后再次提交、不同来源同 ID 的事项分别打开。检查入口已移除 |
 | 交互验证 | 在页面上走过 Room 双助手提及、单独停止、未读切换、批准记录回写聊天、询问及待办、目标讨论、文档转旁聊、附件置顶、浏览器接管与重开、退出重登。另用两个独立实例验证订阅取消、历史分组、附件引用和后台回复终止 |

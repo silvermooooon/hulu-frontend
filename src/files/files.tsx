@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { SessionContext } from '../data/session'
 import { Icon, Popover, copyText } from '../ui'
 import { Lens } from '../glass/lens'
 import { Markdown } from './markdown'
+import { downloadFile, fileAccess, type ChatFile } from './model'
+import { useFilePreview } from './preview'
 import './files.css'
-
-import { downloadFile, type ChatFile } from './model'
 
 const isMarkdown = (file: ChatFile) => /\.(md|markdown)$/i.test(file.name)
 const fileTitle = (file: ChatFile) => file.name.replace(/\.(md|markdown)$/i, '')
 
 export function FileCard({ file, preview = false }: { file: ChatFile; preview?: boolean }) {
-  const showPreview = preview && isMarkdown(file)
+  const showPreview = preview && isMarkdown(file) && file.text!==undefined
   const type = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : 'File'
   return <div className={showPreview ? 'file-card has-preview' : 'file-card'}>
     {showPreview && <div className="file-thumb" aria-hidden="true" inert>
@@ -20,7 +21,7 @@ export function FileCard({ file, preview = false }: { file: ChatFile; preview?: 
       {isMarkdown(file)
         ? <span className="file-paper">MD</span>
         : <span className="file-type-icon">
-          <Icon name={type==='RTF' || file.blob?.type.startsWith('image/') ? 'file' : 'code'} size={16} />
+          <Icon name={type==='RTF' || (file.mimeType ?? file.blob?.type)?.startsWith('image/') ? 'file' : 'code'} size={16} />
         </span>}
       <div className="file-label"><strong>{fileTitle(file)}</strong><span>{type}</span></div>
     </div>
@@ -51,18 +52,28 @@ interface FileViewProps {
   onEdit?: (text: string) => void
 }
 
-export function FileView({ file, close, toggleChat, toast, remove, onEdit }: FileViewProps) {
-  const editable = isMarkdown(file)
-  const hasText = typeof file.text === 'string'
+export function FileView(props: FileViewProps) {
+  return <FilePane key={props.file.id ?? props.file.name} {...props}/>
+}
+
+function FilePane({ file, close, toggleChat, toast, remove, onEdit }: FileViewProps) {
+  const service = useContext(SessionContext)?.files
+  const access = fileAccess(file,service)
+  const {text,image,loading,failed,retry} = useFilePreview(file,service)
+  const hasText = text!==undefined
+  const markdown = hasText && isMarkdown(file)
+  const editable = markdown && access.edit && !!onEdit
+  const canRemove = access.delete && !!remove
   const rawRtf = hasText && /\.rtf$/i.test(file.name)
+  const showMenu = hasText || access.download || access.saveCopy || canRemove
   const [raw, setRaw] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [menu, setMenu] = useState<HTMLButtonElement | null>(null)
   const [active, setActive] = useState<string[]>([])
   const article = useRef<HTMLDivElement>(null)
-  // Keep the browser's selection and undo history while toolbar state changes.
-  const [initial] = useState(file.text ?? '')
-  const [draft, setDraft] = useState(initial)
+  const [operation,setOperation] = useState<'download'|'saveCopy'>()
+  const [changes,setDraft] = useState<string>()
+  const draft = changes ?? text ?? ''
   const dirty = useRef(false)
 
   // Read the editable DOM only when saving or opening the file menu.
@@ -92,8 +103,22 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
     refreshFormat()
   }
 
-  function download() {
-    downloadFile(editable ? {name:file.name,text:draft} : file)
+  async function transfer(action:'download'|'saveCopy') {
+    if (operation) return
+    setOperation(action)
+    try {
+      if (action==='download') {
+        const source = editable && !file.blob && file.text!==undefined ? {...file,text:draft} : file
+        await downloadFile(source,service)
+      } else if (service?.saveCopy) {
+        await service.saveCopy(file)
+        toast('Copy saved.')
+      }
+    } catch {
+      toast(action==='download'?'Download failed. Try again.':'Could not save a copy. Try again.')
+    } finally {
+      setOperation(undefined)
+    }
   }
 
   return <section className="file-view" aria-label="File preview">
@@ -103,41 +128,44 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
           <Icon name="panel" size={22} />
         </button>
         <span title={file.name}>{fileTitle(file)}</span>
-        {rawRtf && <small>Raw text</small>}
+        {operation ? <small role="status">{operation==='download'?'Downloading…':'Saving copy…'}</small>
+          : rawRtf && <small>Raw text</small>}
       </div>
-      {editable && onEdit && !raw && <div className="file-formats" role="toolbar" aria-label="Text formatting"
+      {editable && !raw && <div className="file-formats" role="toolbar" aria-label="Text formatting"
         onMouseDown={event => event.preventDefault()}>
         {formats.map(({ command, label, content }) => <button key={command} title={label} aria-label={label}
           aria-pressed={active.includes(command)} onClick={() => applyFormat(command)}>{content}</button>)}
         <Lens/>
       </div>}
-      <div className="file-actions">
-        {rawRtf && <button title="Download original file" aria-label="Download original file" onClick={download}>
+      <div className="file-actions" aria-busy={!!operation}>
+        {rawRtf && access.download && <button title="Download original file" aria-label="Download original file"
+          disabled={!!operation} onClick={()=>transfer('download')}>
           <Icon name="download" size={19} />
         </button>}
-        <button aria-expanded={!!menu} title="More" onClick={event => {
+        {showMenu && <button aria-expanded={!!menu} title="More" onClick={event => {
           readDraft()
           setMenu(menu ? null : event.currentTarget)
         }}>
           <Icon name="more" size={22} />
-        </button>
+        </button>}
         <button title="Close file" onClick={close}><Icon name="close" size={20} /></button>
         <Lens/>
-        {menu && <Popover anchor={menu} close={() => setMenu(null)}>
+        {showMenu && menu && <Popover anchor={menu} close={() => setMenu(null)}>
           <div className="file-menu" onClick={() => setMenu(null)}>
-            {editable && <button onClick={() => setRaw(!raw)}>
+            {markdown && <button onClick={() => setRaw(!raw)}>
               <Icon name="code" size={17} />{raw ? 'View preview' : 'View source'}
             </button>}
             {hasText && <button onClick={() => copyText(draft, toast)}><Icon name="copy" size={17} />Copy</button>}
-            {!rawRtf && <button onClick={download}><Icon name="download" size={17} />Download</button>}
-            {editable && <button onClick={() => window.print()}><Icon name="file" size={17} />Download as PDF</button>}
-            {remove && <button data-action="remove" onClick={remove}><Icon name="trash" size={17} />Delete</button>}
+            {!rawRtf && access.download && <button disabled={!!operation} onClick={()=>transfer('download')}><Icon name="download" size={17} />Download</button>}
+            {markdown && access.download && <button onClick={() => window.print()}><Icon name="file" size={17} />Download as PDF</button>}
+            {access.saveCopy && <button disabled={!!operation} onClick={()=>transfer('saveCopy')}><Icon name="copy" size={17} />Save a copy</button>}
+            {canRemove && <button data-action="remove" onClick={remove}><Icon name="trash" size={17} />Delete</button>}
           </div>
         </Popover>}
       </div>
     </header>
     <div className="file-scroll">
-      {editable && <Markdown text={initial} className="file-page" contentEditable={!!onEdit} suppressContentEditableWarning
+      {markdown && <Markdown text={text} className="file-page" contentEditable={editable} suppressContentEditableWarning
         hidden={raw} ref={article} aria-label="Markdown content" spellCheck={false}
         onMouseUp={refreshFormat} onKeyUp={refreshFormat}
         onPaste={event => {
@@ -150,29 +178,33 @@ export function FileView({ file, close, toggleChat, toast, remove, onEdit }: Fil
           refreshFormat()
         }}
         onBlur={() => {
-          const text = readDraft()
-          if (text !== file.text) onEdit?.(text)
+          if (!editable || !dirty.current) return
+          const next = readDraft()
+          if (next !== draft) onEdit(next)
         }}
       />}
-      {hasText && (!editable || raw) && <div className="file-source">
+      {hasText && (!markdown || raw) && <div className="file-source">
         {draft.split(/\r?\n/).map((line, i) => <div key={i}>{line || ' '}</div>)}
       </div>}
-      {!hasText && file.blob?.type.startsWith('image/') && <ImagePreview blob={file.blob} />}
-      {!hasText && !file.blob?.type.startsWith('image/') && <div className="file-unsupported">
-        <FileCard file={file} /><p>Preview is not available for this file type.</p><button onClick={download}>Download file</button>
+      {image && <ImagePreview blob={image} name={file.name}/>}
+      {!hasText && !image && <div className="file-unsupported">
+        <FileCard file={file} />
+        <p role="status">{loading?'Loading preview…':failed?'Could not load the preview.':'Preview is not available for this file type.'}</p>
+        {failed && <button onClick={retry}>Retry preview</button>}
+        {!loading && access.download && <button disabled={!!operation} onClick={()=>transfer('download')}>Download file</button>}
       </div>}
     </div>
   </section>
 }
 
-function ImagePreview({ blob }: { blob: File }) {
+function ImagePreview({ blob,name }: { blob: Blob; name:string }) {
   const [src, setSrc] = useState<string>()
   useEffect(() => {
     const url = URL.createObjectURL(blob)
     setSrc(url)
     return () => URL.revokeObjectURL(url)
   }, [blob])
-  return <img className="file-image" src={src} alt={blob.name} />
+  return <img className="file-image" src={src} alt={name} />
 }
 
 function toMarkdown(node: Node, index = 0): string {

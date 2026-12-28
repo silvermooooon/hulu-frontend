@@ -58,6 +58,10 @@ export function personalAgentName(directory:Directory, agentName:string) {
   return speaker(directory,self.agentId,agentName).name
 }
 
+export function hasAgent(members:Member[], ownerId:string) {
+  return members.some(member=>member.id===ownerId && member.agent)
+}
+
 export function participants(directory:Directory, members:Member[], agentName:string) {
   const {byId} = directoryIndex(directory)
   const entries:Speaker[] = []

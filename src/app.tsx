@@ -8,7 +8,7 @@ import type { Page } from './workspace/model'
 import { Search } from './workspace/search'
 import type { Agent } from './agent/model'
 import { AgentPanel } from './agent/panel'
-import { personalAgentName } from './rooms/model'
+import { hasAgent, personalAgentName, type Member } from './rooms/model'
 import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
 import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
@@ -126,6 +126,10 @@ export function App({logout}:{logout:()=>void}) {
     setExpanded(place.expanded)
   }
 
+  function announceAgentJoin(members:Member[], previous:Member[] = []) {
+    if (hasAgent(members,directory.selfId) && !hasAgent(previous,directory.selfId)) toast(account.name+' 已加入群聊')
+  }
+
   function viewAttachment(id:string,message:string) {
     visit(id,message,true)
     setOpened(message)
@@ -205,7 +209,7 @@ export function App({logout}:{logout:()=>void}) {
       </>}
       {panelVisible && <aside className="agent-wrap">
         {panel==='room' && current.room ? <RoomPanel key={current.id} current={current} agentName={account.name}
-          close={dismissPanel} openFile={openDetail} locate={id=>visit(current.id,id)}
+          close={dismissPanel} openFile={openDetail} locate={id=>visit(current.id,id)} onMembersSaved={announceAgentJoin}
           archive={()=>run(chats.archive(current.id,true),()=>{
             const next = threads.find(t=>t.room && !t.archived && t.id!==current.id)
             visit(next?.id ?? main.id)
@@ -227,7 +231,10 @@ export function App({logout}:{logout:()=>void}) {
         openFile={viewAttachment} onDraft={discuss} toast={toast}/>
     </div>
     {modal==='room' && <RoomDialog agentName={account.name} close={()=>setModal(undefined)}
-      create={room=>run(chats.create(room),id=>visit(id,undefined,paired))}/>}
+      create={room=>run(chats.create(room),id=>{
+        visit(id,undefined,paired)
+        announceAgentJoin(room.members)
+      })}/>}
     <WorkDialog work={work} visit={visit} threads={threads} toast={text=>toast(text,'work')}/>
     {modal==='search' && <Search drafts={drafts} threads={threads} recent={recent} visit={visit}
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}

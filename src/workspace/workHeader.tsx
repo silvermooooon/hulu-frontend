@@ -5,7 +5,7 @@ import type { Thread } from '../chat/model'
 import { useSession } from '../data/session'
 import { Lens } from '../glass/lens'
 import { RoomStack } from '../rooms/identity'
-import { counts } from '../rooms/model'
+import { counts, hasAgent } from '../rooms/model'
 import { Icon } from '../ui'
 import { WorkModeSwitch, type WorkMode, type WorkPanel } from './workMode'
 import './workHeader.css'
@@ -27,7 +27,7 @@ type HeaderProps = {
 export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,showThreads,mode,unread,select,resume}:HeaderProps) {
   const {directory} = useSession()
   const room = thread?.room
-  const joined = room?.members.some(m=>m.id===directory.selfId && m.agent)
+  const joined = room && hasAgent(room.members,directory.selfId)
   const status = room ? (joined?'已加入群聊':'未加入群聊') : statusLabels[agent.status]
   const approval = !!thread && needsApproval
   const [menu,setMenu] = useState<'hover'|'mouse'|'open'>()
@@ -99,7 +99,6 @@ export function WorkHeader({agent,thread,needsApproval,panel,togglePanel,drawer,
         <Avatar status={agent.status} size={54}/>
         <span>{agent.name}
           {approval && <small className="approval-label">需要批准</small>}
-          {room && <small>{status}</small>}
         </span>
       </button>
       <button className="mode-disclosure" aria-label="选择工作模式" aria-expanded={open}

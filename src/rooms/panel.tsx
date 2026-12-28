@@ -5,7 +5,7 @@ import { Dialog, Icon } from '../ui'
 import { SegmentMark } from '../motion/selection'
 import { RoomDialog, RoomFields } from './form'
 import { Face, RoomStack } from './identity'
-import { counts, participants, speaker } from './model'
+import { counts, participants, speaker, type Member } from './model'
 
 type PanelProps = {
   current:Thread
@@ -13,12 +13,13 @@ type PanelProps = {
   close:()=>void
   openFile:(id:string)=>void
   locate:(id:string)=>void
+  onMembersSaved:(selected:Member[],previous:Member[])=>void
   archive:()=>void
 }
 
 const tabs = ['概览','成员','文件'] as const
 
-export function RoomPanel({current,agentName,close,openFile,locate,archive}:PanelProps) {
+export function RoomPanel({current,agentName,close,openFile,locate,onMembersSaved,archive}:PanelProps) {
   const {directory,chat,run} = useSession()
   const {members,owner,goal} = current.room!
   const mine = owner===directory.selfId
@@ -82,7 +83,10 @@ export function RoomPanel({current,agentName,close,openFile,locate,archive}:Pane
       </>}
     </div>
     {modal==='members' && <RoomDialog {...{members,agentName}} close={()=>setModal(undefined)}
-      save={selected=>run(chat.members(current.id,selected),()=>setModal(undefined))}/>}
+      save={selected=>run(chat.members(current.id,selected),()=>{
+        setModal(undefined)
+        onMembersSaved(selected,members)
+      })}/>}
     {modal==='archive' && <Dialog title="归档 Room？" close={()=>setModal(undefined)}>
       <p>「{current.title}」将从聊天列表和搜索中隐藏。正在生成的回复会停止，消息和文件可在「已归档」中恢复。</p>
       <footer>

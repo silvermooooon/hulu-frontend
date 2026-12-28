@@ -1,4 +1,5 @@
 import type { Agent } from '../agent/model'
+import type { AttachmentRef } from '../chat/model'
 import type { Source } from '../data/source'
 
 export type Page = 'feed' | 'ideas' | 'goals' | 'spaces'
@@ -14,7 +15,7 @@ export type Post = {
   thread:string
   message:string
 }
-export type FeaturedFile = {threadId:string; messageId:string; date:string; text:string}
+export type FeaturedFile = AttachmentRef & {date:string; text:string}
 export type Idea = {id:string; title:string; note:string; marked:boolean}
 export type WorkspaceService = Source<{ideas:Idea[]; posts:Post[]; featured?:FeaturedFile}> & {
   saveIdea: (idea:Omit<Idea,'id'>, id?:string)=>Promise<void>

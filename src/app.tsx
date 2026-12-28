@@ -4,6 +4,8 @@ import { useFeatures } from './features'
 import { useExtensions } from './extensions'
 import { threadEnabled, useConversations } from './chat/conversations'
 import { Chat } from './chat/chat'
+import { messageFile } from './chat/model'
+import { attachmentActions } from './chat/attachmentActions'
 import type { MessageTarget } from './chat/history'
 import { destinationEnabled, Rail, ThreadList, type Destination } from './workspace/navigation'
 import type { Page } from './workspace/model'
@@ -13,7 +15,7 @@ import { AgentPanel as DefaultAgentPanel } from './agent/panel'
 import { hasAgent, personalAgentName, type Member } from './rooms/model'
 import { RoomPanel } from './rooms/panel'
 import { RoomDialog } from './rooms/form'
-import { useWorkMode, type WorkMode, type WorkPanel } from './workspace/workMode'
+import { useWorkMode, type DetailTarget, type WorkMode, type WorkPanel } from './workspace/workMode'
 import { WorkHeader } from './workspace/workHeader'
 import { exitPane, SlidingPane } from './motion/pane'
 import { FileView as DefaultFileView } from './files/files'
@@ -45,25 +47,25 @@ export function App({logout}:{logout:()=>void}) {
   const [sideChat,setSideChat] = useState(false)
   const [recent,setRecent] = useState([current.id])
   const [modal,setModal] = useState<'search'|'settings'|'permissions'|'delete'|'room'>()
-  const [opened,setOpened] = useState<string>()
+  const [opened,setOpened] = useState<DetailTarget>()
   const [jump,setJump] = useState<MessageTarget>()
   const [expanded,setExpanded] = useState(false)
   const [chatSize,setChatSize] = useState<number>()
-  const [deleting,setDeleting] = useState('')
+  const [deleting,setDeleting] = useState<{id:string; removeFile?:()=>Promise<void>}>()
   const [notice,setNotice] = useState<{text:string; placement?:'work'}>()
   const timer = useRef<number>(undefined)
   const composer = useRef<HTMLTextAreaElement>(null)
   const workMode = current.room?'team':'personal'
   const modeColor = current.room ? teamColor ?? 'Default' : color
-  const openedMessage = opened===undefined ? undefined : current.messages.find(m=>m.id===opened)
-  const file = openedMessage?.file
-  const browser = openedMessage?.browser
+  const openedMessage = opened && current.messages.find(m=>m.id===opened.messageId)
+  const file = opened?.browser ? undefined : messageFile(openedMessage,opened?.fileId)
+  const browser = opened?.browser ? openedMessage?.browser : undefined
   const split = !!(file || browser)
   const lastPlace = useWorkMode(workMode,modeColor,{id:current.id,opened:split ? opened : undefined,expanded})
-  const canEditFile = !current.room || openedMessage?.role==='user'
+  const {edit,remove} = attachmentActions(chats,current,openedMessage,file)
   const workspace = page && destinationEnabled(page,features) ? page : undefined
   const inChat = showChat || !workspace
-  const chat = inChat || split || !!panel || (!!jump && opened===jump.messageId)
+  const chat = inChat || split || !!panel || (!!jump && opened?.messageId===jump.messageId)
   const paired = features.sideChats && sideChat && !chat
   const panelVisible = !!panel && !split
   const approval = work.items.filter(item=>item.fromCard && item.kind==='approval')
@@ -97,10 +99,10 @@ export function App({logout}:{logout:()=>void}) {
   const dismissPanel = useCallback(()=>exitPane(()=>setPanel(undefined)),[])
 
   const inRoom = !!current.room
-  const openDetail = useCallback((id:string,isBrowser=false)=>{
-    if (id!==opened) closeDetail()
+  const openDetail = useCallback((id:string,isBrowser=false,fileId?:string)=>{
+    if (id!==opened?.messageId || fileId!==opened.fileId) closeDetail()
     if (inRoom || isBrowser) setPanel(undefined)
-    setOpened(id)
+    setOpened({messageId:id,fileId,browser:isBrowser})
     setExpanded(false)
   },[opened,closeDetail,inRoom])
 
@@ -145,12 +147,12 @@ export function App({logout}:{logout:()=>void}) {
     if (hasAgent(members,directory.selfId) && !hasAgent(previous,directory.selfId)) toast(account.name+' joined the room.')
   }
 
-  function viewAttachment(id:string,message:string) {
-    if (visit(id,message,true)) setOpened(message)
+  function viewAttachment(id:string,messageId:string,fileId?:string) {
+    if (visit(id,messageId,true)) setOpened({messageId,fileId})
   }
 
   function clearJump(found:boolean) {
-    if (opened && opened===jump?.messageId && (!found || !file)) {
+    if (opened && opened.messageId===jump?.messageId && (!found || !file)) {
       setOpened(undefined)
       if (found) toast('This file is unavailable.')
     }
@@ -185,8 +187,8 @@ export function App({logout}:{logout:()=>void}) {
     if (key!=='chat') setWorkspace(key)
   }
 
-  const confirmRemove = useCallback((id:string)=>{
-    setDeleting(id)
+  const confirmRemove = useCallback((id:string,removeFile?:()=>Promise<void>)=>{
+    setDeleting({id,removeFile})
     setModal('delete')
   },[])
 
@@ -236,15 +238,15 @@ export function App({logout}:{logout:()=>void}) {
         <div className="file-wrap" key={current.id}>
           {browser && <BrowserPanel key={browser.id} session={browser} agentName={agent.name} control={browserControl}
             close={dismissDetail} toast={toast}/>}
-          {file && <FileView key={opened} file={file} close={dismissDetail} toast={toast}
+          {file && opened && <FileView key={JSON.stringify([opened.messageId,file.id])} file={file} close={dismissDetail} toast={toast}
             toggleChat={()=>{setExpanded(!expanded);return !expanded}}
-            onEdit={canEditFile ? text=>run(chats.editFile(current.id,opened!,text)) : undefined}
-            remove={canEditFile && features.messageDelete ? ()=>confirmRemove(opened!) : undefined}/>}
+            onEdit={edit ? text=>run(edit(text)) : undefined}
+            remove={remove && features.messageDelete ? ()=>confirmRemove(opened.messageId,remove) : undefined}/>}
         </div>
       </>}
       {panelVisible && <aside className="agent-wrap">
         {panel==='room' && current.room ? <RoomPanel key={current.id} current={indexed.find(t=>t.id===current.id)!} agentName={account.name}
-          close={dismissPanel} openFile={id=>viewAttachment(current.id,id)} locate={id=>visit(current.id,id)} onMembersSaved={announceAgentJoin}
+          close={dismissPanel} openFile={(id,fileId)=>viewAttachment(current.id,id,fileId)} locate={id=>visit(current.id,id)} onMembersSaved={announceAgentJoin}
           archive={()=>run(chats.archive(current.id,true),()=>{
             const next = threads.find(t=>t.room && !t.archived && t.id!==current.id)
             visit(next?.id ?? main.id)
@@ -275,13 +277,17 @@ export function App({logout}:{logout:()=>void}) {
       openFile={viewAttachment} close={()=>setModal(undefined)}/>}
     {(modal==='settings'||(features.simulatedPermissions && modal==='permissions')) && <Preferences mode={workMode} color={modeColor} initialSection={modal==='permissions'?'permissions':undefined}
       close={()=>setModal(undefined)} logout={logout}/>}
-    {features.messageDelete && modal==='delete' && <Dialog title={deleting===opened?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
-      <p>This only affects the current demo.</p>
+    {features.messageDelete && modal==='delete' && deleting && <Dialog title={deleting.removeFile?'Delete file?':'Delete message?'} close={()=>setModal(undefined)}>
+      <p>{deleting.removeFile
+        ? 'This removes only the selected attachment. The message text and any other attachments will stay.'
+        : 'This removes the message and all its attachments from this conversation.'}</p>
       <footer><button onClick={()=>setModal(undefined)}>Cancel</button>
         <button className="primary destructive" onClick={()=>{
-          if(deleting===opened) closeDetail()
-          run(chats.remove(current.id,deleting),()=>{
-            if (drafts.read(current.id).quote?.id===deleting) drafts.change(current.id,{quote:undefined})
+          const {id,removeFile} = deleting
+          run(removeFile ? removeFile() : chats.remove(current.id,id),()=>{
+            if (id===opened?.messageId) closeDetail()
+            const remaining = chats.getSnapshot().threads.find(t=>t.id===current.id)?.messages.some(m=>m.id===id)
+            if (!remaining && drafts.read(current.id).quote?.id===id) drafts.change(current.id,{quote:undefined})
             setModal(undefined)
           })
         }}>Delete</button>

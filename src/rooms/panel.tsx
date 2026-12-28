@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSession } from '../data/session'
-import { messageStamp, type Thread } from '../chat/model'
+import { attachmentRef, messageFiles, messageStamp, type Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { SegmentMark } from '../motion/selection'
 import { RoomDialog, RoomFields } from './form'
@@ -11,7 +11,7 @@ type PanelProps = {
   current:Thread
   agentName:string
   close:()=>void
-  openFile:(id:string)=>void
+  openFile:(messageId:string,fileId?:string)=>void
   locate:(id:string)=>void
   onMembersSaved:(selected:Member[],previous:Member[])=>void
   archive:()=>void
@@ -25,7 +25,9 @@ export function RoomPanel({current,agentName,close,openFile,locate,onMembersSave
   const mine = owner===directory.selfId
   const [tab,setTab] = useState<typeof tabs[number]>('Overview')
   const [modal,setModal] = useState<'members'|'archive'>()
-  const files = current.messages.filter(m=>m.file).reverse()
+  const files = tab==='Files' ? current.messages.slice().reverse().flatMap(message=>
+    messageFiles(message).map(file=>({message,file,ref:attachmentRef(current.id,message,file)}))
+  ) : []
   return <section className="room-panel" aria-label="Room details">
     <header><h2>Room details</h2>
       <button className="round" aria-label="Close Room details" onClick={close}><Icon name="close" size={18}/></button>
@@ -69,12 +71,12 @@ export function RoomPanel({current,agentName,close,openFile,locate,onMembersSave
       {tab==='Files' && <>
         <div className="room-label">Room files · {files.length}</div>
         <div className="room-files">
-          {files.map(m=><div key={m.id} className="room-file">
-            <button onClick={()=>openFile(m.id)} title={m.file!.name}>
+          {files.map(({message,file,ref})=><div key={JSON.stringify(ref)} className="room-file">
+            <button onClick={()=>openFile(ref.messageId,ref.fileId)} title={file.name}>
               <Icon name="file" size={21}/>
-              <span>{m.file!.name}<small>{[m.senderId && speaker(directory,m.senderId,agentName).name,messageStamp(m)].filter(Boolean).join(' · ')}</small></span>
+              <span>{file.name}<small>{[message.senderId && speaker(directory,message.senderId,agentName).name,messageStamp(message)].filter(Boolean).join(' · ')}</small></span>
             </button>
-            <button className="round" title="Find message" aria-label={'Find message '+m.file!.name} onClick={()=>locate(m.id)}>
+            <button className="round" title="Find message" aria-label={'Find message '+file.name} onClick={()=>locate(ref.messageId)}>
               <Icon name="locate" size={17}/>
             </button>
           </div>)}

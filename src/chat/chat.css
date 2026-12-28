@@ -97,6 +97,7 @@
 .bubble .markdown { font-size:15.85px; line-height:22px; text-spacing-trim:space-all; }
 .bubble .markdown p { white-space:pre-wrap; }
 .user .bubble { background:var(--sand); }
+.message > :is(.bubble,.file-bubble) + .file-bubble { margin-top:4px; }
 .message-delivery { margin:4px 9px 0; font-size:12px; color:var(--muted); }
 .message-delivery[data-status=failed] { color:var(--danger,light-dark(#b52c25,#ff9b96)); }
 .agent[data-next=true] :is(.bubble,.file-bubble) { border-bottom-left-radius:6px; }
@@ -282,6 +283,9 @@ button.reaction-badge:hover { background:light-dark(#ddd,#45474e); }
 .draft-files { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; }
 .draft-attachment { background:var(--soft-fill,#f4f5f6); border-radius:14px; padding:9px 8px 9px 12px; display:flex; gap:8px; align-items:center; font-size:13px; flex:none; }
 .draft-attachment span { max-width:min(180px,42cqw); }
+.draft-attachment small { color:var(--muted); font-variant-numeric:tabular-nums; }
+.draft-attachment [role=alert] { color:var(--danger); }
+.draft-attachment button:not(.round) { color:var(--accent); font-weight:500; }
 .draft-attachment button.round { width:23px; height:23px; background:var(--hover,#e5e6e7); }
 .latest {
   position:absolute;

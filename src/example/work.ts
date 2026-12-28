@@ -1,4 +1,5 @@
 import { createSource } from '../data/source'
+import { observationNotes, reviewPlan } from './files'
 import type { WorkEntry, WorkService } from '../work/model'
 import type { TrackedTask, WorkCommand, WorkTracking } from '../work/trackingModel'
 
@@ -79,7 +80,7 @@ function initialWork(threadId:string):TrackedWork[] {
           {id:'skip',title:'Review the Skip finding',status:'Needs review',actions:['confirm','recheck'],
             detail:'Participant 03 may have missed Skip. Does the quote support that conclusion?'},
         ],
-        files:[{name:'Retest plan.md',text:'# Friday retest\n\nCompare the first click, time to create a task and visibility of Skip.'}],
+        files:[reviewPlan,observationNotes],
         activity:[{id:'notes',time:'9:41 AM',text:'Added the two interview excerpts.'},
           {id:'plan',time:'9:40 AM',text:'Created the retest plan.'}],
       },

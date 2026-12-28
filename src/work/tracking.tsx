@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSession } from '../data/session'
 import type { HuluExtensionProps } from '../extensions'
-import { downloadFile } from '../files/model'
+import { downloadFile, fileAccess } from '../files/model'
 import { Icon } from '../ui'
 import type { TrackedTask, WorkCommand, WorkTracking } from './trackingModel'
 import './tracking.css'
@@ -26,8 +26,10 @@ export function RecentWork({main,work,close}:HuluExtensionProps['recentWork']) {
   </>
 }
 
-export function TrackingDetail({item,threads,visit,followUp,close,children}:HuluExtensionProps['workDetail']) {
+export function TrackingDetail({item,threads,visit,followUp,close,children,toast}:HuluExtensionProps['workDetail']) {
+  const {files:service,run} = useSession()
   if (item.kind!=='task' || !item.tracking) return children
+  const saveCopy = service?.saveCopy
   const {tracking,threadId,messageId} = item
   const {activity,files,receipt} = tracking
   return <>
@@ -42,9 +44,17 @@ export function TrackingDetail({item,threads,visit,followUp,close,children}:Hulu
       <b>{receiptLabels[receipt.state]}</b> {receipt.text}
     </p>}
     {!!files?.length && <section className="tracking-files" aria-label="Work files">
-      {files.map(file=><button key={file.id ?? file.name} onClick={()=>downloadFile(file)}>
-        <Icon name="file" size={17}/>{file.name}<Icon name="download" size={17}/>
-      </button>)}
+      {files.map(file=>{
+        const access = fileAccess(file,service)
+        return <div key={file.id ?? file.name}>
+          {access.download ? <button onClick={()=>run(downloadFile(file,service))}>
+            <Icon name="file" size={17}/>{file.name}<Icon name="download" size={17}/>
+          </button> : <span>{file.name}</span>}
+          {access.saveCopy && saveCopy && <button onClick={()=>run(saveCopy(file),()=>toast('Copy saved.'))}>
+            Save a copy<Icon name="copy" size={17}/>
+          </button>}
+        </div>
+      })}
     </section>}
     {!!activity?.length && <details className="tracking-history">
       <summary>Activity</summary>

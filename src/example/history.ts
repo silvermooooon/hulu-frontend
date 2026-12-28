@@ -1,6 +1,8 @@
 import type { ChatService, ChatState, HistoryEntry, Message } from '../chat/model'
 import { createSource } from '../data/source'
 import { initialThreads } from '../demo/messages'
+import type { Attachment } from '../files/model'
+import { observationNotes, reviewPlan } from './files'
 
 const earlier:Message[] = [
   {id:'intake',role:'user',day:'Monday',time:'8:45 AM',divider:'Monday, 8:45 AM',
@@ -17,7 +19,8 @@ const later:Message[] = [
   {id:'observers',role:'user',time:'9:48 AM',text:'How should two observers divide the work?'},
   {id:'roles',role:'agent',time:'9:48 AM',text:'One person can watch the participant’s first click. The other can record the time and write down exactly what the participant says. Compare notes after the session.'},
   {id:'practice',role:'user',time:'9:49 AM',text:'Allow five minutes before the first interview to practice.'},
-  {id:'checklist',role:'agent',time:'9:49 AM',text:'Before the first participant arrives, open both versions, reset the workspace and run through the task on the smaller phone. Check that the timer and the screen recording start together.'},
+  {id:'checklist',role:'agent',time:'9:49 AM',files:[reviewPlan,observationNotes],
+    text:'Before the first participant arrives, open both versions, reset the workspace and run through the task on the smaller phone. Check that the timer and the screen recording start together.'},
   {id:'sheet-question',role:'user',time:'9:50 AM',text:'Should we mark a pause as a failure?',
     quote:{id:'ask',author:'You',excerpt:'Make a session sheet for Friday so we can compare both versions side by side.'}},
   {id:'pause',role:'agent',time:'9:50 AM',text:'Record the pause and what happened next. Count a failure only if someone cannot create the task without help.'},
@@ -27,6 +30,10 @@ export const exampleThreads = initialThreads.map(thread=>thread.id==='main'
   ? {...thread,messages:[...earlier,...thread.messages,...later]} : thread)
 
 const pageSize = 10
+
+function metadata({blob,text:_,...file}:Attachment):Attachment {
+  return {...file,mimeType:file.mimeType ?? blob?.type,size:file.size ?? blob?.size}
+}
 
 export function withHistory(base:ChatService,signal:AbortSignal,retry:boolean):ChatService {
   const {mainId} = base.getSnapshot()
@@ -76,12 +83,11 @@ export function withHistory(base:ChatService,signal:AbortSignal,retry:boolean):C
     const data = base.getSnapshot()
     const rows = messages()
     if (end!==undefined && end>=rows.length) end = undefined
-    const index:HistoryEntry[] = rows.map(({id,role,time,day,text,file,card})=>{
-      const summary = {id,role,time,day,card,excerpt:text?.slice(0,90)}
-      if (!file) return summary
-      const {blob,text:_,...metadata} = file
-      return {...summary,file:{...metadata,mimeType:file.mimeType ?? blob?.type}}
-    })
+    const index:HistoryEntry[] = rows.map(({id,role,time,day,text,file,files,card})=>({
+      id,role,time,day,card,excerpt:text?.slice(0,90),
+      file:file && metadata({...file,id:file.id ?? id}),
+      files:files?.map(metadata),
+    }))
     return {...data,threads:data.threads.map(t=>t.id!==mainId ? t : {
       ...t,messages:rows.slice(start,end),history:{index,hasEarlier:start>0,hasLater:end!==undefined},
     })}

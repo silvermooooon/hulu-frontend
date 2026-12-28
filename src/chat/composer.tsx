@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject
 import type { Draft } from './model'
 import type { Drafts } from './conversations'
 import type { ChatActions } from './controls'
+import { draftUploads, isUpload } from './uploads'
+import { useSession } from '../data/session'
 import { Icon } from '../ui'
-import type { ChatFile } from '../files/model'
 import { Lens } from '../glass/lens'
 import { useMentions, type ComposerRoom } from '../rooms/mentions'
 import { useFeatures } from '../features'
@@ -29,15 +30,9 @@ function fitDraft(el:HTMLTextAreaElement) {
   row.style.height = ''
 }
 
-export async function readFiles(files: File[]) {
-  return Promise.all(files.map(async (blob):Promise<ChatFile>=>{
-    const readable = blob.type.startsWith('text/') || /\.(md|markdown|txt|csv|rtf|json|xml|log|ts|py|js|yml|css|html)$/i.test(blob.name)
-    return {name:blob.name, blob, text:readable?await blob.text():undefined}
-  }))
-}
-
 export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,paused,placeholder}:Props) {
   const {voiceInput,messageQuote} = useFeatures()
+  const uploads = draftUploads(drafts,threadId,useSession().files)
   const {canSend,sending} = controls
   const stopping = controls.stopping()
   const showStop = !room && (controls.canStop || stopping)
@@ -47,8 +42,9 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
   const [voiceActive,setRecording] = useState(false)
   const recording = voiceInput && voiceActive
   const ready = !!draft.text.trim() || draft.files.length>0
+  const pending = draft.files.some(isUpload)
   const showSend = sending || (ready && (canSend || !showStop))
-  const sendLabel = sending?'Sending…':paused?'Resolve the approval request above first':canSend?'Send':'Sending unavailable'
+  const sendLabel = sending?'Sending…':paused?'Resolve the approval request above first':pending?'Finish or remove pending uploads':canSend?'Send':'Sending unavailable'
   const stopLabel = stopping?'Stopping…':'Stop generating'
   const expanded = draft.files.length>0 || (messageQuote && !!draft.quote)
   const mentions = useMentions(room,input,draft.text,change)
@@ -69,14 +65,13 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
     return ()=>observer.disconnect()
   },[input,recording])
 
-  async function attach(files: FileList) {
-    const incoming = await readFiles(Array.from(files))
-    change({files:[...draft.files,...incoming]})
+  function attach(files: FileList) {
+    uploads.attach(files)
     input.current?.focus()
   }
 
   function submit() {
-    if (canSend && !sending && ready) {
+    if (canSend && !sending && ready && !pending) {
       mentions.close()
       controls.send(draft)
     }
@@ -99,10 +94,14 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
         </div>
       </div>}
       {!!draft.files.length && <div className="draft-files">{draft.files.map((file,i)=>
-        <div className="draft-attachment" key={i}>
+        <div className="draft-attachment" key={file.id ?? i}>
           <Icon name="file"/><span>{file.name}</span>
-          <button className="round" aria-label={'Remove '+file.name}
-            onClick={()=>change({files:draft.files.filter((_,j)=>j!==i)})}><Icon name="close" size={14}/></button>
+          {isUpload(file) && (file.progress==='failed' ? <>
+            <small role="alert">Upload failed</small>
+            <button aria-label={'Retry upload of '+file.name} onClick={()=>uploads.retry(file)}>Retry</button>
+          </> : <small role="progressbar" aria-label={'Uploading '+file.name} aria-valuenow={file.progress}>{file.progress}%</small>)}
+          <button className="round" aria-label={(isUpload(file) && file.progress!=='failed'?'Cancel upload of ':'Remove ')+file.name}
+            onClick={()=>uploads.remove(file)}><Icon name="close" size={14}/></button>
         </div>)}</div>}
       <div className="input-line">
         <input type="file" ref={picker} hidden multiple disabled={paused} onChange={e=>{
@@ -142,7 +141,7 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
             }}/>}
         {showStop && <button className={showSend?'round stop-response':'round primary'} title={stopLabel} aria-label={stopLabel}
           disabled={stopping} aria-busy={stopping} onClick={()=>controls.stop()}><Icon name={stopping?'clock':'stop'} size={18}/></button>}
-        {showSend && <button className="round primary" disabled={sending || !canSend} title={sendLabel} aria-label={sending?'Sending':'Send'}
+        {showSend && <button className="round primary" disabled={sending || !canSend || pending} title={sendLabel} aria-label={sending?'Sending':'Send'}
           aria-busy={sending} onClick={submit}><Icon name={sending?'clock':'send'} size={20}/></button>}
         {!showStop && !showSend && voiceInput && <button className="round" title={recording?'Stop simulated voice input':'Voice input'} aria-label={recording?'Stop simulated voice input':'Voice input'} onClick={()=>{
             setRecording(!recording)

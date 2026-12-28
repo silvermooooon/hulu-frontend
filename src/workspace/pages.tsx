@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Avatar } from '../agent/avatar'
-import type { StartDiscussion, Thread } from '../chat/model'
+import { attachmentRef, messageFile, type OpenAttachment, type StartDiscussion, type Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import { useSelectionMark } from '../motion/selection'
 import { Library as DefaultLibrary } from '../library/library'
@@ -18,7 +18,7 @@ type WorkspaceProps = {
   work:Work
   threads:Thread[]
   visit:Visit
-  openFile:(threadId:string,messageId:string)=>void
+  openFile:OpenAttachment
   onDraft:StartDiscussion
   toast:(text:string)=>void
 }
@@ -51,7 +51,8 @@ function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'open
   const {profile} = useSnapshot(agent)
   const [post,select] = useState<Post>()
   const featuredThread = threads.find(t=>t.id===featured?.threadId && !t.archived)
-  const file = featuredThread?.messages.find(m=>m.id===featured?.messageId)?.file
+  const message = featuredThread?.messages.find(m=>m.id===featured?.messageId)
+  const file = messageFile(message,featured?.fileId)
   const room = threads.find(t=>t.id===post?.thread && !t.archived)
   return <div className="wp-feed">
     {featured && featuredThread && <article>
@@ -59,7 +60,8 @@ function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'open
       <div>
         <header><strong>{profile.name}</strong>{featuredThread.title}<time>{featured.date}</time></header>
         <p>{featured.text}</p>
-        {file && <button className="wp-file" onClick={()=>openFile(featured.threadId,featured.messageId)} title="Preview chat attachment">
+        {message && file && <button className="wp-file" title="Preview chat attachment"
+          onClick={()=>openFile(featured.threadId,featured.messageId,attachmentRef(featured.threadId,message,file).fileId)}>
           <Icon name="file" size={23}/><span>{file.name.replace(/\.md$/i,'')}<small>{file.name.endsWith('.md')?'Markdown':'Attachment'}</small></span><Icon name="chevronRight" size={16}/>
         </button>}
       </div>

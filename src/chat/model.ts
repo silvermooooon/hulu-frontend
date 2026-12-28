@@ -1,5 +1,5 @@
 import type { Source } from '../data/source'
-import type { ChatFile } from '../files/model'
+import type { Attachment, ChatFile } from '../files/model'
 import type { BrowserAction, BrowserSession } from '../browser/session'
 import type { Answer, ChatRequest } from '../requests/model'
 import type { Member, Room, RoomInput } from '../rooms/model'
@@ -13,6 +13,7 @@ export type Message = {
   divider?: string
   text?: string
   file?: ChatFile
+  files?: Attachment[]
   browser?: BrowserSession
   card?: ChatRequest
   reaction?: string
@@ -22,6 +23,8 @@ export type Message = {
 
 export type Quote = { id: string; author: string; excerpt: string }
 export type Draft = { text: string; files: ChatFile[]; quote?: Quote }
+export type AttachmentRef = {threadId:string; messageId:string; fileId?:string}
+export type OpenAttachment = (threadId:string,messageId:string,fileId?:string)=>void
 export type StartDiscussion = (title:string, text:string, file?:ChatFile)=>void
 export type ChatControls = {
   canSend?: boolean
@@ -64,11 +67,27 @@ export type ChatService = Source<ChatState> & {
   remove: (threadId:string, messageId:string)=>Promise<void>
   react: (threadId:string, messageId:string, reaction?:string)=>Promise<void>
   editFile: (threadId:string, messageId:string, text:string)=>Promise<void>
+  editAttachment?: (target:AttachmentRef, text:string)=>Promise<void>
+  removeAttachment?: (target:AttachmentRef)=>Promise<void>
   controlBrowser: (threadId:string, sessionId:string, action:BrowserAction)=>Promise<void>
 }
 
+export function messageFiles(message:Message):ChatFile[] {
+  return message.files ?? (message.file ? [message.file] : [])
+}
+
+export function attachmentRef(threadId:string,message:Message,file:ChatFile):AttachmentRef {
+  return message.files ? {threadId,messageId:message.id,fileId:file.id} : {threadId,messageId:message.id}
+}
+
+export function messageFile(message:Message|undefined,fileId?:string) {
+  if (!message) return
+  if (fileId===undefined) return message.files?.[0] ?? message.file
+  return message.files?.find(file=>file.id===fileId)
+}
+
 export function messageTitle(message:Message) {
-  return message.text || message.file?.name || message.card?.title || message.browser?.title || ''
+  return message.text || messageFiles(message).map(file=>file.name).join(', ') || message.card?.title || message.browser?.title || ''
 }
 
 export function messageStamp({day,time}:Message,separator=' ') {

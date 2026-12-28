@@ -1,4 +1,4 @@
-import type { Draft, Message, Thread } from '../chat/model'
+import { messageFiles, type Draft, type Message, type Thread } from '../chat/model'
 import type { Directory, Speaker } from '../rooms/model'
 
 const people = {
@@ -66,7 +66,7 @@ export const initialRooms: Thread[] = [
 
 export function roomReply(thread: Thread, draft: Draft, request: Message, agent: Speaker, time:string): Message {
   const quote = {id: request.id, author:'You', excerpt: request.text!}
-  const file = draft.files.at(-1) ?? thread.messages.slice().reverse().find(m=>m.file)?.file
+  const file = draft.files.at(-1) ?? thread.messages.flatMap(messageFiles).at(-1)
   let text: string
   if (draft.files.length) {
     text = `This message includes "${file!.name}". Mark the sections everyone needs to confirm, then discuss them one at a time.`

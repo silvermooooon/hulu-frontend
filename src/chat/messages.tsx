@@ -1,9 +1,10 @@
 import { memo, useState, type ReactNode, type RefObject } from 'react'
-import { messageStamp, messageTitle, type Message, type Quote } from './model'
+import { messageFiles, messageStamp, messageTitle, type Message, type Quote } from './model'
 import { useReactionExit } from './motion'
 import { useFeatures } from '../features'
 import { copyText, Dialog, Icon, Popover } from '../ui'
 import { FileCard } from '../files/files'
+import { fileAccess } from '../files/model'
 import { BrowserCard } from '../browser/card'
 import { Markdown } from '../files/markdown'
 import { Face } from '../rooms/identity'
@@ -16,7 +17,7 @@ export type MessageActions = {
   reply: (quote: Quote)=>void
   react: (id:string,reaction?:string)=>void
   remove: (id:string)=>void
-  openDetail: (id:string,isBrowser?:boolean)=>void
+  openDetail: (id:string,isBrowser?:boolean,fileId?:string)=>void
   onWork: (message:Message,item?:WorkItem,author?:string)=>void
   toast: (text:string)=>void
 }
@@ -47,12 +48,14 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
   const mine = message.role === 'user'
   const canReact = !mine && features.messageReaction
   const reactionLabel = mine?'Agent reaction':'Your reaction'
-  const {id,file,reaction,quote,delivery} = message
+  const {id,reaction,quote,delivery} = message
+  const files = messageFiles(message)
   const {last,exit} = useReactionExit(reaction)
   const {reply,react,remove,openDetail,toast} = actions
   const sender = message.senderId ? speaker(directory,message.senderId,agentName) : undefined
   const author = sender?.name ?? (mine?'You':agentName)
   const excerpt = messageTitle(message)
+  const content = !message.text && files.length===1 ? files[0].text ?? excerpt : excerpt
   function onWork() {
     actions.onWork(message,item,sender?.name)
   }
@@ -78,9 +81,11 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           <b>{quote.author}</b><span>{quote.excerpt}</span>
         </button>}
         {question || (message.browser ? <BrowserCard session={message.browser} agentName={agentName} open={()=>openDetail(id,true)}/> :
-        file ? <button className="file-bubble" data-transition-replay="revealed" aria-label={'Open '+file.name} onClick={()=>openDetail(id)}>
+          (message.text || !files.length) && <div className="bubble"><Markdown text={excerpt}/></div>)}
+        {files.map(file=><button className="file-bubble" key={file.id ?? file.name} data-transition-replay="revealed"
+          aria-label={'Open '+file.name} onClick={()=>openDetail(id,false,message.files ? file.id : undefined)}>
           <FileCard file={file} preview={!mine && !sender}/>
-        </button> : <div className="bubble"><Markdown text={excerpt}/></div>)}
+        </button>)}
         {delivery && delivery!=='saved' && delivery!=='completed' &&
           <small className="message-delivery" data-status={delivery} role="status">{deliveryLabels[delivery]}</small>}
         {item && !item.fromCard && <button className="item-link" onClick={onWork} title={item.title}
@@ -112,16 +117,17 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
         {menu.kind==='more' && <div onClick={()=>setMenu(undefined)}>
           {features.messageQuote && <button onClick={respond}><Icon name="reply" size={17}/>Reply</button>}
           {(item || features.messageAddToWork) && <button onClick={onWork}><Icon name="goals" size={17}/>{item?'View item':'Add to My work'}</button>}
-          <button onClick={()=>copyText(file?.text??excerpt,toast)}><Icon name="copy" size={17}/>Copy</button>
-          {mine && features.messageDelete && <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>Delete</button>}
+          <button onClick={()=>copyText(content,toast)}><Icon name="copy" size={17}/>Copy</button>
+          {mine && features.messageDelete && files.every(file=>fileAccess(file).delete) &&
+            <button className="danger" onClick={()=>remove(id)}><Icon name="trash" size={17}/>Delete</button>}
           {!mine && features.messageShare && <button onClick={()=>setShare(true)}><Icon name="share" size={17}/>Share content</button>}
         </div>}
       </div>
     </Popover>}
     {share && features.messageShare && <Dialog title="Share content" close={()=>setShare(false)} className="share-dialog">
       <p className="share-note">Local preview. Only visible on this page.</p>
-      <Markdown text={file?.text??excerpt}/>
-      <footer><button className="primary" onClick={()=>{copyText(file?.text??excerpt,toast);setShare(false)}}>Copy content</button></footer>
+      <Markdown text={content}/>
+      <footer><button className="primary" onClick={()=>{copyText(content,toast);setShare(false)}}>Copy content</button></footer>
     </Dialog>}
   </>
 })

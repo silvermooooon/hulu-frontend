@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { isUpload } from './uploads'
 import { useSession, useSnapshot } from '../data/session'
 import { createSource } from '../data/source'
 import { useFeatures, type UIFeatures } from '../features'
@@ -32,6 +33,7 @@ export function useConversations() {
   const current = threads.find(t=>t.id===selected && !t.archived) ?? main
   const indexed = useMemo(()=>threads.some(t=>t.history?.index?.length) ? threads.map(withIndex) : threads,[threads])
   const [drafts] = useState(createDrafts)
+  useEffect(()=>drafts.dispose,[drafts])
   return {current,main,threads,indexed,drafts}
 }
 
@@ -59,6 +61,11 @@ function createDrafts() {
   const read = (id:string)=>state.getSnapshot().get(id) ?? emptyDraft
   return {
     subscribe:state.subscribe,
+    dispose() {
+      for (const draft of state.getSnapshot().values()) {
+        for (const file of draft.files) if (isUpload(file)) file.controller.abort()
+      }
+    },
     read,
     change(id:string,patch:Partial<Draft>) {
       state.set(new Map(state.getSnapshot()).set(id,{...read(id),...patch}))

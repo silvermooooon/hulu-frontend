@@ -1,4 +1,4 @@
-import type { ChatService, ChatState, Draft, Message, Thread } from '../chat/model'
+import { messageFile, type AttachmentRef, type ChatService, type ChatState, type Draft, type Message, type Thread } from '../chat/model'
 import { createSource } from '../data/source'
 import { answerLabel } from '../requests/model'
 import { mentionedAgents, participants, type Directory, type Pending, type Room } from '../rooms/model'
@@ -58,7 +58,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     update(id,t=>({...t,room:{...t.room!,pending:keep}}))
   }
 
-  function postToRoom(origin:Thread, room:Room, draft:Draft, sent:Message[], request:Message) {
+  function postToRoom(origin:Thread, room:Room, draft:Draft, request:Message) {
     const id = origin.id
     const agents = mentionedAgents(request.text??'',participants(directory,room.members,agentName()))
     const pending = agents.map((agent,i)=>{
@@ -73,7 +73,7 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       return {id:replyId,senderId:agent.id,requestId:request.id}
     })
     update(id,t=>({
-      ...t,messages:t.messages.concat(sent.map(m=>({...m,senderId:directory.selfId}))),
+      ...t,messages:t.messages.concat({...request,senderId:directory.selfId}),
       room:{...room,pending:room.pending.concat(pending)},
     }))
   }
@@ -120,6 +120,19 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
     else if (done) schedule(id,2300,()=>update(id,t=>({...t,phase:undefined})))
   }
 
+  async function remove(id:string,messageId:string) {
+    stopReplies(id,p=>p.requestId===messageId)
+    update(id,t=>({...t,messages:t.messages.filter(m=>m.id!==messageId)}))
+  }
+
+  async function editAttachment({threadId,messageId,fileId}:AttachmentRef,text:string) {
+    const changes = {text,modifiedAt:Date.now(),blob:undefined}
+    patch(threadId,messageId,message=>{
+      if (message.files) return {...message,files:message.files.map(file=>file.id===fileId ? {...file,...changes} : file)}
+      return message.file ? {...message,file:{...message.file,...changes}} : message
+    })
+  }
+
   return {
     getSnapshot:read,subscribe:state.subscribe,
     select(id) {
@@ -154,21 +167,19 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
       const origin = thread(id)
       const text = draft.text.trim()
       const time = clock.format()
-      const sent:Message[] = draft.files.map(file=>({id:crypto.randomUUID(),role:'user',time,file:{...file,createdAt:Date.now()}}))
-      if (text) sent.push({id:crypto.randomUUID(),role:'user',time,text})
-      if (!sent.length) return
+      if (!text && !draft.files.length) return
       if (origin.messages.some(m=>m.card?.kind==='approval' && !m.card.result)) throw new Error('Approval required')
-      const last = sent[sent.length-1]
-      last.quote = draft.quote
-      if (origin.messages.at(-1)?.time!==time) sent[0].divider = time
+      const sent:Message = {id:crypto.randomUUID(),role:'user',time,text:text || undefined,quote:draft.quote}
+      if (draft.files.length) sent.files = draft.files.map(file=>({...file,id:file.id ?? crypto.randomUUID(),createdAt:Date.now()}))
+      if (origin.messages.at(-1)?.time!==time) sent.divider = time
       if (origin.room) {
-        last.delivery = 'saved'
-        return postToRoom(origin,origin.room,draft,sent,last)
+        sent.delivery = 'saved'
+        return postToRoom(origin,origin.room,draft,sent)
       }
-      const title = origin.title===newSideChat && !origin.messages.length ? (text || sent[0].file!.name).slice(0,48) : origin.title
-      const turn = {requestId:last.id,draft}
+      const title = origin.title===newSideChat && !origin.messages.length ? (text || draft.files[0].name).slice(0,48) : origin.title
+      const turn = {requestId:sent.id,draft}
       const first = turnQueue(id).push(turn)===1
-      last.delivery = first ? 'processing' : 'queued'
+      sent.delivery = first ? 'processing' : 'queued'
       update(id,t=>({...t,title,messages:t.messages.concat(sent),phase:first?'thinking':t.phase}))
       if (first) generate(id,turn)
     },
@@ -200,15 +211,18 @@ export function demoChat(signal:AbortSignal, directory:Directory, agentName:()=>
         generate(id,turn)
       }
     },
-    async remove(id,messageId) {
-      stopReplies(id,p=>p.requestId===messageId)
-      update(id,t=>({...t,messages:t.messages.filter(m=>m.id!==messageId)}))
-    },
+    remove,
     async react(id,messageId,reaction) {
       patch(id,messageId,m=>({...m,reaction}))
     },
-    async editFile(id,messageId,text) {
-      patch(id,messageId,m=>({...m,file:{...m.file!,text,modifiedAt:Date.now(),blob:undefined}}))
+    editAttachment,
+    editFile:(threadId,messageId,text)=>editAttachment({threadId,messageId},text),
+    async removeAttachment({threadId,messageId,fileId}) {
+      const message = thread(threadId).messages.find(m=>m.id===messageId)
+      if (!message || !messageFile(message,fileId)) return
+      const files = message.files?.filter(file=>file.id!==fileId)
+      if (!files?.length && !message.text && !message.card && !message.browser) return remove(threadId,messageId)
+      patch(threadId,messageId,m=>({...m,file:undefined,files}))
     },
     async controlBrowser(id,sessionId,action) {
       const phase = action==='take'?'manual':action==='release'?'done':'stopped'

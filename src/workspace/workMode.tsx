@@ -9,7 +9,8 @@ export const modeNames = {personal:'Personal workspace',team:'Team workspace'}
 export const modeLabels = {personal:'Personal',team:'Team'}
 export type WorkMode = keyof typeof modeNames
 export type WorkPanel = 'agent' | 'room'
-type Place = {id:string; opened?:string; expanded:boolean}
+export type DetailTarget = {messageId:string; fileId?:string; browser?:boolean}
+type Place = {id:string; opened?:DetailTarget; expanded:boolean}
 
 // Keep only view coordinates. The session still owns every message, draft and Room.
 export function useWorkMode(mode:WorkMode, color:string, {id,opened,expanded}:Place) {

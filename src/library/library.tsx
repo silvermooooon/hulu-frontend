@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import type { StartDiscussion, Thread } from '../chat/model'
+import type { OpenAttachment, StartDiscussion, Thread } from '../chat/model'
 import { Markdown } from '../files/markdown'
 import { Dialog, Icon, Popover } from '../ui'
 import { useSession, useSnapshot } from '../data/session'
 import { useFeatures } from '../features'
-import { downloadFile } from '../files/model'
+import { downloadFile, fileAccess } from '../files/model'
 import { asFile, attachments, itemRef, libraryKey, type LibraryItem, type Resource, type Section } from './model'
 import './library.css'
 
 type Props = {
   threads: Thread[]
-  openFile: (threadId:string,messageId:string)=>void
+  openFile: OpenAttachment
   onDraft: StartDiscussion
   toast: (text:string)=>void
 }
@@ -40,7 +40,7 @@ const sections = Object.keys(sectionLabels) as Section[]
 const orders = ['Last opened','Last modified','Created'] as const
 
 export function Library({threads,openFile,onDraft,toast}:Props) {
-  const {library,run} = useSession()
+  const {library,run,files:service} = useSession()
   const {sideChats,search} = useFeatures()
   const data = useSnapshot(library)
   const [section,setSection] = useState<Section>('Space')
@@ -49,6 +49,8 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
   const [order,setOrder] = useState<typeof orders[number]>('Last opened')
   const [path,navigate] = useState<string[]>([])
   const [menu,setMenu] = useState<{anchor:HTMLElement;item?:LibraryItem}>()
+  const menuFile = menu?.item?.source?.file
+  const access = menuFile && fileAccess(menuFile,service)
   const [selection,select] = useState<string[]>()
   const [deleting,setDeleting] = useState<string[]>()
   const [create,setCreate] = useState<'Space'|'Document'>()
@@ -94,7 +96,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
       return
     }
     run(library.recent(itemRef(item)))
-    if (item.source) openFile(item.source.threadId,item.source.messageId)
+    if (item.source) openFile(item.source.threadId,item.source.messageId,item.source.fileId)
     else navigate([...path,item.id])
   }
   function pin(item:LibraryItem) {
@@ -115,7 +117,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
     })
   }
   function download(item:LibraryItem) {
-    downloadFile(asFile(item,data.items))
+    run(downloadFile(asFile(item,data.items),service))
   }
   function row(item:LibraryItem,preview=false) {
     const checked = !item.source && selection?.includes(item.id)
@@ -129,7 +131,7 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
           <strong>{isPinned && <Mark kind="Pinned"/>}{item.name}</strong>
           <small>{parent && parent.name+' · '}{item.group}</small>
         </span>
-        {!preview && <time>{item.date}</time>}
+        {!preview && item.date && <time>{item.date}</time>}
       </button>
       {selection ? !item.source && <span className="lib-check">{checked && <Icon name="check" size={15}/>}</span> :
         <button className="round" aria-label={'More options for '+item.name} onClick={event=>setMenu({anchor:event.currentTarget,item})}><Icon name="more" size={17}/></button>}
@@ -202,7 +204,9 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
     {menu && <Popover anchor={menu.anchor} close={()=>setMenu(undefined)}>
       <div onClick={()=>setMenu(undefined)}>{menu.item ? <>
         <button onClick={()=>pin(menu.item!)}><Mark kind="Pinned"/>{pinnedKeys.has(itemKey(menu.item))?'Unpin':'Pin'}</button>
-        <button onClick={()=>download(menu.item!)}><Icon name="download" size={17}/>Download</button>
+        {(!access || access.download) && <button onClick={()=>download(menu.item!)}><Icon name="download" size={17}/>Download</button>}
+        {access?.saveCopy && menuFile && service?.saveCopy && <button
+          onClick={()=>run(service.saveCopy!(menuFile),()=>toast('Copy saved.'))}><Icon name="copy" size={17}/>Save a copy</button>}
         {!menu.item.source && <button className="danger" onClick={()=>setDeleting([menu.item!.id])}><Icon name="trash" size={17}/>Delete</button>}
       </> : orders.map(name=><button key={name} aria-pressed={name===order} onClick={()=>setOrder(name)}>
         {name}{order===name && <Icon name="check" size={16}/>}

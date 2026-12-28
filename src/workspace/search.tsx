@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Drafts } from '../chat/conversations'
-import { messageTitle, type Thread } from '../chat/model'
+import { attachmentRef, messageFiles, messageTitle, type AttachmentRef, type OpenAttachment, type Thread } from '../chat/model'
 import { Dialog, Icon } from '../ui'
 import type { Visit } from './model'
 import './search.css'
@@ -8,7 +8,7 @@ import './search.css'
 type Hit = {
   thread:Thread
   message?:string
-  file?:boolean
+  file?:AttachmentRef
   name:string
   preview:string
   stamp:string
@@ -24,8 +24,10 @@ function matches(thread:Thread,key:string,texts?:(string|undefined)[]):Hit[] {
     const text = texts ? texts[i] : m.text || m.card?.title
     if (!match && text?.includes(key)) match = m
     if (!key && match) break
-    if (key && m.file && (m.file.name.toLowerCase().includes(key) || m.file.text?.toLowerCase().includes(key))) {
-      rows.push({thread,message:m.id,file:true,name:m.file.name,preview:thread.title,stamp:m.day||m.time||''})
+    if (key) for (const file of messageFiles(m)) {
+      if (file.name.toLowerCase().includes(key) || file.text?.toLowerCase().includes(key)) {
+        rows.push({thread,file:attachmentRef(thread.id,m,file),name:file.name,preview:thread.title,stamp:m.day||m.time||''})
+      }
     }
   }
   if (!key || thread.title.toLowerCase().includes(key) || match) {
@@ -44,7 +46,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
   threads:Thread[]
   recent:string[]
   visit:Visit
-  openFile:(thread:string,message:string)=>void
+  openFile:OpenAttachment
   close:()=>void
 }) {
   const [query,change] = useState('')
@@ -77,7 +79,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
     choose(0)
   }
   function open(hit:Hit) {
-    if (hit.file) openFile(hit.thread.id,hit.message!)
+    if (hit.file) openFile(hit.file.threadId,hit.file.messageId,hit.file.fileId)
     else visit(hit.thread.id,hit.message)
   }
   return <Dialog title="Search Hulu" className="search-dialog" close={close}>
@@ -101,7 +103,7 @@ export function Search({drafts,threads,recent,visit,openFile,close}:{
     </div>
     <div ref={list} className="results" id="search-results" role="listbox" aria-label={key?'Search results':'Recent'}>
       {!key && <div className="results-heading">Recent</div>}
-      {hits.map((hit,i)=><button id={'hit-'+i} key={hit.thread.id+'/'+(hit.file?hit.message:'chat')} role="option"
+      {hits.map((hit,i)=><button id={'hit-'+i} key={JSON.stringify(hit.file ?? hit.thread.id)} role="option"
         aria-selected={i===index} tabIndex={-1} onMouseMove={()=>choose(i)} onClick={()=>open(hit)}>
         <Icon name={hit.file?'file':hit.thread.room?'room':'chat'} size={18}/>
         <span><strong>{hit.name}</strong><small>{hit.file ? hit.preview : hit.preview || drafts.read(hit.thread.id).text || 'New conversation'}</small></span>

@@ -59,7 +59,7 @@
 .room-chat .row[data-joined=true] > .room-face { visibility:hidden; }
 .room-chat .row.agent .message { max-width:min(79%, 100% - 148px); }
 .room-author { margin:0 0 5px 5px; font-size:13px; line-height:18px; font-weight:600; display:flex; align-items:center; gap:6px; }
-.room-chat .row.agent:not([data-joined=true]) .message-actions { margin-top:11px; }
+.room-chat .row.agent:not([data-joined=true]) .message-tools { --action-offset:11px; }
 .room-chat .row.agent:not([data-joined=true]) :is(.bubble,.file-bubble) { border-top-left-radius:9px; }
 .room-chat .row.agent .file-bubble { text-align:left; }
 .room-pending { display:flex; align-items:center; gap:9px; margin:16px 0 0; font-size:13px; font-weight:550; }

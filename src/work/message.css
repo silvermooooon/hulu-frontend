@@ -31,6 +31,6 @@
 .item-link:hover { background:var(--accent-soft,#e9f3ff); }
 .message:has(.item-link) .reaction-badge { bottom:15px; }
 .row[data-reacted=true]:has(.item-link) { padding-bottom:0; }
-.message:has(.item-link) .message-actions { margin-top:-12px; }
-.room-chat .row.agent:not([data-joined=true]) .message:has(.item-link) .message-actions { margin-top:-4px; }
+.message:has(.item-link) .message-tools { --action-offset:-12px; }
+.room-chat .row.agent:not([data-joined=true]) .message:has(.item-link) .message-tools { --action-offset:-4px; }
 .room-chat .new-thread { overflow-wrap:anywhere; }

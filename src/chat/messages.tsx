@@ -81,12 +81,14 @@ export const MessageRow = memo(function MessageRow({message, badgeRef, dock, dir
           ? <span key={reaction} ref={badgeRef} className="reaction-badge" title="助手的心情" aria-label={'助手心情 '+reaction}>{reaction}</span>
           : <button key={reaction} ref={badgeRef} className="reaction-badge" title="移除心情" aria-label={'移除'+reaction+'心情'} onClick={()=>react(id)}>{reaction}</button>)}
         {!reaction && last && <span className="reaction-badge" ref={exit} aria-hidden="true" inert>{last}</span>}
-        <div className="message-actions">
-          {!mine && <button className="round" title="留下心情" aria-label="留下心情"
-            onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
-          <button className="round" title="回复" aria-label="回复" onClick={respond}><Icon name="reply" size={17}/></button>
-          <button className="round" title="更多选项" aria-label="更多选项"
-            onClick={e=>toggle('more',e.currentTarget)}><Icon name="more" size={17}/></button>
+        <div className="message-tools">
+          <div className="message-actions">
+            {!mine && <button className="round" title="留下心情" aria-label="留下心情"
+              onClick={e=>toggle('emojis',e.currentTarget)}><Icon name="reaction" size={17}/></button>}
+            <button className="round" title="回复" aria-label="回复" onClick={respond}><Icon name="reply" size={17}/></button>
+            <button className="round" title="更多选项" aria-label="更多选项"
+              onClick={e=>toggle('more',e.currentTarget)}><Icon name="more" size={17}/></button>
+          </div>
         </div>
       </div>
     </div>

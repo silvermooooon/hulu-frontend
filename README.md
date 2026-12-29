@@ -53,7 +53,7 @@ npm run dev
 
 1. 在 `Side chats` 打开 `Weekly report approval`。`Technical details` 可展开模拟操作的详情。等待审批时可以继续写草稿，发送和添加附件会暂停。点 `Decline` 或 `Approve` 查看回执，草稿保留。两种操作都不会发送邮件。
 2. 打开 `Weekly report format`，选择格式。选项锁定后，答案以用户消息出现在聊天中，Agent 返回对应格式的报告。
-3. 在 `My work → Pending` 也可处理审批或决策，结果同步到原聊天。点击顶部头像，在 `Approvals` 查看个人 Agent 的审批记录。
+3. 在 `My work → Pending` 的 `Approvals` 和 `Decisions` 分组也可处理审批和决策，结果同步到原聊天。点击顶部头像，再点盾牌图标 `Approvals` 查看个人 Agent 的审批记录。
 4. 发送 `Show an approval card` 或 `Show a question card` 可重复演示。
 
 [查看 Muse 桌面实测、Hulu 截图及交互差异](Card-Review/对照记录.md)
@@ -61,9 +61,11 @@ npm run dev
 ## 从聊天进入任务、文档和讨论
 
 - 点击顶部头像，在 `Tasks and activity` 打开 `Practice browser takeover for onboarding review`。选择步骤查看执行细节，点 `View original message` 返回聊天。
-- 点击 `View all scheduled tasks`，选择任务。可暂停、启用、展开记录或从 `Permissions` 进入设置。`Edit in chat` 只准备草稿。
-- 在 `Library → Spaces → Product engineering → Interview guide` 打开文档。`Use in side chat` 将内容作为 Markdown 副本放入新旁聊。编辑副本不改变原文。
-- 在 `My work → Goals` 打开 `Complete the first round of collaboration interviews`。勾选或添加子目标，再点 `Discuss`。草稿会带上目标说明和未完成的步骤。
+- 在 `Tasks and activity` 的预定任务区点 `View all`，从 `Scheduled tasks` 选择任务。用 `Run on schedule` 暂停或启用，查看 `Run history`，或从 `Permissions` 进入设置。`Edit in chat` 只准备草稿。
+- 在 `Library → Spaces` 的四张空间卡片中点 `Product engineering`，打开 `Interview guide`。点 `Use in side chat` 将 Markdown 副本放入新旁聊。编辑副本不改变原文。
+- 在 `Feed` 点 `Quinn Lin` 的动态正文读全文。点 `View related discussion` 回到相关群聊，或点 `Discuss in a side chat` 准备旁聊草稿。
+- 在 `Ideas → New idea` 填写标题，点 `Save` 保存。点列表中的星标可加入 `Saved`。打开点子后选 `Discuss in a side chat`，会先保存修改，再打开旁聊草稿。
+- 在 `My work → Goals` 的 `Follow-ups` 分组打开 `Complete the first round of collaboration interviews`。勾选子目标或点 `Add subgoal`，再点 `Discuss`。草稿会带上目标说明和未完成的步骤。
 - `Feed`、`Ideas` 和 `My work` 支持并排聊天。拖动分隔线调整比例，双击复位。`Search` 支持方向键和回车，可定位会话、消息和附件。
 
 页面使用本地数据。预定任务不会定时执行，权限设置不会调用系统接口或连接真实账户。详见 [Muse 实测、复刻范围和截图](Deep-Review/对照记录.md)。
@@ -91,8 +93,8 @@ npm run dev
 
 ## 协作演示
 
-1. 悬停头像后点 `Team` 进入 `Product review`。头像、昵称和菜单保持原位。上方房名或成员头像打开 `Room details`，输入框上方显示发送目标。
-2. 在 `Rooms` 旁点加号，输入名称和目标，勾选同事和要加入的 Agent。自己的 Agent 加入时有短暂提示。普通发言和 @ 同事不会唤起助手。
+1. 悬停头像后点 `Team` 进入 `Product review`。头像、昵称和菜单保持原位。点聊天区右上角的房间名打开 `Room details`。聊天区较窄时，输入框上方显示 `To · Product review`，最窄时点右上角的成员头像打开详情。
+2. 在 `Rooms` 旁点加号，输入房间名，目标可选。在 `Members` 勾选同事后，可在同一行的 `Agents` 列勾选其助手。自己的 Agent 加入时有短暂提示。普通发言和 @ 同事不会唤起助手。
 3. 在 `Product review` 用 @ 菜单选两位 Agent，或发送 `@Quinn Lin's Hulu @Zoe Chen's Hulu What should we retest?`。可继续发言、单独停止一位的回复，或切换会话后看未读圆点。
 4. 在 `Overview`、`Members` 和 `Files` 查看房间信息。房主可编辑、管理成员或归档，从 `Chat options → Archived` 恢复。切到 `Model evaluation` 可查看成员视角。
 5. `My work` 初始有两项待办、两项审批和两项决策。从事项详情可回到原消息。消息的 `More options → Add to My work` 可创建待办。
@@ -102,7 +104,7 @@ npm run dev
 
 ## 外观切换
 
-默认展示浅色 Liquid Glass。左侧栏下方的月亮和太阳图标切换深浅色，`Theme` 切换经典与 Liquid Glass。窄屏下这两个按钮在底栏右端。也可在 `Settings → General` 分别选择 `Color mode` 和 `Appearance`。两个选项互相独立，共四种组合。切换保留当前会话、草稿、文件和 Agent 面板，刷新后恢复默认外观和样例。
+默认展示浅色 Liquid Glass。左侧栏下方的月亮或太阳图标切换深浅色，半圆填充的圆形图标切换 `Classic` 与 `Liquid Glass`。窄屏下这两个按钮在底栏右端。也可在 `Settings → General` 分别选择 `Appearance` 和 `Color mode`。两个选项互相独立，共四种组合。切换保留当前会话、草稿、文件和 Agent 面板，刷新后恢复默认外观和样例。
 
 按下按钮时，指尖附近会出现一处小凹痕。松开后，水波从点击位置扩散，先弯折经过的文字和边缘，随后带入新配色，余波在约 1.2 秒内平息。键盘触发时从按钮中心开始。再次点击另一项可以打断切换。在 `Settings → General` 再次点击已选中的 `Dark`、`Light`、`Classic` 或 `Liquid Glass`，可以保持外观不变，单独观察水波。普通聊天操作只触发局部反馈。
 
@@ -123,9 +125,9 @@ npm run dev
 1. 主聊天上滚可查看标题、列表、引用和代码块。悬停助手气泡在右侧选反应，点击徽标可撤销。用户气泡的操作在左侧。
 2. 点 `Reply`，输入 `Like this message` 并发送。点击引用可回到原消息。新旁聊可以用 `Send a test file` 或 `Show Markdown` 触发示例。
 3. 在回复结束前再次输入消息，`Send` 和 `Stop generating` 可以同时出现。继续发送两条，看 `Queued` 依次进入 `Processing…`。停止当前回复后，排队的下一条继续执行。`More options` 可查看该条消息的状态。
-4. 输入框左侧加号可选择多个本地文件，和正文一起发送。在 `Main chat` 中打开 `Onboarding review notes` 试用编辑工具、分栏和源码切换。`Review excerpts.rtf` 可看 `Raw text`，也可用 `Download original file` 下载原文件。
-5. 点击顶部头像打开 Agent 侧栏。点击大头像或铅笔切换演示状态。四个分页为 `Tasks and activity`、`Approvals`、`Identity`、`Inbox`。
-6. 用 ⌘/Ctrl + K 打开 `Search`。`Settings` 支持更改发送快捷键和 `Sign out`。
+4. 输入框左侧加号可选择多个本地文件，和正文一起发送。在 `Main chat` 中打开 `Onboarding review notes` 试用编辑工具、分栏和源码切换。点标有 `RTF` 的 `Review excerpts` 卡片查看 `Raw text`，也可用 `Download original file` 下载原文件。
+5. 点击顶部头像打开 Agent 侧栏。点击侧栏头像或铅笔切换演示状态。下方四个图标从左到右为 `Tasks and activity`、`Approvals`、`Identity`、`Inbox`。
+6. 用 ⌘/Ctrl + K 打开 `Search`。在 `Settings → General` 按 `Send` 和 `New line` 两列选择一组快捷键。点设置分类下方的 `Sign out` 退出。
 
 ## 模块
 

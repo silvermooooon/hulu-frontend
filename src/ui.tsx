@@ -113,9 +113,9 @@ export function Popover({anchor, bottomBoundary, close, children, className=''}:
   return createPortal(<div ref={menu} className={'popover '+className}>{children}</div>, document.body)
 }
 
-type DialogProps = OverlayProps & {title:string; dismissRef?:RefObject<(()=>void)|null>}
+type DialogProps = OverlayProps & {title:string; ariaLabel?:string; dismissRef?:RefObject<(()=>void)|null>}
 
-export function Dialog({title, close, children, className='', dismissRef}:DialogProps) {
+export function Dialog({title, ariaLabel=title, close, children, className='', dismissRef}:DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const dismiss = ()=>exitSurface(close,ref.current!)
   useImperativeHandle(dismissRef,()=>dismiss)
@@ -125,7 +125,7 @@ export function Dialog({title, close, children, className='', dismissRef}:Dialog
     dialog.querySelector<HTMLInputElement>('input:not([type=radio])')?.focus()
     return () => dialog.close()
   }, [])
-  return createPortal(<dialog className={className} aria-label={title} ref={ref}
+  return createPortal(<dialog className={className} aria-label={ariaLabel} ref={ref}
     onCancel={event=>{event.preventDefault();dismiss()}}
     onClick={event => { if (event.target === ref.current) dismiss() }}>
     <div className="dialog-body">

@@ -1,14 +1,18 @@
-.thread.tracked-work { height:52px; }
+.thread.tracked-work { height:54px; }
+.tracked-work .thread-title { font-weight:500; }
 .tracked-work small {
   display:block;
+  margin-top:2px;
   color:var(--muted);
   font-size:12px;
+  font-weight:400;
   text-overflow:ellipsis;
   overflow:hidden;
 }
 .work-detail .dialog-body:has(> .tracking-scroll) {
   display:grid;
-  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
   max-height:inherit;
 }
 .tracking-scroll {
@@ -18,8 +22,22 @@
   margin-inline:-4px;
   padding-inline:4px;
 }
-.work-detail .tracking-footer { align-items:center; min-height:40px; margin-top:12px; }
-.tracking-footer button { flex:none; }
+.work-detail .tracking-footer {
+  align-items:center;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  margin-top:4px;
+}
+.tracking-footer button {
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:var(--work-accent);
+  font-weight:550;
+}
+.tracking-footer button:hover { text-decoration:underline; }
 @media (max-width:360px) {
   .work-detail .tracking-footer { flex-direction:column; align-items:stretch; gap:8px; }
 }
@@ -39,15 +57,17 @@
 .tracking-tasks p { font-size:14px; line-height:1.45; }
 .tracking-actions, .tracking-files button { display:flex; align-items:center; gap:5px; }
 .tracking-actions { flex-wrap:wrap; margin-top:10px; }
-.tracking-actions button:not(.primary) {
-  background:var(--work-hover);
+.tracking-actions button {
   padding:7px 11px;
   border-radius:16px;
   font-weight:500;
   font-size:13px;
 }
-.tracking-actions button:not(.primary,.danger), .tracking-files button { color:var(--work-accent); }
+.tracking-actions button:not(.primary,.danger) { background:var(--work-hover); }
 .tracking-actions button:not(.primary):enabled:hover { background:var(--line); }
+.tracking-actions button.danger:not(.primary) { margin-left:auto; color:var(--muted); }
+.tracking-actions button.danger:enabled:hover { color:var(--danger); }
+.tracking-files button { color:var(--work-accent); }
 .tracking-editor { margin-top:12px; }
 .tracking-editor .tracking-actions { justify-content:flex-end; }
 .tracking-footer .tracking-receipt { flex:1; margin:0; color:var(--muted); font-size:13px; line-height:1.4; }

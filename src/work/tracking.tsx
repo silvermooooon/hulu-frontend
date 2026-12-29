@@ -39,7 +39,6 @@ export function TrackingDetail({item,threads,visit,followUp,close,children}:Hulu
   const {tracking,threadId,messageId} = item
   const {activity,files,receipt} = tracking
   return <>
-    <h3>{item.title}</h3>
     <div className="work-origin">
       {threadId && messageId && threads.some(t=>t.id===threadId && !t.archived) &&
         <button onClick={()=>{close();visit(threadId,messageId)}}><Icon name="chat" size={16}/>View original message</button>}
@@ -73,10 +72,10 @@ export function TrackingDetail({item,threads,visit,followUp,close,children}:Hulu
       {receipt && <p className="tracking-receipt" role="status" data-state={receipt.state}>
         <b>{receiptLabels[receipt.state]}</b> {receipt.text}
       </p>}
-      <button className="primary" onClick={()=>{
+      <button onClick={()=>{
         close()
         followUp('',{id:item.id,label:item.title,kind:'work'})
-      }}>Follow up in chat</button>
+      }}><Icon name="chat" size={16}/>Follow up in chat</button>
     </footer>
   </>
 }
@@ -142,7 +141,7 @@ function TrackedTasks({workId,tracking}:{workId:string;tracking:WorkTracking}) {
       {task.detail && <p>{task.detail}</p>}
       {work.control && !!task.actions?.length && (editor?.taskId===task.id ?
         form(editor) : <div className="tracking-actions">
-          {task.actions.map(action=><button key={action} className={action==='cancel'?'danger':''}
+          {task.actions.map(action=><button key={action} className={action==='answer'||action==='confirm'?'primary':action==='cancel'?'danger':''}
             disabled={!!editor}
             onClick={()=>choose(task,action)}>{labels[action]}</button>)}
         </div>)}

@@ -4,6 +4,8 @@ import { Face } from './identity'
 import { useSession } from '../data/session'
 import { speaker, type RoomInput, type Member } from './model'
 
+export const roomAgentNote = 'Agents reply only to @mentions and use this Room’s messages as context.'
+
 type DialogProps = {
   agentName: string
   close: ()=>void
@@ -24,8 +26,11 @@ export function RoomDialog(props:DialogProps) {
       else props.save(members)
     }}>
       {creating && <RoomFields {...{title,setTitle,goal,setGoal}}/>}
-      <div className="room-label">Members · {members.length}</div>
       <div className="room-people">
+        <div className="room-columns">
+          <span>Members <small>{members.length}</small></span>
+          <span>Agents <small>{members.filter(member=>member.agent).length}</small></span>
+        </div>
         {people.map(person=>{
           const {id} = person
           const member = selected.get(id)
@@ -34,7 +39,7 @@ export function RoomDialog(props:DialogProps) {
             <label className="room-human">
               <input type="checkbox" checked={!!member} disabled={id===selfId} aria-label={person.name}
                 onChange={()=>setMembers(member ? members.filter(m=>m.id!==id) : [...members,{id,agent:false}])}/>
-              <Face person={person}/><span>{person.name}</span><small>{id===selfId?'Owner':person.job}</small>
+              <Face person={person}/><span>{person.name}<small>{id===selfId?'Owner':person.job}</small></span>
             </label>
             <label className="room-bot" title={agent.name}>
               <input type="checkbox" checked={!!member?.agent} disabled={!member} aria-label={agent.name}
@@ -44,7 +49,7 @@ export function RoomDialog(props:DialogProps) {
           </div>
         })}
       </div>
-      <p className="room-note">Each member's Agent can join separately and replies only when mentioned.</p>
+      <p className="room-note">{roomAgentNote}</p>
       <footer>
         <button type="button" onClick={props.close}>Cancel</button>
         <button className="primary" disabled={creating&&!title.trim()}>{creating?'Create Room':'Save'}</button>
@@ -61,11 +66,11 @@ type FieldsProps = {
 export function RoomFields({title,setTitle,goal,setGoal}:FieldsProps) {
   return <>
     <label className="room-field">Room name
-      <input className="field" placeholder="For example, Product launch planning" required maxLength={40} value={title}
+      <input className="field" required maxLength={40} value={title}
         onChange={e=>setTitle(e.target.value)}/>
     </label>
     <label className="room-field">Goal (optional)
-      <input className="field" placeholder="What would you like to accomplish together?" maxLength={120} value={goal}
+      <input className="field" maxLength={120} value={goal}
         onChange={e=>setGoal(e.target.value)}/>
     </label>
   </>

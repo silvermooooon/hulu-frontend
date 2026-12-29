@@ -68,12 +68,11 @@ export function useMentions(room:ComposerRoom|undefined, input:RefObject<HTMLTex
 
   const options = open && <div className="room-mentions" id="room-mentions" ref={menu} role="listbox"
     aria-label="Mention a member or Agent" onMouseDown={e=>e.preventDefault()}>
-    <div className="room-label">{choices.length?'Mention a member or Agent':'No members or Agents to mention'}</div>
+    {!choices.length && <div className="room-label">No members or Agents to mention</div>}
     {choices.map(person=><button key={person.id} id={'mention-'+person.id} role="option" tabIndex={-1}
       aria-selected={person===selected} onClick={()=>choose(person)}>
       <Face person={person}/><span>{person.mention}</span>
-      {person.ai && <span className="room-ai">AI</span>}
-      <small>{person.detail}</small>
+      {person.ai ? <span className="room-ai">AI</span> : <small>{person.detail}</small>}
     </button>)}
   </div>
 

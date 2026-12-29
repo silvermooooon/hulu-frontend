@@ -68,14 +68,15 @@
 .room-pending > :not(small) { flex:none; }
 .room-pending button.round { background:var(--room-control); box-shadow:var(--room-rim); color:var(--ink); }
 .room-target {
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
+  overflow-wrap:anywhere;
   margin: 1px 14px 4px;
   color:var(--muted);
   font-size:12px;
   font-weight:500;
   line-height:19px;
+}
+@container chat-frame (min-width:641px) {
+  .room-target { display:none; }
 }
 .room-chat .input-line button.room-at { font-size:21px; color:var(--room-accent); margin-inline:-4px; }
 .room-chat .room-at[aria-expanded=true] { background:var(--accent-soft,#0071e31a); }
@@ -97,6 +98,7 @@
 .room-mentions button {
   display:flex; width:100%; align-items:center; gap:9px;
   min-height:45px; padding:5px 10px; border-radius:15px; text-align:left;
+  overflow-wrap:anywhere;
 }
 .room-mentions button[aria-selected=true], .room-mentions button:hover { background:var(--accent-soft,#0071e314); }
 .room-mentions .room-face { --size:30px; }

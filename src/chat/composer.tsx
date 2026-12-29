@@ -47,7 +47,7 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
   const sendLabel = sending?'Sending…':paused?'Resolve the approval request above first':pending?'Finish or remove pending uploads':canSend?'Send':'Sending unavailable'
   const stopLabel = stopping?'Stopping…':'Stop generating'
   const expanded = !!draft.context || draft.files.length>0 || (messageQuote && !!draft.quote)
-  const describedBy = [paused && 'approval-hint',draft.context && 'draft-context'].filter(Boolean).join(' ')
+  const describedBy = [room && 'room-target',paused && 'approval-hint',draft.context && 'draft-context'].filter(Boolean).join(' ')
   const mentions = useMentions(room,input,draft.text,change)
   useLayoutEffect(()=>{
     const el = input.current
@@ -83,7 +83,7 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
     {mentions.options}
     <div className="composer" data-expanded={expanded}>
       <Lens/>
-      {room && <div className="room-target" title={room.title}>To · {room.title}</div>}
+      {room && <div id="room-target" className="room-target">To · {room.title}</div>}
       {draft.context && <div className="draft-context">
         <span id="draft-context" title={draft.context.label}>Linked to <b>{draft.context.label}</b></span>
         <button className="round" aria-label={'Remove link to '+draft.context.label}
@@ -120,7 +120,7 @@ export function Composer({drafts,threadId,controls,input,enterToSend,toast,room,
         {room && !recording && <button className="round room-at" aria-label="Mention a member or Agent" title="Mention a member or Agent"
           aria-expanded={mentions.open} onMouseDown={e=>e.preventDefault()} onClick={mentions.open?mentions.close:mentions.insert}>@</button>}
         {recording ? <div className="voice-preview">Simulated voice input…</div> :
-          <textarea aria-label="Message" placeholder={room?'Message the Room. Type @ to mention a member or Agent.':placeholder || 'Message'} rows={1} ref={input} value={draft.text}
+          <textarea aria-label="Message" placeholder={room?'Message':placeholder || 'Message'} rows={1} ref={input} value={draft.text}
             aria-describedby={describedBy || undefined}
             aria-controls={mentions.open?'room-mentions':undefined}
             aria-activedescendant={mentions.selected && 'mention-'+mentions.selected.id}

@@ -83,7 +83,10 @@
 .app[data-browser=true] .list-trigger span { display:none; }
 .work-header:has(+ .chat .web-back) .list-trigger { left:52px; }
 [data-theme=glass] .list-trigger { top:18px; }
-@container chat-frame (max-width:720px) {
+@container chat-frame (min-width:641px) {
+  .room-trigger strong { white-space:normal; overflow-wrap:anywhere; line-height:1.2; max-height:4.8em; }
+}
+@container chat-frame (max-width:960px) {
   .room-trigger .room-stack { display:none; }
 }
 @container chat-frame (max-width:540px) {

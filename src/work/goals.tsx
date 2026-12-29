@@ -104,7 +104,7 @@ export function Goals({onDiscuss,view,setView}:{
           <Icon name={current.done?'back':'check'} size={16}/>{current.done?'Mark as active':'Mark complete'}
         </button>
       </div>
-      <h3>Subgoals{visible.length>0 && <span>{visible.filter(goal=>goal.done).length} / {visible.length}</span>}</h3>
+      {visible.length>0 && <h3>Subgoals<span>{visible.filter(goal=>goal.done).length} / {visible.length}</span></h3>}
       {visible.map(row)}
       <button className="goal-new-child" onClick={()=>setEdit({goal:current,action:'Add subgoal'})}>
         <Icon name="plus" size={17}/>Add subgoal
@@ -113,11 +113,13 @@ export function Goals({onDiscuss,view,setView}:{
       <h2>Completed goals</h2>
       {visible.length ? visible.map(row) : <p>No completed goals</p>}
     </div> : <>
+      {!visible.length && <p className="wp-empty">No active goals</p>}
       {order.map(group=>{
         const items = visible.filter(goal=>goal.category===group)
+        if (!items.length) return null
         return <section className="goal-section" key={group}>
           <h2>{group==='Follow-up' && <i className="goal-dot"/>}{group}s</h2>
-          {items.length ? items.map(row) : <p>No {group.toLowerCase()}s</p>}
+          {items.map(row)}
         </section>
       })}
       {finished>0 && <button className="goals-finished" onClick={()=>change({completed:true})}>

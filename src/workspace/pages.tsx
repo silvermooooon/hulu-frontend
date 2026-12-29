@@ -55,6 +55,7 @@ function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'open
   const file = messageFile(message,featured?.fileId)
   const room = threads.find(t=>t.id===post?.thread && !t.archived)
   return <div className="wp-feed">
+    {!posts.length && !featuredThread && <p className="wp-empty">No updates yet</p>}
     {featured && featuredThread && <article>
       <Avatar status="idle" size={40}/>
       <div>
@@ -67,11 +68,16 @@ function Feed({visit,openFile,onDraft,threads}:Pick<WorkspaceProps,'visit'|'open
       </div>
     </article>}
     {posts.map(item=><article key={item.id}>
-      <div className="wp-initial" style={{background:item.color}}>{item.author[0]}</div>
+      <div className="wp-initial" aria-hidden="true" style={{background:item.color}}>{item.author[0]}</div>
       <div>
         <header><strong>{item.author}</strong>{item.area}<time>{item.date}</time></header>
-        <button className="post-body" onClick={()=>select(item)}><p>{item.text}</p></button>
-        <button className="post-more" onClick={()=>select(item)}>Read more<Icon name="chevronRight" size={13}/></button>
+        <button className="post-body" aria-haspopup="dialog" onClick={event=>{
+          const selection = window.getSelection()
+          if (event.target instanceof HTMLSpanElement && selection && !selection.isCollapsed && selection.containsNode(event.target,true)) return
+          select(item)
+        }}>
+          <span>{item.text}</span><Icon name="chevronRight" size={16}/>
+        </button>
       </div>
     </article>)}
     {post && <Dialog title={post.area+' · '+post.author} className="reading-dialog" close={()=>select(undefined)}>
@@ -100,6 +106,15 @@ function Ideas({onDraft}:{onDraft:StartDiscussion}) {
     edit(idea)
     change(idea || {title:'',note:'',marked:false})
   }
+  function save(discuss=false) {
+    if (!draft) return
+    const idea = {...draft,title:draft.title.trim(),note:draft.note.trim()}
+    run(workspace.saveIdea(idea,editing?.id),()=>{
+      if (!editing) filter(false)
+      change(undefined)
+      if (discuss) onDraft(idea.title,'Help me turn this idea into actionable steps.\n\n'+idea.title+'\n'+idea.note)
+    })
+  }
   return <>
     <div className="wp-actions">
       <div className="wp-filters" role="group" aria-label="Filter ideas">
@@ -118,21 +133,16 @@ function Ideas({onDraft}:{onDraft:StartDiscussion}) {
           <strong>{item.title}</strong>{item.note && <small>{item.note}</small>}
         </button>
       </div>)}
-      {!visible.length && <p className="wp-empty">No saved ideas yet</p>}
+      {!visible.length && <p className="wp-empty">{saved?'No saved ideas yet':'No ideas yet'}</p>}
     </div>
     {draft && <Dialog title={editing?'Idea details':'New idea'} className="reading-dialog" close={()=>change(undefined)}>
       <label>Title<input autoFocus className="field" placeholder="What’s on your mind?" value={draft.title}
         onChange={e=>change({...draft,title:e.target.value})}/></label>
       <label>Notes<textarea className="field" rows={4} value={draft.note} onChange={e=>change({...draft,note:e.target.value})}/></label>
-      <footer>{(sideChats ? ['Save','Discuss in a side chat'] : ['Save']).map(action=><button key={action} disabled={!draft.title.trim()}
-        className={sideChats && action==='Save'?'':'primary'} onClick={()=>{
-          const idea = {...draft,title:draft.title.trim(),note:draft.note.trim()}
-          run(workspace.saveIdea(idea,editing?.id),()=>{
-            if (!editing) filter(false)
-            change(undefined)
-            if (action!=='Save') onDraft(idea.title,'Help me turn this idea into actionable steps.\n\n'+idea.title+'\n'+idea.note)
-          })
-        }}>{action}</button>)}</footer>
+      <footer>
+        {sideChats && <button disabled={!draft.title.trim()} onClick={()=>save(true)}>Discuss in a side chat</button>}
+        <button className="primary" disabled={!draft.title.trim()} onClick={()=>save()}>Save</button>
+      </footer>
     </Dialog>}
   </>
 }

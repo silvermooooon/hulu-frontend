@@ -34,7 +34,7 @@ const fileRules = ['No access','View only','Can edit']
 const modeRules = ['Always ask','Ask when needed','Never allow']
 const details = {
   account:'Account', browser:'Browser mode', awake:'Keep computer awake', apps:'Blocked apps',
-  web:'Default web access', scheduled:'Scheduled tasks', task:'Task permissions', data:'Review settings', folder:'Sample folder', connectors:'App connections',
+  web:'Default web access', scheduled:'Scheduled tasks', task:'Task permissions', folder:'Sample folder', connectors:'App connections',
 }
 type Detail = keyof typeof details
 
@@ -115,59 +115,68 @@ export function Preferences({close,logout,signingOut,initialSection,mode,color:m
             )}</div>
           </div>
         </div>
-        <Group title="Send messages">
-          <Choices value={prefs.enterToSend?'Press Enter to send':'Press ⌘ + Enter or Ctrl + Enter to send'}
-            options={['Press Enter to send','Press ⌘ + Enter or Ctrl + Enter to send']}
-            notes={['Press Shift + Enter for a new line','Press Enter for a new line']} choose={v=>change({enterToSend:v==='Press Enter to send'})}/>
-        </Group>
+        <div className="pref-group" role="radiogroup" aria-label="Message shortcuts">
+          <div className="pref-shortcut" aria-hidden="true"><span>Send</span><span>New line</span></div>
+          {[true,false].map(enterToSend=>
+            <label className="pref-row pref-shortcut" key={String(enterToSend)}>
+              <kbd>{enterToSend?'Enter':'⌘ / Ctrl + Enter'}</kbd>
+              <kbd>{enterToSend?'Shift + Enter':'Enter'}</kbd>
+              <input type="radio" name="send-shortcut" checked={prefs.enterToSend===enterToSend}
+                aria-label={enterToSend?'Send with Enter, new line with Shift + Enter':'Send with Command + Enter or Ctrl + Enter, new line with Enter'}
+                onChange={()=>change({enterToSend})}/>
+            </label>
+          )}
+        </div>
       </>
       case 'browser': return <>
-        <Group title="Browser on this device">
+        <Group>
           <Row label="Browser mode" value={prefs.browser} onClick={()=>open('browser')}/>
           <Row label="Default web access" value={prefs.web} onClick={()=>open('web')}/>
         </Group>
-        <Example>Browser mode and website permissions are previews. Browser takeover in chat uses a built-in sample page and does not connect to your personal Chrome.</Example>
+        <Example>Demo only. Takeover uses a sample page and never connects to your browser.</Example>
       </>
       case 'connectors': return <>
-        <Group title="Workspace apps">
+        <Group>
           {settings.connectors.map(name=>
             <Toggle key={name} label={name} values={prefs.connectors} update={connectors=>change({connectors})}/>
           )}
         </Group>
-        <Example>{prefs.connectors.length} simulated app {prefs.connectors.length===1 ? 'connection' : 'connections'}. Your choices {simulatedPermissions && 'sync with Permissions and '}do not sign in to or access real accounts.</Example>
+        <Example>{prefs.connectors.length} simulated {prefs.connectors.length===1 ? 'connection' : 'connections'}. No access to real accounts.{simulatedPermissions && ' Synced with Permissions.'}</Example>
       </>
       case 'computer': return <>
-        <div className="pref-group">
-          <Row label="Keep computer awake" note="Choose when Hulu prevents your computer from sleeping" value={prefs.awake} onClick={()=>open('awake')}/>
-        </div>
-        <Group title="Manage permissions">
+        <Group>
+          <Row label="Keep computer awake" value={prefs.awake} onClick={()=>open('awake')}/>
           <Row label="Blocked apps" value={String(prefs.blocked.length)} onClick={()=>open('apps')}/>
         </Group>
-        <Example>Computer use settings are for this demo. System sleep, screen recording, and app access permissions are unchanged.</Example>
+        <Example>Demo only. System sleep, screen recording, and app permissions stay unchanged.</Example>
       </>
       case 'files': return <>
         <Group title="Folders">
           {folders.map((name,i)=><Row key={name} label={name} icon={<Icon name="folder" size={19}/>}
             value={prefs.folders[name]} onClick={()=>{pickFolder(i);open('folder')}}/>)}
         </Group>
-        <Example>These are sample folders. Choosing an access level does not read or change files on this computer.</Example>
+        <Example>Sample folders only. Hulu won’t read or change your files.</Example>
       </>
       case 'permissions': return <>
-        {browser && <Group title="Default permissions">
-          <Row label="Default web access" value={prefs.web} onClick={()=>open('web')}/>
-        </Group>}
-        {(features.schedules || connectors) && <Group title="Manage permissions">
-          {features.schedules && <Row label="Scheduled tasks" note="Set access rules for individual tasks" value={String(schedules.length)} onClick={()=>open('scheduled')}/>}
+        <Group>
+          {browser && <Row label="Default web access" value={prefs.web} onClick={()=>open('web')}/>}
+          {features.schedules && <Row label="Scheduled tasks" value={String(schedules.length)} onClick={()=>open('scheduled')}/>}
           {connectors && <Row label="App connections" value={String(prefs.connectors.length)} onClick={()=>open('connectors')}/>}
-        </Group>}
-        <Example>Permission rules are for this demo and do not grant real access. Email pre-approval still needs to be handled in chat.</Example>
-      </>
-      case 'data': return <>
-        <Group title="Current session">
-          <Row label="Review current settings" note="View your workspace preferences" onClick={()=>open('data')}/>
         </Group>
-        <Example>To change a preference, open its category in Settings.</Example>
+        <Example>Demo only. No real access is granted. Approve emails in chat.</Example>
       </>
+      case 'data': return <Group>
+        <Row label="Accent color" value={modeColor}/>
+        {available.browser && <>
+          <Row label="Browser mode" value={prefs.browser}/>
+          <Row label="Web access" value={prefs.web}/>
+        </>}
+        {simulatedPermissions && features.schedules && schedules.map(item=>
+          <Row key={item.id} label={item.title} value={prefs.taskRules[item.id] ?? 'Use default'}/>)}
+        {available.computer && <Row label="Keep computer awake" value={prefs.awake}/>}
+        {connectors && <Row label="App connections" value={prefs.connectors.join(', ') || 'None'}/>}
+        {available.computer && <Row label="Blocked apps" value={prefs.blocked.join(', ') || 'None'}/>}
+      </Group>
       case 'avatar': return <>
         <div className="pref-avatar"><Avatar status={prefs.status} size={120}/><strong>{statusLabels[prefs.status]}</strong></div>
         <Group title="Status preview">
@@ -176,20 +185,17 @@ export function Preferences({close,logout,signingOut,initialSection,mode,color:m
               <Avatar status={state} size={36}/>{statusLabels[state]}
             </button>)}</div>
         </Group>
-        <Example>Choose a status to preview the Agent avatar. In chat, the Agent status changes with the demo.</Example>
+        <Example>Preview only. Chat shows the Agent’s current status.</Example>
       </>
     }
   }
 
   function detailPage(page:Detail) {
     switch (page) {
-      case 'account': return <>
-        <div className="pref-group">
-          <Row label="Identity" value={directory.people.find(person=>person.id===directory.selfId)?.name ?? 'You'}/>
-          <Row label="Workspace" value={modeNames[mode]}/>
-        </div>
-        <Example>Sign out to end your current Hulu session.</Example>
-      </>
+      case 'account': return <Group>
+        <Row label="Identity" value={directory.people.find(person=>person.id===directory.selfId)?.name ?? 'You'}/>
+        <Row label="Workspace" value={modeNames[mode]}/>
+      </Group>
       case 'connectors': return sectionPage('connectors')
       case 'browser': return <Group>
         <Choices value={prefs.browser} options={['Built-in browser','Preview only']} choose={browser=>change({browser})}
@@ -234,18 +240,6 @@ export function Preferences({close,logout,signingOut,initialSection,mode,color:m
         <Choices options={['Use default',...modeRules]} notes={['Current setting: '+prefs.web]}
           value={prefs.taskRules[task.id] ?? 'Use default'}
           choose={value=>change({taskRules:{...prefs.taskRules,[task.id]:value}})}/>
-      </Group>
-      case 'data': return <Group title="Current settings">
-        <Row label="Accent color" value={modeColor}/>
-        {available.browser && <>
-          <Row label="Browser mode" value={prefs.browser}/>
-          <Row label="Web access" value={prefs.web}/>
-        </>}
-        {simulatedPermissions && features.schedules && schedules.map(item=>
-          <Row key={item.id} label={item.title} value={prefs.taskRules[item.id] ?? 'Use default'}/>)}
-        {available.computer && <Row label="Keep computer awake" value={prefs.awake}/>}
-        {connectors && <Row label="App connections" value={prefs.connectors.join(', ') || 'None'}/>}
-        {available.computer && <Row label="Blocked apps" value={prefs.blocked.join(', ') || 'None'}/>}
       </Group>
     }
   }

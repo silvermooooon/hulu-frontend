@@ -21,7 +21,6 @@ export function AppearanceSwitch() {
       data-tip={dark?'Switch to light mode':'Switch to dark mode'} aria-label="Dark mode"
       onClick={()=>setMode(dark?'light':'dark')}>
       <ModeIcon dark={!dark}/>
-      <span>{dark?'Light':'Dark'}</span>
     </TransitionButton>
     <TransitionButton className="appearance-switch" role="switch" aria-checked={glass}
       data-tip={hint} aria-label="Liquid Glass appearance" onClick={()=>setTheme(glass?'classic':'glass')}>
@@ -30,7 +29,6 @@ export function AppearanceSwitch() {
         <path d="M12 2.6a9.4 9.4 0 0 0 0 18.8Z" fill="currentColor" stroke="none"/>
         <path d="M15 6.7a6.3 6.3 0 0 1 3.2 5.3" strokeLinecap="round"/>
       </svg>
-      <span>Theme</span>
     </TransitionButton>
   </>
 }

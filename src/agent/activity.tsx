@@ -61,24 +61,28 @@ export function Schedule({onPermissions,onDraft}:Pick<ActivityLinks,'onPermissio
   const current = visible.find(task=>task.id===selected)
   const enabled = current?.status==='enabled'
 
-  function row(task:ScheduledTask) {
+  function row(task:ScheduledTask, subtitle:string) {
     return <button key={task.id} className="ap-row ap-task" onClick={()=>select(task.id)}>
       <span className="ap-clock"/>
-      <span><strong>{task.title}</strong>{task.status==='enabled'?task.interval:'Paused'}</span>
+      <span><strong>{task.title}</strong>{subtitle}</span>
     </button>
   }
   return <>
-    <details className="ap-group" open>
-      <summary>{visible.length} {visible.length===1?'scheduled task':'scheduled tasks'}<Icon name="chevronDown" size={17}/></summary>
-      {visible.map(row)}
-      <button className="ap-all" onClick={()=>setAll(true)}>View all scheduled tasks</button>
-    </details>
+    <div className="ap-schedules">
+      <button className="ap-all" aria-label="View all scheduled tasks" onClick={()=>setAll(true)}>View all</button>
+      {visible.length ? <details className="ap-group" open>
+        <summary>{visible.length} {visible.length===1?'scheduled task':'scheduled tasks'}<Icon name="chevronDown" size={17}/></summary>
+        {visible.map(task=>row(task,task.status==='enabled'?task.interval:'Paused'))}
+      </details> : <span>No scheduled tasks</span>}
+    </div>
     {all && <Dialog title="Scheduled tasks" className="sc-list" close={()=>setAll(false)}>
       {!visible.length && <p>No scheduled tasks{removedExample &&
         <button onClick={()=>run(agent.schedule(removedExample.id,'paused'))}>Restore demo</button>}</p>}
       {(['enabled','paused'] as const).map(status=>{
         const rows = visible.filter(task=>task.status===status)
-        return rows.length>0 && <div key={status}><h3>{status==='enabled'?'Active':'Paused'}</h3>{rows.map(row)}</div>
+        return rows.length>0 && <div key={status}><h3>{status==='enabled'?'Active':'Paused'}</h3>
+          {rows.map(task=>row(task,task.interval))}
+        </div>
       })}
     </Dialog>}
     {current && <Dialog title={current.title} className="sc-detail" close={()=>select(undefined)}>

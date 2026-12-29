@@ -5,13 +5,9 @@
 .rail .appearance-switch {
   position: absolute;
   bottom: 66px;
-  align-content: center;
-  gap: 1px;
-  font-size: 10px;
-  font-weight: 500;
 }
 .rail .mode-switch { bottom: 122px; }
-:root[data-ripple] .appearance-switch:hover::after, .appearance-switch:active:hover::after {
+:root[data-ripple] .appearance-switch::after, .appearance-switch:active::after {
   visibility: hidden;
 }
 .appearance-options { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; }
@@ -33,13 +29,11 @@
 @media (min-width:541px) and (max-height:690px) {
   .rail :is(.appearance-switch,.nav-settings) { position: relative; bottom: auto; }
   .rail .nav-settings { order: 1; }
-  .appearance-switch span { display: none; }
 }
 @media (max-width:540px) {
   .app nav.rail { gap: 0; }
   .app .rail button { width: min(40px,10.8vw); height: min(40px,10.8vw); }
   .rail .appearance-switch { position: relative; bottom: auto; }
-  .appearance-switch span { display: none; }
 }
 
 @media screen {

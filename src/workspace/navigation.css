@@ -23,7 +23,7 @@
 .rail button:is(:hover, [aria-current]) { color: light-dark(black,var(--ink)); }
 .rail button:hover:not([aria-current]), .rail .selection-mark { background: var(--hover,#f2f3f4); }
 .rail button[aria-current] { isolation:isolate; }
-.rail button:where([data-tip]):hover::after {
+.rail button:where([data-tip]):is(:hover,:focus-visible)::after {
   content: attr(data-tip);
   white-space: nowrap;
   font-size: 12px;

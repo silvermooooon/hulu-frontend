@@ -38,27 +38,23 @@ export function AgentPanel({ agent, close, toast, work, ...links }: PanelProps &
       <button className="ap-close" aria-label="Close Agent panel" title="Close" onClick={close}>
         <Icon name="close" size={20} />
       </button>
-      <div className="ap-scroll">
-        <Profile agent={agent} />
-        <div className="ap-switch">
-          <div className="ap-tabs" role="group" aria-label="Agent tabs">
-            <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
-            {tabs.map(label => (
-              <button key={label} aria-label={tabLabels[label]} aria-pressed={tab === label}
-                onClick={() => setTab(label)}>
-                <Glyph>{tabIcons[label]}</Glyph>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="ap-content" key={tab}>
-          {tab === 'tasks' && <Tasks work={work} {...links} />}
-          {tab === 'approvals' && <Approvals work={work} />}
-          {tab === 'identity' && <Identity toast={toast} />}
-          {tab === 'inbox' && (
-            <div className="ap-empty"><Glyph size={36}>{tabIcons.inbox}</Glyph>Inbox is empty</div>
-          )}
-        </div>
+      <Profile agent={agent} />
+      <div className="ap-tabs" role="group" aria-label="Agent tabs">
+        <SegmentMark index={tabs.indexOf(tab)} count={tabs.length}/>
+        {tabs.map(label => (
+          <button key={label} aria-label={tabLabels[label]} aria-pressed={tab === label}
+            onClick={() => setTab(label)}>
+            <Glyph>{tabIcons[label]}</Glyph>
+          </button>
+        ))}
+      </div>
+      <div className="ap-content" key={tab}>
+        {tab === 'tasks' && <Tasks work={work} {...links} />}
+        {tab === 'approvals' && <Approvals work={work} />}
+        {tab === 'identity' && <Identity toast={toast} />}
+        {tab === 'inbox' && (
+          <div className="ap-empty"><Glyph size={36}>{tabIcons.inbox}</Glyph>Inbox is empty</div>
+        )}
       </div>
     </section>
   )
@@ -77,7 +73,7 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
   const {agent:service,run} = useSession()
   const {agentProfileEdit} = useFeatures()
   const [open, setOpen] = useState(false)
-  const avatar = <span className="ap-avatar"><Avatar status={agent.status} size={128} /></span>
+  const avatar = <span className="ap-avatar"><Avatar status={agent.status} size={64} /></span>
   return (
     <div className="ap-profile">
       <div className="ap-picker"
@@ -96,7 +92,7 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
             setOpen(!open)
           }}>
           {avatar}
-          <span className="ap-edit"><Icon name="edit" size={16} /></span>
+          <span className="ap-edit"><Icon name="edit" size={13} /></span>
         </button> : avatar}
         {agentProfileEdit && open && (
           <div className="ap-options" onMouseDown={event => event.preventDefault()}>
@@ -112,7 +108,7 @@ function Profile({ agent }: Pick<PanelProps, 'agent'>) {
           </div>
         )}
       </div>
-      <h2 className="ap-name">{agent.name}</h2>
+      <h2 className="ap-name" title={agent.name}>{agent.name}</h2>
       <div className="ap-status">
         <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
           <circle cx="8" cy="8" r="7.7" fill={agent.status === 'offline' ? '#93979c' : '#008400'}/>

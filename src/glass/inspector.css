@@ -7,27 +7,10 @@
     }
     .ap-close { top: 12px; right: 14px; color: var(--ink); }
     .ap-avatar { box-shadow: 0 0 0 1px light-dark(#fff,#cfe7ff30), 0 5px 18px #2449761a; }
-    .ap-edit { border: 0; width: 34px; height: 34px; color: var(--accent); }
+    .ap-edit { border: 0; color: var(--accent); }
     .ap-options { border-radius: 20px; width: 184px; }
     .ap-options button { border-radius: 14px; }
-    .ap-name { font-weight: 600; margin-top: 12px; }
-    .ap-status { font-size: 14px; gap: 5px; }
-    .ap-switch { background: transparent; }
-    .ap-switch::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0 -16px -10px;
-      pointer-events: none;
-      backdrop-filter: var(--glass-backdrop,blur(9px));
-      mask-image: linear-gradient(black calc(100% - 10px),transparent);
-    }
-    @container agent-scroll not scroll-state(scrollable: top) {
-      .ap-switch::before { content: none; }
-    }
-    @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
-      .ap-switch::before { background: var(--surface); }
-    }
+    .ap-name { font-weight: 600; }
     .ap-tabs {
       height: 40px;
       background: var(--glass-fill);

@@ -11,19 +11,20 @@ const isMarkdown = (file: ChatFile) => /\.(md|markdown)$/i.test(file.name)
 const fileTitle = (file: ChatFile) => file.name.replace(/\.(md|markdown)$/i, '')
 
 export function FileCard({ file, preview = false }: { file: ChatFile; preview?: boolean }) {
-  const showPreview = preview && isMarkdown(file) && file.text!==undefined
-  const type = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : 'File'
+  const markdown = isMarkdown(file)
+  const showPreview = preview && markdown && file.text!==undefined
+  const format = markdown ? undefined : file.name.match(/^(.+)\.([a-z0-9]{1,6})$/i)
   return <div className={showPreview ? 'file-card has-preview' : 'file-card'}>
     {showPreview && <div className="file-thumb" aria-hidden="true" inert>
       <Markdown text={file.text ?? ''} className="file-page" />
     </div>}
-    <div className="file-meta">
-      {isMarkdown(file)
-        ? <span className="file-paper">MD</span>
-        : <span className="file-type-icon">
-          <Icon name={type==='RTF' || (file.mimeType ?? file.blob?.type)?.startsWith('image/') ? 'file' : 'code'} size={16} />
+    <div className="file-meta" title={file.name}>
+      {markdown
+        ? <span className="file-paper" aria-hidden="true">MD</span>
+        : <span className="file-type-icon" aria-hidden="true">
+          {format ? format[2].toUpperCase() : <Icon name="file" size={16}/>}
         </span>}
-      <div className="file-label"><strong>{fileTitle(file)}</strong><span>{type}</span></div>
+      <div className="file-label"><strong>{format?.[1] || fileTitle(file) || file.name}</strong></div>
     </div>
   </div>
 }

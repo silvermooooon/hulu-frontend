@@ -68,7 +68,7 @@ Before the review, mark the source passage for each key fact so it’s easy to v
 
 ## Display rules
 
-- Show a file name on no more than two lines, with its type on a separate line.
+- Keep file names to two lines and show the format once, beside the name.
 - Keep headings, lists, and code formatting in Markdown previews.
 - When there’s no preview, keep the file name, type icon, and open action visible.
 

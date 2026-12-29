@@ -77,6 +77,8 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
   const title = active?.name || (key?'Search results':sectionLabels[section])
   const kind = active?'Document':section
   const overview = !active && !key && (section==='Space' || section==='Document')
+  const compact = overview && !selection && sorted.length<=4 && recent.length===sorted.length
+  const entries = compact && pinned.length ? [...pinned,...sorted.filter(item=>!pinnedKeys.has(itemKey(item)))] : sorted
 
   useEffect(()=>{
     function escape(e:KeyboardEvent) {
@@ -125,11 +127,11 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
     const parent = data.items.find(s=>s.id===item.parent)
     return <article className={preview?'lib-tile':'lib-row'} key={itemKey(item)} data-checked={checked}>
       <button className="lib-open" onClick={()=>visit(item)} aria-pressed={selection?!!checked:undefined}
-        aria-label={item.name} title={item.name} disabled={!!selection && !!item.source}>
+        aria-label={item.name} aria-description={isPinned?'Pinned':undefined} title={item.name} disabled={!!selection && !!item.source}>
         {preview?<Preview item={item} docs={data.items.filter(d=>d.parent===item.id)}/>:<Mark kind={item.kind}/>}
         <span className="lib-label">
           <strong>{isPinned && <Mark kind="Pinned"/>}{item.name}</strong>
-          <small>{parent && parent.name+' · '}{item.group}</small>
+          <small>{parent && parent.name+' · '}{item.group}{compact && item.date && <time>{item.date}</time>}</small>
         </span>
         {!preview && item.date && <time>{item.date}</time>}
       </button>
@@ -186,17 +188,18 @@ export function Library({threads,openFile,onDraft,toast}:Props) {
           <Markdown text={active.body!}/>
         </section> : <>
           {overview && !selection && <>
-            {!!pinned.length && <><h2>Pinned</h2><div className="lib-grid">{pinned.map(item=>row(item,true))}</div></>}
-            {!!recent.length && <><h2>Recent</h2><div className="lib-grid">{recent.slice(0,4).map(item=>row(item,true))}</div></>}
-            <div className="lib-categories"><h2>All {sectionLabels[section].toLowerCase()}</h2>
+            {!compact && !!pinned.length && <><h2>Pinned</h2><div className="lib-grid">{pinned.map(item=>row(item,true))}</div></>}
+            {!compact && !!recent.length && <><h2>Recent</h2><div className="lib-grid">{recent.slice(0,4).map(item=>row(item,true))}</div></>}
+            {(!compact || section==='Space') && <div className="lib-categories">
+              {!compact && <h2>All {sectionLabels[section].toLowerCase()}</h2>}
               {section==='Space' && ['All','Team','Project'].map(label=><button key={label} aria-pressed={group===label} onClick={()=>setGroup(label)}>{label}</button>)}
-            </div>
+            </div>}
           </>}
           {selection && visible.some(item=>item.source) && <p className="lib-help">Chat attachments cannot be deleted from Library.</p>}
           {active && <p className="lib-help">{active.group} · {visible.length} {visible.length===1?'document':'documents'}</p>}
-          {sorted.length ? <div className="lib-list">{sorted.map(item=>row(item))}</div> :
-            <div className="lib-empty"><Mark kind={kind}/><strong>{key?'No results found':'No '+sectionLabels[kind].toLowerCase()+' yet'}</strong>
-              <span>{key?'Try another name or keyword':active?'Create the first document to get this space organized.':'Content from your conversations will appear here.'}</span>
+          {entries.length ? <div className={compact?'lib-grid':'lib-list'}>{entries.map(item=>row(item,compact))}</div> :
+            <div className="lib-empty"><Mark kind={kind}/><strong>{key?'No results':'No '+sectionLabels[kind].toLowerCase()+' yet'}</strong>
+              {!key && !active && kind!=='Space' && <span>From your conversations</span>}
             </div>}
         </>}
       </div>
@@ -235,11 +238,13 @@ function Create({kind,close,save}:{kind:'Space'|'Document';close:()=>void;save:(
 }
 
 function Preview({item,docs}:{item:LibraryItem;docs:Resource[]}) {
-  if (item.source && (!item.body || item.name.endsWith('.rtf'))) return <span className="lib-preview"><Mark kind={item.kind}/></span>
-  return <span className="lib-preview" style={{backgroundColor:item.color+'24'}}>
-    <span className="lib-paper">
-      <b style={{color:item.color}}>{item.kind==='Space' ? item.group+' space':item.group}</b>
-      <strong>{item.name}</strong>
+  const sample = item.body?.trimStart().slice(0,700) ?? ''
+  const title = sample.match(/^#{1,6}[ \t]+([^\n]+)/)
+  const excerpt = title && title[1].trim()===item.name.replace(/\.(md|markdown)$/i,'')
+    ? sample.slice(title[0].length).trimStart() : sample
+  if (item.kind!=='Space' && (!excerpt || item.source && /\.rtf$/i.test(item.name))) return <span className="lib-preview"><Mark kind={item.kind}/></span>
+  return <div className="lib-preview" style={{backgroundColor:item.color+'24'}} aria-hidden="true" inert>
+    <div className="lib-paper">
       {item.kind==='Space' ? <>
         <span className="lib-art" style={{color:item.color}}>
           <svg viewBox="0 0 200 40" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
@@ -258,8 +263,10 @@ function Preview({item,docs}:{item:LibraryItem;docs:Resource[]}) {
             </>}
           </svg>
         </span>
-        {docs.map(doc=><span key={doc.id} className="lib-excerpt">{doc.name}</span>)}
-      </> : <span className="lib-excerpt">{item.body?.slice(0,150)}</span>}
-    </span>
-  </span>
+        {docs.slice(0,3).map(doc=><span key={doc.id} className="lib-doc">
+          <Mark kind="Document"/><span>{doc.name}</span>
+        </span>)}
+      </> : <Markdown text={excerpt}/>}
+    </div>
+  </div>
 }

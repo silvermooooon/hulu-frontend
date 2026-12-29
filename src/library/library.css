@@ -67,18 +67,47 @@
 .lib-tile { position:relative; border-radius:16px; }
 .lib-tile > button.round { position:absolute; bottom:12px; right:5px; }
 .lib-open { flex:1; min-width:0; width:100%; gap:12px; text-align:left; border-radius:inherit; }
-.lib-tile .lib-open { align-items:stretch; flex-direction:column; gap:10px; padding-bottom:10px; }
-.lib-tile .lib-label { margin:0 42px 0 8px; }
+.lib-tile .lib-open { align-items:stretch; flex-direction:column; gap:10px; padding-bottom:10px; height:100%; }
+.lib-tile .lib-label { display:flex; flex-direction:column; justify-content:space-between; margin:0 38px 0 10px; }
+.lib-tile .lib-label small {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  column-gap:8px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.lib-tile .lib-label time { white-space:nowrap; }
 .lib-label { display:block; min-width:0; flex:1; }
-.lib-label strong, .lib-label small, .lib-paper > strong, .lib-paper > b {
+.lib-label strong, .lib-label small, .lib-doc > span {
   display:block;
   text-overflow:ellipsis;
   overflow:hidden;
   white-space:nowrap;
 }
 .lib-label strong { font-weight:550; font-size:15px; }
+.lib-tile .lib-label strong {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
 .lib-label small, .lib-row time, .lib-reader > p, .lib-help { color:var(--muted); font-size:13px; }
 .lib-label .lib-mark { width:14px; height:14px; margin-right:3px; vertical-align:-2px; transform:rotate(24deg); }
+.lib-tile .lib-label .lib-mark {
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:24px;
+  height:24px;
+  padding:5px;
+  margin:0;
+  color:var(--accent,var(--ink));
+  background:var(--raised);
+  border-radius:50%;
+  box-shadow:var(--shadow);
+}
 .lib-preview {
   aspect-ratio:1.48;
   display:grid;
@@ -96,19 +125,20 @@
   margin-top:10%;
   border-radius:4cqw 4cqw 0 0;
   box-shadow:0 4px 12px #0027521a;
-  padding:8%;
+  padding:6%;
   background:var(--sheet);
   min-height:74cqw;
   transition:transform .18s;
   pointer-events:none;
 }
 .lib-tile .lib-open:hover .lib-paper { transform:translateY(-3px); }
-.lib-paper > b { font-size:3.5cqw; font-weight:600; filter:brightness(.75); }
-.lib-paper > strong { font-size:6cqw; line-height:1.6; }
-[data-mode=dark] .lib-paper > b { filter:none; }
-.lib-art { display:block; overflow:hidden; margin-block:4cqw 3cqw; background:color-mix(in srgb,currentColor 12%,var(--sheet)); border-radius:1.6cqw; }
-.lib-art svg { display:block; width:100%; height:16cqw; }
-.lib-excerpt { display:block; color:light-dark(#545964,var(--muted)); white-space:pre-wrap; font-size:3.8cqw; line-height:1.7; overflow-wrap:anywhere; }
+.lib-art { display:block; overflow:hidden; margin-bottom:3cqw; background:color-mix(in srgb,currentColor 12%,var(--sheet)); border-radius:1.6cqw; }
+.lib-art svg { display:block; width:100%; height:22cqw; }
+.lib-art:only-child svg { height:51cqw; }
+.lib-doc { display:flex; align-items:center; gap:2cqw; font-size:4.4cqw; line-height:8cqw; }
+.lib-doc svg { width:5cqw; height:5cqw; color:var(--muted); }
+.lib-paper .markdown { font-size:4.2cqw; line-height:1.5; }
+.lib-paper .markdown > * + * { margin-top:2.8cqw; }
 .lib-categories { gap:5px; margin-bottom:14px; }
 .lib-categories h2 { margin:0 auto 0 0; }
 .lib-categories button { font-size:13px; padding:5px 11px; border-radius:16px; color:var(--muted); }
@@ -161,11 +191,15 @@
   .lib-categories button { padding:4px 8px; }
   .lib-row { gap:5px; padding:0 4px 0 8px; }
   .lib-row time { display:none; }
-  .lib-tile .lib-label { margin-right:30px; }
+  .lib-tile .lib-label { margin-right:32px; }
+  .lib-tile .lib-label small { font-size:12px; column-gap:5px; }
   .lib-tile > button.round { right:0; }
   .lib-label strong { font-size:14px; }
   .lib-row .lib-open { gap:6px; }
   .lib-check { margin-left:-21px; }
+}
+@container library (max-width:360px) {
+  .lib-tile .lib-label time { flex-basis:100%; }
 }
 @container lib-shell (max-width:730px) {
   .lib-main { grid-area:2 / 1 / -1 / -1; }
